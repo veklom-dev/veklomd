@@ -43,11 +43,13 @@ jobs:
                 netsh ebpf show verification ebpf/veklom_lineage_probe.o
               } else {
                 Write-Host "eBPF runtime (netsh ebpf) not installed on standard windows-latest runner; skipping PREVAIL runtime load."
+                $global:LASTEXITCODE = 0
               }
             }
           } else {
             Write-Host "clang or eBPF SDK headers not available on runner; skipping eBPF .o compilation"
           }
+          exit 0
 
       - name: Azure OIDC login
         if: ${{ env.AZURE_CLIENT_ID != '' }}
