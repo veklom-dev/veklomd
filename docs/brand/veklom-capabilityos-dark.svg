@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Capability OS by Veklom (Dark)">
+  <polyline points="8,20 8,8 20,8" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="square"/>
+  <polyline points="44,8 56,8 56,20" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="square"/>
+  <polyline points="56,44 56,56 44,56" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="square"/>
+  <polyline points="20,56 8,56 8,44" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="square"/>
+  <line x1="27" y1="8" x2="37" y2="8" stroke="#22D3EE" stroke-width="2.5"/>
+  <line x1="27" y1="56" x2="37" y2="56" stroke="#22D3EE" stroke-width="2.5"/>
+  <polygon points="18,19 26,19 32,37 38,19 46,19 32,50" fill="#FFFFFF"/>
+</svg>
