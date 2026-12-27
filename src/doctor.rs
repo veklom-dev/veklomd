@@ -304,7 +304,7 @@ pub fn run_doctor(locale: &str, deep_tpm: bool, sign_receipt: bool) -> DoctorRep
                 "Hidden AI & developer control-plane discovery (.gemini, .copilot, AppData, .md/.json/.dsl)".to_string(),
                 "Capability-gated local daemon (4-handle WAL pool + sub-2 µs Win32 SHM ring)".to_string(),
                 "Tamper-evident audit ledger (.cborlog CRC-32C + epoch-batched TPM 2.0 checkpoints)".to_string(),
-                "Quebec Law 25 sovereignty (zero cloud telemetry) & local read-only MCP server".to_string(),
+                "Local-first execution architecture with configurable data-residency controls & read-only MCP server (regulatory compliance requires deployment-specific verification)".to_string(),
             ],
         )
     };

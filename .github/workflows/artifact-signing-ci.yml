@@ -29,27 +29,43 @@ jobs:
           RUSTFLAGS: "-D warnings"
         run: cargo build --release --locked
 
-      - name: Build Native eBPF for Windows (.sys) via Clang + PREVAIL + bpf2c
+      - name: Gate A — Compile Native eBPF Probe (Clang)
         if: ${{ hashFiles('ebpf/veklom_lineage_probe.c') != '' }}
         shell: pwsh
         run: |
           if ((Get-Command clang -ErrorAction SilentlyContinue) -and (Test-Path "ebpf/sdk/build/native/include/bpf_helpers.h")) {
             clang -target bpf -O2 -Werror -g -Iebpf/sdk/build/native/include -c ebpf/veklom_lineage_probe.c -o ebpf/veklom_lineage_probe.o
             if ($LASTEXITCODE -ne 0) {
-              Write-Host "WARNING: clang eBPF probe compilation exited $LASTEXITCODE (non-fatal on runner without full WDK/eBPF-for-Windows headers)"
-            } elseif (Get-Command netsh -ErrorAction SilentlyContinue) {
-              $ebpfHelp = netsh ebpf show 2>&1 | Out-String
-              if ($ebpfHelp -match "verification") {
-                netsh ebpf show verification ebpf/veklom_lineage_probe.o
-              } else {
-                Write-Host "eBPF runtime (netsh ebpf) not installed on standard windows-latest runner; skipping PREVAIL runtime load."
-                $global:LASTEXITCODE = 0
+              throw "Gate A FAIL: clang eBPF probe compilation failed with exit code $LASTEXITCODE"
+            }
+            Write-Host "Gate A PASS: ebpf/veklom_lineage_probe.o compiled cleanly."
+          } else {
+            Write-Host "Gate A SKIP: clang or eBPF SDK headers not available on runner."
+          }
+
+      - name: Gate B — eBPF Runtime Verification (PREVAIL)
+        if: ${{ hashFiles('ebpf/veklom_lineage_probe.c') != '' }}
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "ebpf/veklom_lineage_probe.o")) {
+            Write-Host "Gate B SKIP: no compiled eBPF object present."
+            exit 0
+          }
+          if (Get-Command netsh -ErrorAction SilentlyContinue) {
+            $ebpfHelp = netsh ebpf show 2>&1 | Out-String
+            if ($ebpfHelp -match "verification") {
+              netsh ebpf show verification ebpf/veklom_lineage_probe.o
+              if ($LASTEXITCODE -ne 0) {
+                throw "Gate B FAIL: PREVAIL runtime verification failed with exit code $LASTEXITCODE"
               }
+              Write-Host "Gate B PASS: PREVAIL runtime verification succeeded."
+            } else {
+              Write-Host "Gate B SKIP: eBPF runtime (netsh ebpf) not installed on standard windows-latest runner."
+              $global:LASTEXITCODE = 0
             }
           } else {
-            Write-Host "clang or eBPF SDK headers not available on runner; skipping eBPF .o compilation"
+            Write-Host "Gate B SKIP: netsh not available."
           }
-          exit 0
 
       - name: Azure OIDC login
         if: ${{ env.AZURE_CLIENT_ID != '' }}
@@ -73,14 +89,23 @@ jobs:
           timestamp-rfc3161: http://timestamp.acs.microsoft.com
           timestamp-digest: SHA256
 
-      - name: Verify Authenticode signatures (signtool verify /pa /v)
-        if: ${{ env.AZURE_CLIENT_ID != '' }}
+      - name: Verify Authenticode signatures (Get-AuthenticodeSignature + signtool)
         shell: pwsh
         run: |
+          if ([string]::IsNullOrWhiteSpace($env:AZURE_CLIENT_ID)) {
+            Write-Host "SIGNING PENDING: AZURE_CLIENT_ID is not configured; artifact is UNSIGNED (build verified only)."
+            $sig = Get-AuthenticodeSignature "${{ github.workspace }}\target\release\veklomd.exe"
+            Write-Host "Observed Status: $($sig.Status)"
+            exit 0
+          }
           $files = Get-ChildItem -Path "${{ github.workspace }}\target\release" -Include *.exe,*.dll,*.msix -Recurse
           foreach ($file in $files) {
+            $sig = Get-AuthenticodeSignature $file.FullName
+            if ($sig.Status -ne "Valid") {
+              throw "Get-AuthenticodeSignature failed ($($sig.Status)): $($file.FullName)"
+            }
             & signtool.exe verify /pa /v $file.FullName
-            if ($LASTEXITCODE -ne 0) { throw "Signature verification failed: $($file.FullName)" }
+            if ($LASTEXITCODE -ne 0) { throw "signtool verification failed: $($file.FullName)" }
           }
 
       - name: Record SHA-256 checksum
