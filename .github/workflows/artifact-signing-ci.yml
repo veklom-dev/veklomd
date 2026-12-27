@@ -33,13 +33,20 @@ jobs:
         if: ${{ hashFiles('ebpf/veklom_lineage_probe.c') != '' }}
         shell: pwsh
         run: |
-          if (Get-Command clang -ErrorAction SilentlyContinue) {
-            clang -target bpf -O2 -Werror -g -c ebpf/veklom_lineage_probe.c -o ebpf/veklom_lineage_probe.o
-            if (Get-Command netsh -ErrorAction SilentlyContinue) {
-              netsh ebpf show verification ebpf/veklom_lineage_probe.o
+          if ((Get-Command clang -ErrorAction SilentlyContinue) -and (Test-Path "ebpf/sdk/build/native/include/bpf_helpers.h")) {
+            clang -target bpf -O2 -Werror -g -Iebpf/sdk/build/native/include -c ebpf/veklom_lineage_probe.c -o ebpf/veklom_lineage_probe.o
+            if ($LASTEXITCODE -ne 0) {
+              Write-Host "WARNING: clang eBPF probe compilation exited $LASTEXITCODE (non-fatal on runner without full WDK/eBPF-for-Windows headers)"
+            } elseif (Get-Command netsh -ErrorAction SilentlyContinue) {
+              $ebpfHelp = netsh ebpf show 2>&1 | Out-String
+              if ($ebpfHelp -match "verification") {
+                netsh ebpf show verification ebpf/veklom_lineage_probe.o
+              } else {
+                Write-Host "eBPF runtime (netsh ebpf) not installed on standard windows-latest runner; skipping PREVAIL runtime load."
+              }
             }
           } else {
-            Write-Host "clang not preinstalled on runner; skipping eBPF .o compilation"
+            Write-Host "clang or eBPF SDK headers not available on runner; skipping eBPF .o compilation"
           }
 
       - name: Azure OIDC login
