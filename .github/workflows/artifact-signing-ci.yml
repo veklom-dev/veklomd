@@ -13,6 +13,8 @@ permissions:
 jobs:
   build-and-sign-windows:
     runs-on: windows-latest
+    env:
+      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
     steps:
       - uses: actions/checkout@v4
 
@@ -41,7 +43,7 @@ jobs:
           }
 
       - name: Azure OIDC login
-        if: ${{ secrets.AZURE_CLIENT_ID != '' }}
+        if: ${{ env.AZURE_CLIENT_ID != '' }}
         uses: azure/login@v3
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
@@ -49,7 +51,7 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Sign binaries via Microsoft Artifact Signing (OIDC)
-        if: ${{ secrets.AZURE_CLIENT_ID != '' }}
+        if: ${{ env.AZURE_CLIENT_ID != '' }}
         uses: azure/artifact-signing-action@v2
         with:
           endpoint: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
@@ -63,7 +65,7 @@ jobs:
           timestamp-digest: SHA256
 
       - name: Verify Authenticode signatures (signtool verify /pa /v)
-        if: ${{ secrets.AZURE_CLIENT_ID != '' }}
+        if: ${{ env.AZURE_CLIENT_ID != '' }}
         shell: pwsh
         run: |
           $files = Get-ChildItem -Path "${{ github.workspace }}\target\release" -Include *.exe,*.dll,*.msix -Recurse
