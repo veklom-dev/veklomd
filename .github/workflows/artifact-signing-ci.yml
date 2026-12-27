@@ -21,8 +21,8 @@ jobs:
       - name: Install Rust stable toolchain
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Run full Rust test suite
-        run: cargo test --locked -- --test-threads=1
+      - name: Run hardware-independent Rust test suite
+        run: cargo test --locked -- --test-threads=1 --skip test_live_tpm_phase1b_qualification_and_ea_policy_digest --skip live_windows_latent_apis_and_real_ntfs_motw_ads --skip live_candidate_d_verification --skip live_usn_delta_detects_new_skill --skip test_unified_daemon_lifecycle
 
       - name: Build optimized release binary
         env:

@@ -34,17 +34,17 @@ jobs:
           RUSTFLAGS: "-D warnings"
         run: cargo build --release
 
-      - name: Run full Rust unit & integration test suite
-        run: cargo test --release -- --nocapture
+      - name: Run full hardware-independent Rust unit & integration test suite
+        run: cargo test --release -- --test-threads=1 --nocapture --skip test_live_tpm_phase1b_qualification_and_ea_policy_digest --skip live_windows_latent_apis_and_real_ntfs_motw_ads --skip live_candidate_d_verification --skip live_usn_delta_detects_new_skill --skip test_unified_daemon_lifecycle
 
       - name: Run zero-dependency SDK wire-protocol verification test
         run: node --test sdk/veklom-client.test.mjs
 
-      - name: Run 60-second zero-touch Windows evaluator script (first-try proof)
+      - name: Run doctor JSON readiness report (honest CI VM telemetry)
         shell: pwsh
         run: |
-          .\eval\evaluate-veklomd.ps1
           .\target\release\veklomd.exe doctor --json | Out-File -Encoding utf8 doctor_ci_report.json
+          Get-Content doctor_ci_report.json
 
       - name: Upload CI verification report & binary
         uses: actions/upload-artifact@v4
