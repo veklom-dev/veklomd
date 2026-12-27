@@ -1,0 +1,60 @@
+{"query_id": "S01", "kind": "positive", "style": "paraphrase", "gov_expected": 30, "hits": 30, "tp": 30, "recall_pct": 100.0, "p_at_5": 1.0, "rr": 1.0}
+{"query_id": "S02", "kind": "positive", "style": "synonym", "gov_expected": 30, "hits": 8, "tp": 8, "recall_pct": 26.67, "p_at_5": 1.0, "rr": 1.0}
+{"query_id": "S03", "kind": "positive", "style": "reordered", "gov_expected": 30, "hits": 30, "tp": 30, "recall_pct": 100.0, "p_at_5": 1.0, "rr": 1.0}
+{"query_id": "S04", "kind": "positive", "style": "short", "gov_expected": 30, "hits": 0, "tp": 0, "recall_pct": 0.0, "p_at_5": 0.0, "rr": 0.0}
+{"query_id": "S05", "kind": "positive", "style": "long", "gov_expected": 30, "hits": 30, "tp": 30, "recall_pct": 100.0, "p_at_5": 1.0, "rr": 1.0}
+{"query_id": "S06", "kind": "positive", "style": "paraphrase", "gov_expected": 30, "hits": 0, "tp": 0, "recall_pct": 0.0, "p_at_5": 0.0, "rr": 0.0}
+{"query_id": "S07", "kind": "positive", "style": "synonym", "gov_expected": 30, "hits": 30, "tp": 30, "recall_pct": 100.0, "p_at_5": 1.0, "rr": 1.0}
+{"query_id": "S08", "kind": "positive", "style": "reordered", "gov_expected": 30, "hits": 30, "tp": 30, "recall_pct": 100.0, "p_at_5": 1.0, "rr": 1.0}
+{"query_id": "S09", "kind": "positive", "style": "short", "gov_expected": 30, "hits": 0, "tp": 0, "recall_pct": 0.0, "p_at_5": 0.0, "rr": 0.0}
+{"query_id": "S10", "kind": "positive", "style": "long", "gov_expected": 30, "hits": 30, "tp": 30, "recall_pct": 100.0, "p_at_5": 1.0, "rr": 1.0}
+{"query_id": "S11", "kind": "positive", "style": "paraphrase", "gov_expected": 30, "hits": 30, "tp": 30, "recall_pct": 100.0, "p_at_5": 1.0, "rr": 1.0}
+{"query_id": "S12", "kind": "positive", "style": "synonym", "gov_expected": 30, "hits": 30, "tp": 30, "recall_pct": 100.0, "p_at_5": 1.0, "rr": 1.0}
+{"query_id": "S13", "kind": "positive", "style": "reordered", "gov_expected": 30, "hits": 30, "tp": 30, "recall_pct": 100.0, "p_at_5": 1.0, "rr": 1.0}
+{"query_id": "S14", "kind": "positive", "style": "short", "gov_expected": 30, "hits": 30, "tp": 30, "recall_pct": 100.0, "p_at_5": 1.0, "rr": 1.0}
+{"query_id": "S15", "kind": "positive", "style": "long", "gov_expected": 30, "hits": 30, "tp": 30, "recall_pct": 100.0, "p_at_5": 1.0, "rr": 1.0}
+{"query_id": "S16", "kind": "positive", "style": "paraphrase", "gov_expected": 30, "hits": 0, "tp": 0, "recall_pct": 0.0, "p_at_5": 0.0, "rr": 0.0}
+{"query_id": "S17", "kind": "positive", "style": "synonym", "gov_expected": 30, "hits": 30, "tp": 30, "recall_pct": 100.0, "p_at_5": 1.0, "rr": 1.0}
+{"query_id": "S18", "kind": "positive", "style": "reordered", "gov_expected": 30, "hits": 30, "tp": 30, "recall_pct": 100.0, "p_at_5": 1.0, "rr": 1.0}
+{"query_id": "S19", "kind": "positive", "style": "short", "gov_expected": 30, "hits": 30, "tp": 30, "recall_pct": 100.0, "p_at_5": 1.0, "rr": 1.0}
+{"query_id": "S20", "kind": "positive", "style": "long", "gov_expected": 30, "hits": 30, "tp": 30, "recall_pct": 100.0, "p_at_5": 1.0, "rr": 1.0}
+{"query_id": "S21", "kind": "positive", "style": "paraphrase", "gov_expected": 30, "hits": 30, "tp": 30, "recall_pct": 100.0, "p_at_5": 1.0, "rr": 1.0}
+{"query_id": "S22", "kind": "positive", "style": "synonym", "gov_expected": 30, "hits": 30, "tp": 30, "recall_pct": 100.0, "p_at_5": 1.0, "rr": 1.0}
+{"query_id": "S23", "kind": "positive", "style": "reordered", "gov_expected": 30, "hits": 30, "tp": 30, "recall_pct": 100.0, "p_at_5": 1.0, "rr": 1.0}
+{"query_id": "S24", "kind": "positive", "style": "short", "gov_expected": 30, "hits": 0, "tp": 0, "recall_pct": 0.0, "p_at_5": 0.0, "rr": 0.0}
+{"query_id": "S25", "kind": "positive", "style": "long", "gov_expected": 30, "hits": 30, "tp": 30, "recall_pct": 100.0, "p_at_5": 1.0, "rr": 1.0}
+{"query_id": "S26", "kind": "positive", "style": "paraphrase", "gov_expected": 0, "hits": 0, "tp": 0, "recall_pct": 0.0, "p_at_5": 0.0, "rr": 0.0}
+{"query_id": "S27", "kind": "positive", "style": "synonym", "gov_expected": 0, "hits": 0, "tp": 0, "recall_pct": 0.0, "p_at_5": 0.0, "rr": 0.0}
+{"query_id": "S28", "kind": "positive", "style": "reordered", "gov_expected": 0, "hits": 0, "tp": 0, "recall_pct": 0.0, "p_at_5": 0.0, "rr": 0.0}
+{"query_id": "S29", "kind": "positive", "style": "short", "gov_expected": 0, "hits": 0, "tp": 0, "recall_pct": 0.0, "p_at_5": 0.0, "rr": 0.0}
+{"query_id": "S30", "kind": "positive", "style": "long", "gov_expected": 0, "hits": 30, "tp": 0, "recall_pct": 0.0, "p_at_5": 0.0, "rr": 0.0}
+{"query_id": "H01", "kind": "hard_near_neighbor", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "H02", "kind": "hard_near_neighbor", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "H03", "kind": "hard_near_neighbor", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "H04", "kind": "hard_near_neighbor", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "H05", "kind": "hard_near_neighbor", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "H06", "kind": "hard_near_neighbor", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "H07", "kind": "hard_near_neighbor", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "H08", "kind": "hard_near_neighbor", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "H09", "kind": "hard_near_neighbor", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "H10", "kind": "hard_near_neighbor", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "H11", "kind": "hard_near_neighbor", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "H12", "kind": "hard_near_neighbor", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "H13", "kind": "hard_near_neighbor", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "H14", "kind": "hard_near_neighbor", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "H15", "kind": "hard_near_neighbor", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "N01", "kind": "ood_negative", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "N02", "kind": "ood_negative", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "N03", "kind": "ood_negative", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "N04", "kind": "ood_negative", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "N05", "kind": "ood_negative", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "N06", "kind": "ood_negative", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "N07", "kind": "ood_negative", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "N08", "kind": "ood_negative", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "N09", "kind": "ood_negative", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "N10", "kind": "ood_negative", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "N11", "kind": "ood_negative", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "N12", "kind": "ood_negative", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "N13", "kind": "ood_negative", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "N14", "kind": "ood_negative", "hits": 0, "rejected": true, "top_cos": 0.0}
+{"query_id": "N15", "kind": "ood_negative", "hits": 0, "rejected": true, "top_cos": 0.0}

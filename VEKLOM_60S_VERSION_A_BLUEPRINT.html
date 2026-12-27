@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VEKLOM 60s — Version A (Engineering Blueprint)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #05080f; color: #f8fafc; font-family: "Segoe UI", system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 16px; gap: 12px; }
+    .wrap { width: 100%; max-width: 1280px; border: 1px solid #1e293b; border-radius: 12px; overflow: hidden; background: #070b14; }
+    canvas { display: block; width: 100%; height: auto; aspect-ratio: 16/9; }
+    .bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: #0b1120; border-top: 1px solid #1e293b; }
+    .btns { display: flex; gap: 8px; }
+    button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    button.primary { background: #38bdf8; color: #05080f; border-color: #38bdf8; }
+    .meta { font-family: ui-monospace, monospace; font-size: 12px; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <canvas id="c" width="1280" height="720"></canvas>
+    <div class="bar">
+      <div class="btns">
+        <button id="btnPlay" class="primary">Pause</button>
+        <button id="btnRestart">Restart</button>
+        <button id="btnRecord">Export .webm</button>
+      </div>
+      <div class="meta" id="status">00:00 / 01:00 · VERSION A · BLUEPRINT</div>
+    </div>
+  </div>
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnRestart = document.getElementById('btnRestart');
+    const btnRecord = document.getElementById('btnRecord');
+    const status = document.getElementById('status');
+
+    if (new URLSearchParams(location.search).get('kiosk') === '1') {
+      document.body.style.padding = '0';
+      document.querySelector('.wrap').style.border = 'none';
+      document.querySelector('.wrap').style.borderRadius = '0';
+      document.querySelector('.bar').style.display = 'none';
+    }
+
+    const DURATION = 60.0;
+    let playing = true, elapsed = 0, lastTs = performance.now();
+    let recorder = null, chunks = [];
+
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const ease = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+
+    function bgGrid() {
+      ctx.fillStyle = '#070b14';
+      ctx.fillRect(0, 0, 1280, 720);
+      ctx.strokeStyle = 'rgba(56,189,248,0.06)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= 1280; x += 64) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,720); ctx.stroke(); }
+      for (let y = 0; y <= 720; y += 64) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(1280,y); ctx.stroke(); }
+    }
+
+    function chrome(tag, color, t) {
+      ctx.fillStyle = 'rgba(11,17,32,0.92)';
+      ctx.fillRect(0, 0, 1280, 58);
+      ctx.strokeStyle = '#1e293b';
+      ctx.beginPath(); ctx.moveTo(0, 58); ctx.lineTo(1280, 58); ctx.stroke();
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '800 17px ui-monospace, monospace';
+      ctx.fillText('VEKLOM', 34, 36);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 13px ui-monospace, monospace';
+      ctx.fillText('// VERSION A · ENGINEERING PROOF IN 60S', 116, 35);
+
+      ctx.fillStyle = color;
+      ctx.font = '700 13px ui-monospace, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${tag}  |  00:${String(Math.floor(t)).padStart(2,'0')} / 01:00`, 1246, 35);
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, 714, 1280, 6);
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 714, 1280 * clamp(t / DURATION, 0, 1), 6);
+    }
+
+    function box(x, y, w, h, title, sub, border, fill, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = clamp(alpha, 0, 1);
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 20px "Segoe UI", sans-serif';
+      ctx.fillText(title, x + 20, y + 36);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 14px ui-monospace, monospace';
+      ctx.fillText(sub, x + 20, y + 60);
+      ctx.restore();
+    }
+
+    function arrow(x1, y1, x2, y2, color, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = clamp(alpha, 0, 1);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 12 * Math.cos(ang - 0.45), y2 - 12 * Math.sin(ang - 0.45));
+      ctx.lineTo(x2 - 12 * Math.cos(ang + 0.45), y2 - 12 * Math.sin(ang + 0.45));
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    function qHeader(num, label, headline, color, lt) {
+      ctx.save();
+      ctx.globalAlpha = ease(lt / 0.8);
+      ctx.fillStyle = color;
+      ctx.font = '700 15px ui-monospace, monospace';
+      ctx.fillText(`QUESTION ${num} / 5  ·  ${label}`, 64, 118);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '800 40px "Segoe UI", sans-serif';
+      ctx.fillText(headline, 64, 170);
+      ctx.restore();
+    }
+
+    function render(t) {
+      bgGrid();
+      const camZ = 1.0 + 0.03 * Math.sin(t * 0.25);
+      ctx.save();
+      ctx.translate(640, 360);
+      ctx.scale(camZ, camZ);
+      ctx.translate(-640, -360);
+
+      if (t < 11) {
+        chrome('THE PROBLEM', '#ef4444', t);
+        ctx.save();
+        ctx.globalAlpha = ease(t / 1.0);
+        ctx.fillStyle = '#ef4444';
+        ctx.font = '700 15px ui-monospace, monospace';
+        ctx.fillText('0:00 – 0:11  ·  THE ATTACK CHAIN HAPPENING TODAY', 64, 120);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '800 44px "Segoe UI", sans-serif';
+        ctx.fillText('An agent without an owner is a liability with a login.', 64, 174);
+        ctx.restore();
+
+        const steps = [
+          { t0: 1.2, x: 64,  title: '1. Browser Agent', sub: 'Untrusted prompt' },
+          { t0: 2.8, x: 368, title: '2. Clipboard / DOM', sub: 'Payload crosses tab' },
+          { t0: 4.4, x: 672, title: '3. PowerShell / API', sub: 'Standing user keys' },
+          { t0: 6.0, x: 976, title: '4. Persistence Write', sub: 'Silent disk mutation' },
+        ];
+        steps.forEach((s, i) => {
+          const a = ease((t - s.t0) / 0.7);
+          if (a > 0) {
+            box(s.x, 260, 244, 88, s.title, s.sub, '#ef4444', '#1d0b10', a);
+            if (i > 0) arrow(s.x - 52, 304, s.x - 8, 304, '#ef4444', a);
+          }
+        });
+        const aw = ease((t - 7.5) / 0.9);
+        if (aw > 0) {
+          box(64, 420, 1156, 108, 'RESULT WITHOUT AN EXECUTION BOUNDARY',
+              'One prompt injection chains straight from a webpage to production state — zero cryptographic proof.',
+              '#f59e0b', '#1b1407', aw);
+        }
+      } else if (t < 20) {
+        const lt = t - 11;
+        chrome('Q1 · THE PROBLEM', '#38bdf8', t);
+        qHeader(1, 'WHAT PROBLEM DOES THIS SOLVE?', 'Decouple authority from compute.', '#38bdf8', lt);
+        box(64, 236, 540, 150, 'Before: Ambient Authority', 'Processes & agents hold standing DB/API keys', '#ef4444', '#1a0c10', ease(lt / 0.8));
+        arrow(616, 311, 664, 311, '#38bdf8', ease((lt - 1.2) / 0.8));
+        box(676, 236, 540, 150, 'After: VEKLOM 0 -> 1 Permits', 'Single-use signed permit, revoked on first use', '#22c55e', '#081e14', ease((lt - 1.8) / 0.8));
+        box(64, 442, 1152, 100, 'PLAIN-ENGLISH SUMMARY', 'Agents can reason freely — they cannot mutate disk, DB, or OS state without a valid cryptographic permit.', '#38bdf8', '#0c192b', ease((lt - 3.0) / 0.9));
+      } else if (t < 29) {
+        const lt = t - 20;
+        chrome('Q2 · WHO HAS IT', '#f59e0b', t);
+        qHeader(2, 'WHO CURRENTLY HAS THIS PROBLEM?', 'Every team deploying agents near real data.', '#f59e0b', lt);
+        const cards = [
+          { t0: 0.8, x: 64,  t: 'Banks & Fintech', s: 'OSFI E-23 / AMF (May 2027)' },
+          { t0: 2.0, x: 460, t: 'Healthcare & Gov', s: 'Quebec Law 25 / Bill C-8' },
+          { t0: 3.2, x: 856, t: 'Enterprise Windows', s: 'Browser, CLI & MCP fleets' },
+        ];
+        cards.forEach(c => box(c.x, 250, 360, 120, c.t, c.s, '#f59e0b', '#1b1407', ease((lt - c.t0) / 0.8)));
+        box(64, 430, 1152, 100, 'THE 2027 SHIFT (FOMO -> FOMU)', 'Buyers are done adopting blind AI pilots. They now need governance, proof, and bounded blast radius.', '#38bdf8', '#0c192b', ease((lt - 4.2) / 0.9));
+      } else if (t < 38) {
+        const lt = t - 29;
+        chrome('Q3 · WHY TODAY FAILS', '#ef4444', t);
+        qHeader(3, 'WHY CAN\'T THEY SOLVE IT TODAY?', 'Prompt filters live inside the attacker\'s target.', '#ef4444', lt);
+        const rows = [
+          { t0: 0.6, y: 230, t: '1. LLM Guardrails', s: 'Bypassable by prompt injection — zero OS or DB enforcement.' },
+          { t0: 1.8, y: 340, t: '2. Traditional IAM / RBAC', s: 'Grants standing identity to the process; cannot bind single-use actions.' },
+          { t0: 3.0, y: 450, t: '3. API Gateway Retries', s: 'Silently allow mutated payload replays without 6-way equivalence.' },
+        ];
+        rows.forEach(r => box(64, r.y, 1152, 86, r.t, r.s, '#ef4444', '#1a0c10', ease((lt - r.t0) / 0.7)));
+      } else if (t < 49) {
+        const lt = t - 38;
+        chrome('Q4 · VERIFIED PROOF', '#22c55e', t);
+        qHeader(4, 'WHY DOES VEKLOM SOLVE IT BETTER?', 'Real cryptographic proof — zero mocks.', '#22c55e', lt);
+        const metrics = [
+          { t0: 0.5, x: 64,  y: 230, t: '0 bytes mutated', s: 'Source disk unchanged before commit' },
+          { t0: 1.4, x: 660, y: 230, t: 'HTTP 423 E-Stop', s: 'Replay & Tier-4 blocked fail-closed' },
+          { t0: 2.3, x: 64,  y: 342, t: '6 / 6 V6 Collisions', s: 'PostgreSQL 16 IDEMPOTENCY_CONFLICT' },
+          { t0: 3.2, x: 660, y: 342, t: '5 / 5 Live Red-Team', s: 'vbridge :47821 failed closed' },
+        ];
+        metrics.forEach(m => box(m.x, m.y, 556, 88, m.t, m.s, '#22c55e', '#081f14', ease((lt - m.t0) / 0.7)));
+        box(64, 466, 1152, 116, 'SEALED RECEIPT · P2HOST-AUTO-002 (ED25519 + SHA-256)',
+            'seal: 055ed05f7947621c2aac5ebe58b5ec3e1c7581d9577b0e4ef429c26c83a639ac  |  epoch: 3',
+            '#38bdf8', '#0c192b', ease((lt - 4.2) / 0.9));
+      } else if (t < 55) {
+        const lt = t - 49;
+        chrome('Q5 · WHY MICROSOFT CARES', '#38bdf8', t);
+        qHeader(5, 'WHY SHOULD MICROSOFT CARE?', 'We unblock regulated Windows & Entra agent sales.', '#38bdf8', lt);
+        box(64, 240, 1152, 106, 'CO-DESIGN, NOT COMPETITION',
+            'VEKLOM turns Windows 11, Entra, VS Code & Azure into the first governed execution standard.',
+            '#38bdf8', '#0c192b', ease(lt / 0.8));
+        box(64, 380, 1152, 106, 'TPM RECEIPT -> ENTRA / SENTINEL POLICY',
+            'Zero standing keys. Offline-verifiable compliance bundles. Ready to co-design together.',
+            '#22c55e', '#081f14', ease((lt - 1.2) / 0.8));
+      } else {
+        const lt = t - 55;
+        chrome('CO-DESIGN INVITATION', '#38bdf8', t);
+        ctx.save();
+        ctx.globalAlpha = ease(lt / 1.0);
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '700 16px ui-monospace, monospace';
+        ctx.fillText('VEKLOM · SOVEREIGN EXECUTION BOUNDARY', 64, 180);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '800 50px "Segoe UI", sans-serif';
+        ctx.fillText('Let\'s build the standard together.', 64, 248);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '500 22px "Segoe UI", sans-serif';
+        ctx.fillText('Day-One Community Reserve built in from dollar one — for the next generation.', 64, 306);
+        ctx.restore();
+        box(64, 376, 560, 110, 'Live Public Stack', 'veklom.com  ·  os.veklom.com', '#22c55e', '#081f14', ease((lt - 0.8) / 0.8));
+        box(656, 376, 560, 110, 'Founder Hub & Contact', 'veklom-foundry.pages.dev  ·  Anthony Millwater', '#38bdf8', '#0c192b', ease((lt - 1.2) / 0.8));
+      }
+      ctx.restore();
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.1, (now - lastTs) / 1000);
+      lastTs = now;
+      if (playing) {
+        elapsed += dt;
+        if (elapsed >= DURATION) {
+          elapsed = DURATION; playing = false; btnPlay.textContent = 'Replay';
+          if (recorder && recorder.state === 'recording') recorder.stop();
+        }
+      }
+      render(elapsed);
+      status.textContent = `00:${String(Math.floor(elapsed)).padStart(2,'0')} / 01:00 · VERSION A · BLUEPRINT`;
+      requestAnimationFrame(loop);
+    }
+
+    btnPlay.onclick = () => { if (elapsed >= DURATION) elapsed = 0; playing = !playing; btnPlay.textContent = playing ? 'Pause' : 'Play'; };
+    btnRestart.onclick = () => { elapsed = 0; playing = true; btnPlay.textContent = 'Pause'; };
+    btnRecord.onclick = () => {
+      chunks = [];
+      const stream = canvas.captureStream(30);
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+      recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 5_000_000 });
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(chunks, { type: mime }));
+        a.download = 'VEKLOM_60S_VERSION_A_BLUEPRINT.webm';
+        a.click();
+      };
+      elapsed = 0; playing = true; recorder.start();
+    };
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

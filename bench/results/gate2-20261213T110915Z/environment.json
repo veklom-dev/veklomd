@@ -1,0 +1,19 @@
+{
+  "run_id": "gate2-20261213T110915Z",
+  "timestamp_utc": "2026-12-13T11:09:58.887883+00:00",
+  "os": "Windows-11-10.0.26300-SP0",
+  "veklomd_sha256": "c5032ca0bd044bb377f347fc4741ec0e51d3107802e6be5bc98020e0cd6c7234",
+  "semantic_60q_frozen_sha256": "6e88a4b21084c63746e3294cf9ebf57a1c57580ab40e1b8642e36146b19265ad",
+  "wsearch_catalog": {
+    "Version": "10.0.26100.9974",
+    "Status": 3,
+    "PausedReason": 0,
+    "TotalItems": 468969,
+    "IncrementalToIndex": 0,
+    "NotificationQueue": 1020696,
+    "HighPriorityQueue": 1,
+    "ConnectionString": "provider=Search.CollatorDSO.1;EXTENDED PROPERTIES=\"Application=Windows\""
+  },
+  "neural_model": "all-minilm",
+  "predeclared_neural_cos": 0.35
+}

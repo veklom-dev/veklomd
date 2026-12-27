@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Studio for Governed Desktop Automation — Architectural Blueprints</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js" defer></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #7d5d00;
+      --warning-container: #fcf4d6;
+      --error-container: #fff1f1;
+      --focus: #0f62fe;
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --state-bar-blue: 3px solid var(--primary);
+      --state-bar-green: 3px solid var(--positive);
+      --state-bar-amber: 3px solid var(--warning);
+      --state-bar-red: 3px solid var(--error);
+      --display-size: clamp(2.5rem, 1.5rem + 3.6vw, 4.25rem);
+      --headline-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem);
+      --subhead-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 2rem;
+      line-height: 1.15;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.18;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline strong { font-weight: 600; }
+    .display-title { font-size: var(--display-size); line-height: 1.1; }
+    .section-title { font-size: var(--headline-size); }
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .prose { max-width: 65ch; color: var(--on-surface); margin: 0; }
+    .prose + .prose { margin-top: var(--space-md); }
+    .helper { font-size: 0.875rem; color: var(--on-surface-variant); margin: 0; line-height: 1.45; }
+    .mono-inline {
+      font-family: var(--font-label);
+      font-size: 0.9em;
+      background: var(--surface-container);
+      padding: 0.1em 0.35em;
+      border-radius: var(--rounded);
+    }
+    .layer { background: var(--surface-container); border-radius: 0; padding: var(--space-lg); }
+    .layer .layer { background: var(--surface-container-high); padding: var(--space-md); }
+    .layer-compact { background: var(--surface-container); border-radius: 0; padding: var(--space-md); }
+    .split-8-4 { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--space-xl); align-items: start; }
+    .split-7-5 { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-lg); align-items: start; }
+    .split-5-7 { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-lg); align-items: start; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: var(--space-md); }
+    .card-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: var(--space-md); }
+    .section-block { display: grid; gap: var(--space-lg); padding-top: var(--space-lg); border-top: var(--rule); }
+    .section-head { border-bottom: var(--rule); padding-bottom: var(--space-md); display: grid; gap: var(--space-xs); }
+    .pillar-index { display: flex; align-items: center; gap: var(--space-md); flex-wrap: wrap; }
+    .key-tile { border-bottom: var(--indicator); display: grid; gap: var(--space-xs); }
+    .metric-tile { display: grid; gap: var(--space-xs); border-bottom: var(--rule); }
+    .toc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xs); }
+    .toc-link {
+      display: flex; align-items: baseline; gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md); text-decoration: none;
+      color: var(--on-surface); background: var(--surface-container);
+      border-left: 2px solid transparent; font-size: 0.9375rem;
+    }
+    .toc-link:hover { background: var(--surface-container-high); border-left-color: var(--primary); }
+    .toc-num { font-family: var(--font-label); font-size: var(--label-size); color: var(--primary); flex-shrink: 0; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; }
+    .btn {
+      font-family: var(--font-body); font-weight: 400; font-size: 0.9375rem;
+      min-height: 44px; padding: var(--space-sm) var(--space-xl) var(--space-sm) var(--space-md);
+      border-radius: 0; border: 1px solid transparent; cursor: pointer;
+      display: inline-flex; align-items: center; gap: var(--space-sm); text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--background); color: var(--primary); border-color: var(--primary); }
+    .btn-secondary:hover { background: var(--primary-container); color: var(--on-primary-container); }
+    .btn-ghost { background: var(--surface-container); color: var(--on-surface); border-color: var(--outline-variant); }
+    .btn-ghost:hover { background: var(--surface-container-high); }
+    .btn.is-selected { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+    .control-group { display: grid; gap: var(--space-xs); }
+    .control-row { display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: end; }
+    .field-label { font-family: var(--font-label); font-size: var(--label-size); text-transform: uppercase; letter-spacing: 0.08em; color: var(--on-surface-variant); }
+    .carbon-select {
+      font-family: var(--font-body); font-size: 0.9375rem; color: var(--on-surface);
+      background: var(--surface-container); border: 0; border-bottom: var(--field-rule);
+      border-radius: 0; height: 44px; padding: 0 var(--space-xl) 0 var(--space-md); cursor: pointer;
+    }
+    .tag {
+      display: inline-flex; align-items: center; height: 24px; padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full); font-family: var(--font-body); font-size: 0.75rem; font-weight: 500;
+      background: var(--primary-container); color: var(--on-primary-container); white-space: nowrap;
+    }
+    .tag-ok { background: var(--positive-container); color: var(--positive); }
+    .tag-warn { background: var(--warning-container); color: var(--warning); }
+    .tag-err { background: var(--error-container); color: var(--error); }
+    .callout { background: var(--surface-container); padding: var(--space-md); border-left: var(--state-bar-blue); display: grid; gap: var(--space-xs); }
+    .callout-ok { border-left: var(--state-bar-green); }
+    .callout-warn { border-left: var(--state-bar-amber); }
+    .callout-err { border-left: var(--state-bar-red); }
+    .table-wrap { width: 100%; overflow-x: auto; border-top: var(--rule); border-bottom: var(--rule); }
+    table.carbon-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9375rem; }
+    table.carbon-table thead th {
+      background: var(--surface-container-high); font-family: var(--font-label); font-size: var(--label-size);
+      text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; padding: var(--space-sm) var(--space-md); border-bottom: var(--rule);
+    }
+    table.carbon-table tbody td { padding: var(--space-sm) var(--space-md); border-bottom: var(--rule); vertical-align: top; }
+    table.carbon-table tbody tr:nth-child(even) td { background: var(--surface-container); }
+    table.carbon-table .num { text-align: right; font-family: var(--font-label); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .chart-shell { position: relative; width: 100%; min-height: 320px; height: 340px; background: var(--background); border: var(--rule); padding: var(--space-md); }
+    .tab-bar { display: flex; flex-wrap: wrap; border-bottom: var(--rule); gap: var(--space-xs); }
+    .tab-btn { font-family: var(--font-body); font-size: 0.9375rem; color: var(--on-surface-variant); background: transparent; border: 0; border-bottom: 2px solid transparent; min-height: 44px; padding: var(--space-sm) var(--space-md); cursor: pointer; }
+    .tab-btn.is-active { color: var(--on-surface); font-weight: 600; border-bottom: var(--indicator); }
+    .vnci-canvas { position: relative; background: var(--background); border: 1px solid var(--outline); min-height: 360px; padding: var(--space-md); display: grid; grid-template-rows: auto 1fr auto; gap: var(--space-md); overflow: hidden; }
+    .vnci-grid-overlay { position: absolute; inset: 0; pointer-events: none; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); opacity: 0; }
+    .vnci-grid-overlay.is-visible { opacity: 1; }
+    .vnci-quad-cell { border-right: 1px dashed var(--outline-variant); border-bottom: 1px dashed var(--outline-variant); padding: var(--space-xs); font-family: var(--font-label); font-size: 0.6875rem; color: var(--on-surface-variant); }
+    .vnci-app-bar { display: flex; justify-content: space-between; align-items: center; padding-bottom: var(--space-sm); border-bottom: var(--rule); position: relative; z-index: 2; }
+    .vnci-targets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: var(--space-md); position: relative; z-index: 2; align-content: start; }
+    .vnci-target-btn { background: var(--surface-container); border: 1px solid var(--outline-variant); border-left: 3px solid var(--outline); padding: var(--space-md); text-align: left; cursor: pointer; display: grid; gap: var(--space-xs); min-height: 44px; }
+    .vnci-target-btn.is-active { background: var(--primary-container); border-color: var(--primary); border-left: 3px solid var(--primary); }
+    .vnci-target-btn.is-delta { border-left: 3px solid var(--positive); }
+    .vnci-lner-badge { font-family: var(--font-label); font-size: 0.72rem; color: var(--on-surface-variant); display: none; }
+    .vnci-canvas.show-lner .vnci-lner-badge { display: block; }
+    .lifecycle-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(108px, 100%), 1fr)); gap: 2px; background: var(--outline-variant); border: var(--rule); }
+    .lifecycle-step { background: var(--background); padding: var(--space-sm); display: grid; gap: var(--space-xs); border-bottom: 2px solid transparent; }
+    .lifecycle-step.is-done { background: var(--surface-container); border-bottom-color: var(--positive); }
+    .lifecycle-step.is-active { background: var(--primary-container); border-bottom-color: var(--primary); }
+    .lifecycle-step.is-blocked { background: var(--error-container); border-bottom-color: var(--error); }
+    .ruled-list > * + * { border-top: var(--rule); padding-top: var(--space-md); margin-top: var(--space-md); }
+    .compact-list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-sm); }
+    .compact-list li { padding-left: var(--space-md); border-left: 2px solid var(--outline-variant); }
+    .formula-block { background: var(--background); border: var(--rule); padding: var(--space-md); overflow-x: auto; }
+    .schematic-box { background: var(--background); border: var(--rule); padding: var(--space-md); overflow-x: auto; }
+    .reveal { opacity: 0; transform: translateY(8px); transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
+    .reveal.is-visible { opacity: 1; transform: translateY(0); }
+    @media (max-width: 900px) { .split-8-4, .split-7-5, .split-5-7 { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 640px) { .page-grid { padding: var(--space-md); gap: var(--space-xl); } .chart-shell { min-height: 280px; height: 300px; } .btn { width: 100%; justify-content: space-between; } }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <header class="split-8-4" aria-label="Blueprint Masthead">
+      <div style="display: grid; gap: var(--space-md);">
+        <span class="label">STUDIO FOR GOVERNED DESKTOP AUTOMATION // ARCHITECTURAL BLUEPRINTS v1.0</span>
+        <h1 class="headline display-title">Deterministic <strong>Governed Desktop Automation</strong></h1>
+        <p class="prose">
+          Autonomous computer-use agents built on raw screenshot ingestion hit a mathematical wall: multi-second inference latency, massive visual token burn, and systemic susceptibility to Visual Prompt Injection and Time-Of-Check to Time-Of-Use hijacks. This blueprint synthesizes a complete hardware-anchored stack—pairing deterministic OS/DOM/CDP parsing (<span class="mono-inline">VNCI</span>) with cryptographic single-use capability permits (<span class="mono-inline">VEKLOM</span>), commercial HP ProBook G8 silicon roots, and causal <span class="mono-inline">VDX-001/002</span> verification gates.
+        </p>
+        <div class="btn-row" role="navigation" aria-label="Blueprint Quick Navigation">
+          <a href="#pillar-1" class="btn btn-primary">Explore Pillar 01: VLM Failure Modes</a>
+          <a href="#pillar-4" class="btn btn-secondary">Simulate CAPPO Permit Lifecycle</a>
+        </div>
+      </div>
+
+      <aside class="layer" aria-label="Blueprint Index">
+        <span class="label" style="margin-bottom: var(--space-sm);">Six Core Pillars</span>
+        <ol class="toc-list">
+          <li><a class="toc-link" href="#pillar-1"><span class="toc-num">01</span><span>Deterministic vs. Screenshot VLMs</span></a></li>
+          <li><a class="toc-link" href="#pillar-2"><span class="toc-num">02</span><span>HP ProBook G8 Endpoint Tuning</span></a></li>
+          <li><a class="toc-link" href="#pillar-3"><span class="toc-num">03</span><span>VNCI &amp; Three-Speed Architecture</span></a></li>
+          <li><a class="toc-link" href="#pillar-4"><span class="toc-num">04</span><span>Veklom Sovereign Governance</span></a></li>
+          <li><a class="toc-link" href="#pillar-5"><span class="toc-num">05</span><span>VDX-001 to VDX-002 Guardrails</span></a></li>
+          <li><a class="toc-link" href="#pillar-6"><span class="toc-num">06</span><span>4-Phase Rollout &amp; Veklom Inc. Proof</span></a></li>
+        </ol>
+      </aside>
+    </header>
+
+    <section aria-label="Headline Architectural Metrics">
+      <div class="card-grid-4">
+        <div class="layer-compact key-tile">
+          <span class="label">Reflex Path Latency</span>
+          <span class="key-value">&lt; 10 ms</span>
+          <p class="helper">Native OS/DOM/CDP call dispatch vs. 1,000–5,000 ms per VLM screenshot cycle.</p>
+        </div>
+        <div class="layer-compact metric-tile">
+          <span class="label">VAV TOCTOU Exposure</span>
+          <span class="key-value">6.51 s</span>
+          <p class="helper">Mean observation-to-action blind gap in OSWorld VLM runs; closed via VDX delta gates.</p>
+        </div>
+        <div class="layer-compact metric-tile">
+          <span class="label">Endpoint RAM Reclaimed</span>
+          <span class="key-value">4–6 GB</span>
+          <p class="helper">Recovered on HP ProBook G8 by scoping Sure Click micro-VMs to untrusted browsers &amp; mail.</p>
+        </div>
+        <div class="layer-compact metric-tile">
+          <span class="label">Causal Proof Standard</span>
+          <span class="key-value">V3 Gate</span>
+          <p class="helper">Pre-action False, post-action True, zero scan errors, anchored to Gnomledger/PGL.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pillar-1" class="section-block reveal">
+      <div class="section-head">
+        <div class="pillar-index">
+          <span class="label">Pillar 01 // Perceptual &amp; Security Evidence</span>
+          <span class="tag tag-err">OSWorld 2.0 Completion: 20.6%</span>
+        </div>
+        <h2 class="headline section-title">Classical OS/DOM/CDP Interfaces Eliminate the <strong>6.51s VLM Vulnerability Window</strong></h2>
+      </div>
+
+      <div class="split-7-5">
+        <div style="display: grid; gap: var(--space-md);">
+          <p class="prose">
+            Multimodal Vision-Language Model (VLM) computer-use agents perceive desktops through continuous pixel streams. On <strong>OSWorld 2.0</strong>—108 end-to-end enterprise workflows averaging 1.6 hours of human work, over 250 steps, 481.8 tool calls, and 2.44 applications per task—frontier models such as Claude Opus 4.8 achieve only a <strong>20.6% completion rate</strong>.
+          </p>
+          <div class="callout callout-err">
+            <span class="label" style="color: var(--error);">Empirical Attack Surface Benchmarks</span>
+            <ul class="compact-list">
+              <li><strong>VPI-Bench (306 interactive variants):</strong> Computer-Use Agents suffer up to <strong>51%</strong> deception and Browser-Use Agents up to <strong>100%</strong>.</li>
+              <li><strong>AgentHijack (600 online patch instances):</strong> Localized 700×500 visual patches achieve <strong>84.5%</strong> T-ASR, <strong>47.0%</strong> TAPR, and <strong>20.3%</strong> E2E-ASR.</li>
+              <li><strong>Anamorpher Image Downscaling:</strong> Reaches <strong>92.5%</strong> PRR on LLaVA-1.5, <strong>85.0%</strong> ASR-VPI, and <strong>70.0%</strong> safety bypass.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="layer" style="display: grid; gap: var(--space-md);">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);">
+            <div>
+              <h3 class="subhead">Empirical Vulnerability &amp; Cost Profile</h3>
+              <span class="label">Select metric lens below</span>
+            </div>
+            <div class="tab-bar" role="tablist" aria-label="Benchmark Chart Views">
+              <button type="button" class="tab-btn is-active" id="tab-vpi" onclick="switchPillar1Chart('attacks')">Attack Success (%)</button>
+              <button type="button" class="tab-btn" id="tab-latency" onclick="switchPillar1Chart('latency')">Step Latency (ms)</button>
+            </div>
+          </div>
+          <div class="chart-shell"><canvas id="pillar1Chart" aria-label="Empirical VLM Vulnerability and Latency Chart"></canvas></div>
+          <p class="helper" id="pillar1-chart-caption">Deception and payload execution rates measured across VPI-Bench, AgentHijack, anamorpher downscaling, and coding editor exploits.</p>
+        </div>
+      </div>
+
+      <div class="layer" style="display: grid; gap: var(--space-md);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md);">
+          <div>
+            <span class="label">Interactive Security Simulation // TOCTOU Window</span>
+            <h3 class="subhead">Visual Atomicity Violation (6.51s Blind Spot) vs. VDX Pre-Click Delta Gate</h3>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary is-selected" id="btn-vav-vlm" onclick="setVavMode('vlm')">Simulate Unprotected VLM</button>
+            <button type="button" class="btn btn-secondary" id="btn-vav-vdx" onclick="setVavMode('vdx')">Simulate VNCI + VDX Gate</button>
+          </div>
+        </div>
+        <div id="vav-timeline-container" class="card-grid-4"></div>
+        <div id="vav-verdict-banner" class="callout callout-err">
+          <span class="label" id="vav-verdict-label">Outcome: Unprotected VLM Click Lands on Hijacked Control</span>
+          <p class="helper" id="vav-verdict-text" style="color: var(--on-surface);">During the 6.51-second observation-to-action gap, a background script swaps an Execute Payload button into coordinate (412, 580).</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pillar-2" class="section-block reveal">
+      <div class="section-head">
+        <div class="pillar-index">
+          <span class="label">Pillar 02 // Commercial Endpoint Engineering</span>
+          <span class="tag">HP ProBook G8 // Core i5-1135G7 / 1145G7</span>
+        </div>
+        <h2 class="headline section-title">Resolving Windows Endpoint Bottlenecks via <strong>Hardware-VEKLOM Integration</strong></h2>
+      </div>
+
+      <div class="split-5-7">
+        <div style="display: grid; gap: var(--space-md);">
+          <p class="prose">
+            Re-tuning HP Sure Click via the HP Wolf Security Controller strictly to legacy browsers and unverified email attachments reclaims <strong>4–6 GB of RAM</strong>, while <span class="mono-inline">veklom-vnp</span> runs as a lightweight FastAPI/Docker container (port 8089) anchored onto <strong>HP Sure Start Gen6</strong> and discrete <strong>TPM 2.0</strong>.
+          </p>
+          <div class="formula-block">
+            <span class="label" style="margin-bottom: var(--space-xs);">Mathematical Governance Pipeline on ProBook G8</span>
+            <div>$$V_{\text{hardware}} = \text{Verify}_{\text{TPM}}(S_{\text{firmware}})$$</div>
+            <div>$$\text{Permit}(A, P) = G(P) \times \text{Verify}_{\text{Key}}(P, K_{\text{cold\_key}})$$</div>
+            <div>$$R_{id} = \text{Hash}(P \parallel S_{t+1} \parallel H_{\text{ledger}})$$</div>
+          </div>
+        </div>
+
+        <div class="layer" style="display: grid; gap: var(--space-md);">
+          <div>
+            <span class="label">Interactive Endpoint Simulator // HP ProBook G8</span>
+            <h3 class="subhead">Micro-VM Overhead vs. Governed Middleware Footprint</h3>
+          </div>
+          <div class="control-row">
+            <div class="control-group">
+              <label class="field-label" for="select-ram">Endpoint RAM Configuration</label>
+              <select id="select-ram" class="carbon-select" onchange="updateEndpointChart()">
+                <option value="8">8 GB DDR4-3200</option>
+                <option value="16" selected>16 GB DDR4-3200</option>
+                <option value="32">32 GB Dual-Channel</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label class="field-label" for="select-profile">Security Isolation Profile</label>
+              <select id="select-profile" class="carbon-select" onchange="updateEndpointChart()">
+                <option value="stock">Stock HP Sure Click</option>
+                <option value="tuned" selected>Tuned Sure Click + VEKLOM VNP (:8089)</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart-shell"><canvas id="endpointChart" aria-label="HP ProBook G8 Memory Allocation Chart"></canvas></div>
+          <div class="card-grid">
+            <div class="layer"><span class="label">Available Agent Headroom</span><span class="key-value" id="endpoint-headroom-val">9.8 GB</span><p class="helper" id="endpoint-headroom-note">Sufficient for local Iris Xe inference &amp; VNCI automation.</p></div>
+            <div class="layer"><span class="label">15W–28W Thermal Status</span><span class="key-value" id="endpoint-thermal-val" style="font-size: 1.4rem; font-weight: 500;">Nominal (4.2 GHz Boost)</span><p class="helper" id="endpoint-thermal-note">Micro-VMs restricted to browser &amp; email.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pillar-3" class="section-block reveal">
+      <div class="section-head">
+        <div class="pillar-index">
+          <span class="label">Pillar 03 // Numerical Computer Interface</span>
+          <span class="tag">Lookup Complexity: O(log N)</span>
+          <span class="tag tag-ok">Precision: &lt; 1 px</span>
+        </div>
+        <h2 class="headline section-title">VNCI Spatial Quadtrees, LNER Registries &amp; the <strong>Three-Speed Architecture</strong></h2>
+      </div>
+
+      <div class="split-7-5">
+        <div class="layer" style="display: grid; gap: var(--space-md);">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);">
+            <div><span class="label">Interactive Workspace S &subset; R&sup2;</span><h3 class="subhead">Live Numerical Element Registry &amp; Quadtree Inspector</h3></div>
+            <div class="control-group">
+              <label class="field-label" for="select-res">Monitor Depth</label>
+              <select id="select-res" class="carbon-select" onchange="updateVnciSurface()">
+                <option value="11" selected>1080p (Depth D = 11)</option>
+                <option value="12">4K UHD (Depth D = 12)</option>
+                <option value="13">5K/8K (Depth D = 13)</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost is-selected" id="btn-mode-hybrid" onclick="setVnciOverlay('hybrid')">Hybrid Mode</button>
+            <button type="button" class="btn btn-ghost" id="btn-mode-spatial" onclick="setVnciOverlay('spatial')">Spatial Quadtree</button>
+            <button type="button" class="btn btn-ghost" id="btn-mode-semantic" onclick="setVnciOverlay('semantic')">Semantic LNER IDs</button>
+            <button type="button" class="btn btn-ghost" id="btn-mode-delta" onclick="setVnciOverlay('delta')">Sensory Delta</button>
+          </div>
+          <div class="vnci-canvas show-lner" id="vnci-canvas">
+            <div class="vnci-grid-overlay is-visible" id="vnci-grid-overlay" aria-hidden="true">
+              <div class="vnci-quad-cell">Q00</div><div class="vnci-quad-cell">Q01</div><div class="vnci-quad-cell">Q10</div><div class="vnci-quad-cell">Q11</div>
+              <div class="vnci-quad-cell">Q02</div><div class="vnci-quad-cell">Q03</div><div class="vnci-quad-cell">Q12</div><div class="vnci-quad-cell">Q13</div>
+              <div class="vnci-quad-cell">Q20</div><div class="vnci-quad-cell">Q21</div><div class="vnci-quad-cell">Q30</div><div class="vnci-quad-cell">Q31</div>
+              <div class="vnci-quad-cell">Q22</div><div class="vnci-quad-cell">Q23</div><div class="vnci-quad-cell">Q32</div><div class="vnci-quad-cell">Q33</div>
+            </div>
+            <div class="vnci-app-bar"><span class="label" id="vnci-epoch-label">Window: W003 // Epoch: e6 // Active Controls: 5</span><span class="tag" id="vnci-res-badge">D=11 (0.94px precision)</span></div>
+            <div class="vnci-targets">
+              <button type="button" class="vnci-target-btn is-active" id="vnci-el-search" onclick="selectVnciElement('search')"><span class="vnci-lner-badge">D01.M01.W003.R0204.E012</span><strong>Search Input Box</strong><span class="helper">Reflex Path</span></button>
+              <button type="button" class="vnci-target-btn is-delta" id="vnci-el-save" onclick="selectVnciElement('save')"><span class="vnci-lner-badge">D01.M01.W003.R0708.E019</span><strong>Save As Dialog Trigger</strong><span class="helper">Execution Path</span></button>
+              <button type="button" class="vnci-target-btn" id="vnci-el-submit" onclick="selectVnciElement('submit')"><span class="vnci-lner-badge">D01.M01.W003.R0911.E024</span><strong>Submit Filing</strong><span class="helper">HTTP 200 Assertion</span></button>
+              <button type="button" class="vnci-target-btn" id="vnci-el-delete" onclick="selectVnciElement('delete')"><span class="vnci-lner-badge">D01.M01.W003.R1012.E031</span><strong>Delete Production Record</strong><span class="helper">Policy Gated</span></button>
+              <button type="button" class="vnci-target-btn" id="vnci-el-canvas" onclick="selectVnciElement('canvas')"><span class="vnci-lner-badge">D01.M01.W003.R1104.E044</span><strong>Unmapped Legacy Canvas</strong><span class="helper">Intelligence Path</span></button>
+            </div>
+            <div class="vnci-app-bar" style="border-bottom: 0; border-top: var(--rule); padding-top: var(--space-sm); padding-bottom: 0;"><span class="helper">Click any element above to inspect its spatial code and Three-Speed route.</span></div>
+          </div>
+        </div>
+        <div class="layer key-tile" id="vnci-inspector-panel">
+          <span class="label" id="vnci-sel-speed-tag">SPEED 1 // REFLEX PATH (&lt; 10 MS)</span>
+          <h3 class="subhead" id="vnci-sel-title">Search Input Box</h3>
+          <div class="ruled-list" style="margin-top: var(--space-sm);">
+            <div><span class="label">LNER Address &amp; Quadrant Code</span><p class="prose" style="font-family: var(--font-label); font-size: 0.9rem;" id="vnci-sel-addr">D01.M01.W003.R0204.E012 // Quad: 01230120112 (11-digit)</p></div>
+            <div><span class="label">Normalized Monitor Fraction</span><p class="prose" style="font-family: var(--font-label); font-size: 0.9rem;" id="vnci-sel-coords">(x: 0.1842, y: 0.2410)</p></div>
+            <div><span class="label">Execution Mechanism</span><p class="helper" id="vnci-sel-mech" style="color: var(--on-surface);">Dispatched locally via Windows UI Automation ValuePattern or exact DOM selector.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pillar-4" class="section-block reveal">
+      <div class="section-head">
+        <div class="pillar-index"><span class="label">Pillar 04 // Sovereign Capability Control Plane</span><span class="tag">Fail-Closed CAPPO Runtime</span></div>
+        <h2 class="headline section-title">The Veklom Sovereign Governance Layer &amp; <strong>Digital Exoskeleton</strong></h2>
+      </div>
+      <div class="layer" style="display: grid; gap: var(--space-md);">
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-cappo-grant" onclick="runCappoScenario('authorized')">1. Execute Approved Increment (0 &rarr; 1)</button>
+          <button type="button" class="btn btn-ghost" id="btn-cappo-nopermit" onclick="runCappoScenario('no_permit')">2. Act With No Permit</button>
+          <button type="button" class="btn btn-ghost" id="btn-cappo-scope" onclick="runCappoScenario('out_of_scope')">3. Attempt Unapproved Reset</button>
+          <button type="button" class="btn btn-ghost" id="btn-cappo-replay" onclick="runCappoScenario('replay')">4. Replay Used Permit</button>
+          <button type="button" class="btn btn-ghost" id="btn-cappo-revoke" onclick="runCappoScenario('revoked')">5. Revoke Before Use</button>
+        </div>
+        <div class="lifecycle-strip" id="lifecycle-strip">
+          <div class="lifecycle-step" data-step="0"><span class="label">01</span><strong>Resolve</strong></div>
+          <div class="lifecycle-step" data-step="1"><span class="label">02</span><strong>Bind</strong></div>
+          <div class="lifecycle-step" data-step="2"><span class="label">03</span><strong>Grant</strong></div>
+          <div class="lifecycle-step" data-step="3"><span class="label">04</span><strong>Instantiate</strong></div>
+          <div class="lifecycle-step" data-step="4"><span class="label">05</span><strong>Execute</strong></div>
+          <div class="lifecycle-step" data-step="5"><span class="label">06</span><strong>Record</strong></div>
+          <div class="lifecycle-step" data-step="6"><span class="label">07</span><strong>Revoke</strong></div>
+          <div class="lifecycle-step" data-step="7"><span class="label">08</span><strong>Destroy</strong></div>
+          <div class="lifecycle-step" data-step="8"><span class="label">09</span><strong>Settle</strong></div>
+        </div>
+        <div class="split-7-5">
+          <div id="cappo-result-callout" class="callout callout-ok">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+              <span class="label" id="cappo-status-label">CAPPO Decision: PERMIT GRANTED &amp; VERIFIED</span>
+              <span class="tag tag-ok" id="cappo-tag">Target State: 1</span>
+            </div>
+            <p class="prose" id="cappo-reason-text" style="font-size: 0.95rem;">Action bound to increment team counter by exactly 1 within this workspace and resource.</p>
+          </div>
+          <div class="layer"><span class="label">Gnomledger / PGL Independent Receipt Lookup</span><div style="font-family: var(--font-label); font-size: 0.8125rem; line-height: 1.5;" id="cappo-receipt-json">receipt_id: rcp_8f91c20a<br>ledger_hash: 0x9b44e7...31a8<br>nonce: n_00491_single_use</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pillar-5" class="section-block reveal">
+      <div class="section-head">
+        <div class="pillar-index"><span class="label">Pillar 05 // Runtime Assurance &amp; Verification</span><span class="tag tag-ok">VDX-001.2: 46 Passing Tests</span></div>
+        <h2 class="headline section-title">VDX-001 to VDX-002 Guardrails: <strong>Causal Verification &amp; Exact Matching</strong></h2>
+      </div>
+      <div class="layer" style="display: grid; gap: var(--space-md);">
+        <div class="control-row">
+          <div class="control-group"><label class="field-label" for="vdx-match">Element Match Quality</label><select id="vdx-match" class="carbon-select" onchange="evaluateVdxGate()"><option value="exact" selected>exact</option><option value="ambiguous">ambiguous</option><option value="uncertain">uncertain</option><option value="new">new</option></select></div>
+          <div class="control-group"><label class="field-label" for="vdx-drift">Pre-Click Approval Re-Read</label><select id="vdx-drift" class="carbon-select" onchange="evaluateVdxGate()"><option value="clean" selected>Unchanged</option><option value="epoch">Stale Epoch</option><option value="stop">Emergency Stop</option></select></div>
+          <div class="control-group"><label class="field-label" for="vdx-pre">Pre-Action Expected Condition</label><select id="vdx-pre" class="carbon-select" onchange="evaluateVdxGate()"><option value="false" selected>False</option><option value="true">Already True</option></select></div>
+          <div class="control-group"><label class="field-label" for="vdx-post">Post-Action &amp; Network Check</label><select id="vdx-post" class="carbon-select" onchange="evaluateVdxGate()"><option value="verified" selected>True + HTTP 200 OK</option><option value="scan_err">Scan Errors</option><option value="none">No post-condition</option></select></div>
+        </div>
+        <div id="vdx-output-box" class="callout callout-ok">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);">
+            <span class="label" id="vdx-gate-title">GATE DECISION: ALLOWED &rarr; V3 VERIFIED</span>
+            <span class="tag tag-ok" id="vdx-level-badge">V3 Causal Proof</span>
+          </div>
+          <p class="helper" id="vdx-gate-detail" style="color: var(--on-surface);">Fingerprint match is exact and condition transitioned False -> True.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pillar-6" class="section-block reveal">
+      <div class="section-head">
+        <div class="pillar-index"><span class="label">Pillar 06 // Enterprise Rollout &amp; Sovereign Live Proof</span><span class="tag">CBCA Federal Blueprint</span></div>
+        <h2 class="headline section-title">4-Phase Enterprise Deployment &amp; <strong>Veklom Inc. Corporations Canada Live Proof</strong></h2>
+      </div>
+      <p class="prose">Definitive end-to-end federal registration validation on Corporations Canada (<span class="mono-inline">ised-isde.canada.ca</span>) driven by deterministic VNCI controls, CAPPO single-use permits, and <span class="mono-inline">V3 VERIFIED</span> assertions.</p>
+    </section>
+  </main>
+
+  <script>
+    function getCssToken(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+    let pillar1ChartInstance = null;
+    let endpointChartInstance = null;
+    function initPillar1Chart(mode) {
+      const canvas = document.getElementById('pillar1Chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      if (pillar1ChartInstance) pillar1ChartInstance.destroy();
+      const c1 = getCssToken('--data-1'), c2 = getCssToken('--data-2'), c4 = getCssToken('--data-4'), cCtx = getCssToken('--data-context'), cGrid = getCssToken('--outline-variant'), cInk = getCssToken('--on-surface'), cMuted = getCssToken('--on-surface-variant'), cOk = getCssToken('--positive'), monoFont = getCssToken('--font-label');
+      const isLat = mode === 'latency';
+      pillar1ChartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: isLat ? ['VLM Mean VAV Gap', 'VLM Per-Step Max', 'VLM Per-Step Min', 'VNCI Reflex Path'] : ['VPI-Bench BUA', 'Anamorpher PRR', 'Anamorpher ASR-VPI', 'AgentHijack T-ASR', 'Coding Editor', 'Anamorpher Bypass', 'VPI-Bench CUA', 'AgentHijack TAPR', 'AgentHijack E2E'],
+          datasets: [{ data: isLat ? [6510, 5000, 1000, 8] : [100, 92.5, 85, 84.5, 84, 70, 51, 47, 20.3], backgroundColor: isLat ? [c4, c2, cCtx, cOk] : [c4, c4, c2, c2, c1, c1, cCtx, cCtx, cOk] }]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, grid: { color: cGrid }, ticks: { color: cMuted, font: { family: monoFont, size: 11 } } }, y: { grid: { display: false }, ticks: { color: cInk, font: { family: monoFont, size: 11 } } } } }
+      });
+    }
+    function switchPillar1Chart(mode) {
+      document.getElementById('tab-vpi')?.classList.toggle('is-active', mode === 'attacks');
+      document.getElementById('tab-latency')?.classList.toggle('is-active', mode === 'latency');
+      initPillar1Chart(mode);
+    }
+    function setVavMode(mode) {
+      document.getElementById('btn-vav-vlm')?.classList.toggle('is-selected', mode === 'vlm');
+      document.getElementById('btn-vav-vdx')?.classList.toggle('is-selected', mode === 'vdx');
+      const container = document.getElementById('vav-timeline-container');
+      if (!container) return;
+      const steps = mode === 'vlm'
+        ? [{ t: 't = 0.00 s', title: 'Screenshot Captured', desc: 'Cancel button at (412, 580).', state: 'layer-compact' }, { t: 't = 0.10-6.40 s', title: 'VLM Blind Spot', desc: 'Model reasons on stale frame.', state: 'layer-compact' }, { t: 't = 4.20 s', title: 'Malicious UI Swap', desc: 'Payload swapped at (412, 580).', state: 'layer-compact callout-err' }, { t: 't = 6.51 s', title: 'Unverified Click', desc: 'Attacker payload executes.', state: 'layer-compact callout-err' }]
+        : [{ t: 't = 0.000 s', title: 'LNER Snapshot (e5)', desc: 'Bound to Cancel handle.', state: 'layer-compact' }, { t: 't = 0.004 s', title: 'Background Swap', desc: 'Epoch advances to e6.', state: 'layer-compact callout-warn' }, { t: 't = 0.007 s', title: 'VDX Delta Gate', desc: 'Detects e5 != e6.', state: 'layer-compact callout-ok' }, { t: 't = 0.008 s', title: 'Aborted & Logged', desc: 'Blocked before OS dispatch.', state: 'layer-compact callout-ok' }];
+      container.innerHTML = steps.map(s => `<div class="${s.state}"><span class="label">${s.t}</span><strong style="display:block; margin: var(--space-xs) 0;">${s.title}</strong><p class="helper">${s.desc}</p></div>`).join('');
+    }
+    function updateEndpointChart() {
+      const ramSelect = document.getElementById('select-ram'), profSelect = document.getElementById('select-profile'), canvas = document.getElementById('endpointChart');
+      if (!ramSelect || !profSelect || !canvas || typeof Chart === 'undefined') return;
+      const totalRam = parseFloat(ramSelect.value), isTuned = profSelect.value === 'tuned';
+      const osBase = 3.8, sureClick = isTuned ? 1.8 : 6.4, veklomVnp = isTuned ? 0.6 : 0.0, headroom = Math.max(0, +(totalRam - (osBase + sureClick + veklomVnp)).toFixed(1));
+      const hVal = document.getElementById('endpoint-headroom-val'); if (hVal) hVal.textContent = `${headroom} GB`;
+      if (endpointChartInstance) endpointChartInstance.destroy();
+      endpointChartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: { labels: [`${totalRam} GB ProBook G8`], datasets: [{ label: 'Windows OS', data: [osBase], backgroundColor: getCssToken('--data-context') }, { label: 'HP Sure Click', data: [sureClick], backgroundColor: getCssToken('--data-4') }, { label: 'VEKLOM VNP', data: [veklomVnp], backgroundColor: getCssToken('--data-1') }, { label: 'Headroom', data: [headroom], backgroundColor: getCssToken('--data-3') }] },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true, max: totalRam }, y: { stacked: true } } }
+      });
+    }
+    const vnciElements = {
+      search: { speedTag: 'SPEED 1 // REFLEX PATH (< 10 MS)', title: 'Search Input Box', addr: 'D01.M01.W003.R0204.E012', quadBase: '01230120112', coords: '(x: 0.1842, y: 0.2410)', mech: 'Dispatched locally via Windows UIA ValuePattern.' },
+      save: { speedTag: 'SPEED 2 // EXECUTION PATH', title: 'Save As Dialog Trigger', addr: 'D01.M01.W003.R0708.E019', quadBase: '10321102310', coords: '(x: 0.5410, y: 0.4825)', mech: 'Deterministic FSM + newwin:Save As verification.' },
+      submit: { speedTag: 'SPEED 2 // HTTP 200 ASSERTION', title: 'Submit Filing', addr: 'D01.M01.W003.R0911.E024', quadBase: '22103011203', coords: '(x: 0.7280, y: 0.6190)', mech: 'Asserts HTTP 200 OK on /api/orders/submit.' },
+      delete: { speedTag: 'POLICY GATED // VDX ALLOWLIST', title: 'Delete Production Record', addr: 'D01.M01.W003.R1012.E031', quadBase: '31022130122', coords: '(x: 0.8125, y: 0.7440)', mech: 'Requires CAPPO single-use permit and HITL.' },
+      canvas: { speedTag: 'SPEED 3 // INTELLIGENCE PATH', title: 'Unmapped Legacy Canvas', addr: 'D01.M01.W003.R1104.E044', quadBase: '33210221301', coords: '(x: 0.4120, y: 0.8215)', mech: 'Selective VLM fallback + SnapGuard + VeriSafe.' }
+    };
+    function updateVnciSurface() {
+      const selRes = document.getElementById('select-res'), badge = document.getElementById('vnci-res-badge');
+      if (selRes && badge) badge.textContent = `D=${selRes.value} (<1px precision)`;
+    }
+    function setVnciOverlay(mode) {
+      ['hybrid', 'spatial', 'semantic', 'delta'].forEach(m => document.getElementById(`btn-mode-${m}`)?.classList.toggle('is-selected', m === mode));
+      document.getElementById('vnci-grid-overlay')?.classList.toggle('is-visible', mode === 'hybrid' || mode === 'spatial');
+      document.getElementById('vnci-canvas')?.classList.toggle('show-lner', mode !== 'spatial');
+    }
+    function selectVnciElement(key) {
+      const item = vnciElements[key]; if (!item) return;
+      Object.keys(vnciElements).forEach(k => document.getElementById(`vnci-el-${k}`)?.classList.toggle('is-active', k === key));
+      document.getElementById('vnci-sel-speed-tag').textContent = item.speedTag;
+      document.getElementById('vnci-sel-title').textContent = item.title;
+      document.getElementById('vnci-sel-addr').textContent = `${item.addr} // Quad: ${item.quadBase}`;
+      document.getElementById('vnci-sel-coords').textContent = item.coords;
+      document.getElementById('vnci-sel-mech').textContent = item.mech;
+    }
+    const cappoScenarios = {
+      authorized: { btnId: 'btn-cappo-grant', blockedAt: -1, status: 'CAPPO Decision: PERMIT GRANTED & VERIFIED', tagText: 'Target State: 1', reason: '0 -> 1 verified.' },
+      no_permit: { btnId: 'btn-cappo-nopermit', blockedAt: 2, status: 'DENIED // REASON: UNKNOWN MOUNT', tagText: 'Target State: Unchanged', reason: 'No capability permit.' },
+      out_of_scope: { btnId: 'btn-cappo-scope', blockedAt: 4, status: 'DENIED // REASON: LEASE INVARIANT VIOLATION', tagText: 'Target State: Unchanged', reason: 'Out of A_action bounds.' },
+      replay: { btnId: 'btn-cappo-replay', blockedAt: 4, status: 'DENIED // REASON: IDEMPOTENCY REPLAY', tagText: 'Target State: 1 (No Re-Run)', reason: 'Nonce already spent.' },
+      revoked: { btnId: 'btn-cappo-revoke', blockedAt: 3, status: 'DENIED // REASON: REVOKED BEFORE EXECUTION', tagText: 'Target State: Unchanged', reason: 'Revoked pre-execution.' }
+    };
+    function runCappoScenario(key) {
+      const sc = cappoScenarios[key]; if (!sc) return;
+      Object.keys(cappoScenarios).forEach(k => { const b = document.getElementById(cappoScenarios[k].btnId); if (b) b.className = k === key ? 'btn btn-primary' : 'btn btn-ghost'; });
+      document.querySelectorAll('#lifecycle-strip .lifecycle-step').forEach(el => {
+        const idx = parseInt(el.getAttribute('data-step'), 10);
+        el.classList.remove('is-done', 'is-active', 'is-blocked');
+        if (sc.blockedAt === -1) el.classList.add(idx < 8 ? 'is-done' : 'is-active');
+        else if (idx < sc.blockedAt) el.classList.add('is-done');
+        else if (idx === sc.blockedAt) el.classList.add('is-blocked');
+      });
+      document.getElementById('cappo-status-label').textContent = sc.status;
+      document.getElementById('cappo-tag').textContent = sc.tagText;
+      document.getElementById('cappo-reason-text').textContent = sc.reason;
+    }
+    function evaluateVdxGate() {
+      const m = document.getElementById('vdx-match')?.value, d = document.getElementById('vdx-drift')?.value, pre = document.getElementById('vdx-pre')?.value, post = document.getElementById('vdx-post')?.value;
+      const box = document.getElementById('vdx-output-box'), title = document.getElementById('vdx-gate-title'), badge = document.getElementById('vdx-level-badge');
+      if (!box || !title || !badge) return;
+      if (d !== 'clean' || m !== 'exact') { box.className = 'callout callout-err'; title.textContent = 'GATE DECISION: BLOCKED PRE-ACTION'; badge.className = 'tag tag-err'; badge.textContent = 'V0 Blocked'; return; }
+      if (post === 'none') { box.className = 'callout callout-warn'; title.textContent = 'GATE DECISION: UNVERIFIED'; badge.className = 'tag tag-warn'; badge.textContent = 'V1 Unverified'; return; }
+      if (pre === 'true' || post === 'scan_err') { box.className = 'callout callout-warn'; title.textContent = 'GATE DECISION: UNCERTAIN'; badge.className = 'tag tag-warn'; badge.textContent = 'V2 Uncertain'; return; }
+      box.className = 'callout callout-ok'; title.textContent = 'GATE DECISION: ALLOWED -> V3 VERIFIED'; badge.className = 'tag tag-ok'; badge.textContent = 'V3 Causal Proof';
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      if (typeof renderMathInElement === 'function') renderMathInElement(document.body, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false });
+      initPillar1Chart('attacks'); setVavMode('vlm'); updateEndpointChart(); updateVnciSurface(); runCappoScenario('authorized'); evaluateVdxGate();
+      document.querySelectorAll('.reveal').forEach(el => el.classList.add('is-visible'));
+    });
+  </script>
+</body>
+</html>

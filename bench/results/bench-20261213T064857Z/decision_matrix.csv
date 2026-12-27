@@ -1,0 +1,11 @@
+query_id,category,ws_coverage,veklom_fts_coverage,veklom_hybrid_coverage,ws_latency_ms,fts_latency_ms,hybrid_latency_ms,decision,rationale
+Q1-A,Q1_exact_filename_ai,0.0,1.0,1.0,66.397,15.0,0.0,VEKLOM-native,AI control-plane / hidden / Unicode / classified asset outside Windows Search scope
+Q1-B,Q1_exact_filename_indexed_doc,0.0,1.0,1.0,15.484,0.0,0.0,Hybrid,Ordinary .txt in Documents (Classic indexed location); avoid duplicating ordinary docs in VEKLOM
+Q2-A,Q2_extension_dsl,0.0,1.0,1.0,14.096,0.0,0.0,VEKLOM-native,AI control-plane / hidden / Unicode / classified asset outside Windows Search scope
+Q3-A,Q3_unique_token_indexed_txt,0.0,1.0,1.0,1845.58,0.0,0.0,Hybrid,Ordinary .txt in Documents (Classic indexed location); avoid duplicating ordinary docs in VEKLOM
+Q3-B,Q3_unique_token_hidden_skill,0.0,1.0,1.0,95.586,0.0,16.0,VEKLOM-native,AI control-plane / hidden / Unicode / classified asset outside Windows Search scope
+Q3-C,Q3_unique_token_indexed_skill,0.0,1.0,1.0,58.564,0.0,0.0,VEKLOM-native,AI control-plane / hidden / Unicode / classified asset outside Windows Search scope
+Q6-A,Q6_classification_mcp,0.0,1.0,1.0,17.953,0.0,0.0,VEKLOM-native,AI control-plane / hidden / Unicode / classified asset outside Windows Search scope
+Q7-A,Q7_semantic_paraphrase,0.0,0.4118,0.4118,21184.394,0.0,0.0,VEKLOM-native,Abstract paraphrase recall over AI skills; requires neural embeddings for full semantic recall
+Q9-A,Q9_negative_zero_result,1.0,1.0,0.0,166.852,0.0,0.0,Hybrid,Negative control query; both substrates must return 0 false positives
+Q10-A,Q10_adversarial_unicode_mcp,0.0,1.0,1.0,26.918,0.0,0.0,VEKLOM-native,AI control-plane / hidden / Unicode / classified asset outside Windows Search scope

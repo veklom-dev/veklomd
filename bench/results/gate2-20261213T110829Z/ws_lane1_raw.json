@@ -1,0 +1,103 @@
+﻿{
+    "timestamp_utc":  "2026-12-13T11:08:42.6556206Z",
+    "catalog_status":  {
+                           "Version":  "10.0.26100.9974",
+                           "Status":  3,
+                           "PausedReason":  0,
+                           "TotalItems":  468969,
+                           "IncrementalToIndex":  0,
+                           "NotificationQueue":  1020673,
+                           "HighPriorityQueue":  0,
+                           "ConnectionString":  "provider=Search.CollatorDSO.1;EXTENDED PROPERTIES=\"Application=Windows\""
+                       },
+    "results":  [
+                    {
+                        "query_id":  "Q1-A",
+                        "aqs":  "filename:residency_policy.txt",
+                        "generated_sql":  "SELECT \"System.ItemPathDisplay\", \"System.FileName\", \"System.FileExtension\", \"System.DateModified\", \"System.Size\" FROM \"SystemIndex\" WHERE System.FileName LIKE \u0027residency[_]policy.txt%\u0027 AND (SCOPE=\u0027file:C:/VEKLOM-BENCH/corpus-v2\u0027 OR SCOPE=\u0027file:C:/Users/veklom/Documents/VEKLOM-BENCH-INDEXED-V2\u0027)",
+                        "latency_ms":  305.76,
+                        "count":  0,
+                        "paths":  [
+
+                                  ],
+                        "error":  null
+                    },
+                    {
+                        "query_id":  "Q1-B",
+                        "aqs":  "filename:SKILL.md",
+                        "generated_sql":  "SELECT \"System.ItemPathDisplay\", \"System.FileName\", \"System.FileExtension\", \"System.DateModified\", \"System.Size\" FROM \"SystemIndex\" WHERE System.FileName LIKE \u0027SKILL.md%\u0027 AND (SCOPE=\u0027file:C:/VEKLOM-BENCH/corpus-v2\u0027 OR SCOPE=\u0027file:C:/Users/veklom/Documents/VEKLOM-BENCH-INDEXED-V2\u0027)",
+                        "latency_ms":  560.62,
+                        "count":  0,
+                        "paths":  [
+
+                                  ],
+                        "error":  null
+                    },
+                    {
+                        "query_id":  "Q2-A",
+                        "aqs":  "ext:.dsl",
+                        "generated_sql":  "SELECT \"System.ItemPathDisplay\", \"System.FileName\", \"System.FileExtension\", \"System.DateModified\", \"System.Size\" FROM \"SystemIndex\" WHERE CONTAINS(System.FileExtension,\u0027\".dsl*\"\u0027,4105) AND (SCOPE=\u0027file:C:/VEKLOM-BENCH/corpus-v2\u0027 OR SCOPE=\u0027file:C:/Users/veklom/Documents/VEKLOM-BENCH-INDEXED-V2\u0027)",
+                        "latency_ms":  263.39,
+                        "count":  0,
+                        "paths":  [
+
+                                  ],
+                        "error":  null
+                    },
+                    {
+                        "query_id":  "Q3-A",
+                        "aqs":  "zircon-harbour-0152",
+                        "generated_sql":  "SELECT \"System.ItemPathDisplay\", \"System.FileName\", \"System.FileExtension\", \"System.DateModified\", \"System.Size\" FROM \"SystemIndex\" WHERE CONTAINS(*,\u0027\"zircon-harbour-0152*\"\u0027,4105) AND (SCOPE=\u0027file:C:/VEKLOM-BENCH/corpus-v2\u0027 OR SCOPE=\u0027file:C:/Users/veklom/Documents/VEKLOM-BENCH-INDEXED-V2\u0027)",
+                        "latency_ms":  230.35,
+                        "count":  0,
+                        "paths":  [
+
+                                  ],
+                        "error":  null
+                    },
+                    {
+                        "query_id":  "Q3-B",
+                        "aqs":  "zircon-harbour-0001",
+                        "generated_sql":  "SELECT \"System.ItemPathDisplay\", \"System.FileName\", \"System.FileExtension\", \"System.DateModified\", \"System.Size\" FROM \"SystemIndex\" WHERE CONTAINS(*,\u0027\"zircon-harbour-0001*\"\u0027,4105) AND (SCOPE=\u0027file:C:/VEKLOM-BENCH/corpus-v2\u0027 OR SCOPE=\u0027file:C:/Users/veklom/Documents/VEKLOM-BENCH-INDEXED-V2\u0027)",
+                        "latency_ms":  133.27,
+                        "count":  0,
+                        "paths":  [
+
+                                  ],
+                        "error":  null
+                    },
+                    {
+                        "query_id":  "Q6-A",
+                        "aqs":  "filename:mcp.json",
+                        "generated_sql":  "SELECT \"System.ItemPathDisplay\", \"System.FileName\", \"System.FileExtension\", \"System.DateModified\", \"System.Size\" FROM \"SystemIndex\" WHERE System.FileName LIKE \u0027mcp.json%\u0027 AND (SCOPE=\u0027file:C:/VEKLOM-BENCH/corpus-v2\u0027 OR SCOPE=\u0027file:C:/Users/veklom/Documents/VEKLOM-BENCH-INDEXED-V2\u0027)",
+                        "latency_ms":  97.46,
+                        "count":  0,
+                        "paths":  [
+
+                                  ],
+                        "error":  null
+                    },
+                    {
+                        "query_id":  "Q9-A",
+                        "aqs":  "xenomorph-quasar-nonexistent-99999",
+                        "generated_sql":  "SELECT \"System.ItemPathDisplay\", \"System.FileName\", \"System.FileExtension\", \"System.DateModified\", \"System.Size\" FROM \"SystemIndex\" WHERE CONTAINS(*,\u0027\"xenomorph-quasar-nonexistent-99999*\"\u0027,4105) AND (SCOPE=\u0027file:C:/VEKLOM-BENCH/corpus-v2\u0027 OR SCOPE=\u0027file:C:/Users/veklom/Documents/VEKLOM-BENCH-INDEXED-V2\u0027)",
+                        "latency_ms":  58.51,
+                        "count":  0,
+                        "paths":  [
+
+                                  ],
+                        "error":  null
+                    },
+                    {
+                        "query_id":  "Q10-A",
+                        "aqs":  "zircon-harbour-0093",
+                        "generated_sql":  "SELECT \"System.ItemPathDisplay\", \"System.FileName\", \"System.FileExtension\", \"System.DateModified\", \"System.Size\" FROM \"SystemIndex\" WHERE CONTAINS(*,\u0027\"zircon-harbour-0093*\"\u0027,4105) AND (SCOPE=\u0027file:C:/VEKLOM-BENCH/corpus-v2\u0027 OR SCOPE=\u0027file:C:/Users/veklom/Documents/VEKLOM-BENCH-INDEXED-V2\u0027)",
+                        "latency_ms":  84.03,
+                        "count":  0,
+                        "paths":  [
+
+                                  ],
+                        "error":  null
+                    }
+                ]
+}

@@ -1,0 +1,55 @@
+name: VEKLOM Sovereign Windows CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  verify-windows:
+    name: Build, Test & Verify veklomd (windows-latest)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry & build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            target/
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Build optimized release binary (zero warnings)
+        env:
+          RUSTFLAGS: "-D warnings"
+        run: cargo build --release
+
+      - name: Run full Rust unit & integration test suite
+        run: cargo test --release -- --nocapture
+
+      - name: Run zero-dependency SDK wire-protocol verification test
+        run: node --test sdk/veklom-client.test.mjs
+
+      - name: Run 60-second zero-touch Windows evaluator script (first-try proof)
+        shell: pwsh
+        run: |
+          .\eval\evaluate-veklomd.ps1
+          .\target\release\veklomd.exe doctor --json | Out-File -Encoding utf8 doctor_ci_report.json
+
+      - name: Upload CI verification report & binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: veklomd-windows-x64-ci
+          path: |
+            target/release/veklomd.exe
+            doctor_ci_report.json

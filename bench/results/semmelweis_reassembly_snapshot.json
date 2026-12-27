@@ -1,0 +1,56 @@
+{
+  "snapshot_id": "veklom-semmelweis-reassembly-2026-12-14",
+  "machine": "HP ProBook 440 G8 (i5-1135G7, 15.73 GB RAM, SK hynix BC501, Nuvoton NPCT75x TPM 2.0)",
+  "lifecycle_stage": "Experimental Prototype / Engineering Validation (Gates 1 & 2 cleared; Gates 3 & 4 pending)",
+  "division_of_ownership": {
+    "windows_owns": [
+      "NTFS / MFT / Persistent 64-bit File IDs (GetFileInformationByHandleEx)",
+      "Unprivileged NTFS USN Change Journal (FSCTL_READ_UNPRIVILEGED_USN_JOURNAL + OpenFileById)",
+      "Windows Search (ISearchQueryHelper + IFilters for ordinary .pdf/.docx/.xlsx/.pptx/.html/.txt/.csv/.sql)",
+      "Win32 Security Descriptors & Effective Rights (GetNamedSecurityInfoW + AuthzAccessCheck)",
+      "Hardware Cryptography & TPM 2.0 Plumbing (CNG MS_PLATFORM_CRYPTO_PROVIDER + tbs.dll)",
+      "System Performance Tracing (ETW + Windows Performance Analyzer)"
+    ],
+    "veklom_owns": [
+      "Content-Addressed Persistent Identity (BLAKE3 + NTFS File ID) & Automatic Duplicate Collapse (Layer 0)",
+      "Governed AI & Hidden Control-Plane Discovery (.gemini, .copilot, AppData, .md/.json/.yaml/.dsl/.rs/.ts)",
+      "Capability-Gated Local Daemon (256-bit per-instance token, 4-handle WAL read pool, <13 MB RSS)",
+      "Epoch-Batched TPM 2.0 Merkle/State-Root Checkpoints (Invariant 5 + RFC 8785 JCS + .cborlog CRC-32C)",
+      "ActiveCore Live-RAM Admission Control (Full -> EmbedderOnly -> Fts5Only) & Local Semantic Recall (all-minilm)",
+      "Quebec Law 25 Governance & Read-Only MCP Integration (veklomd mcp)"
+    ]
+  },
+  "where_we_were_right": [
+    "Windows Search structurally excludes .gemini/.copilot/AppData and has zero IFilter for .md/.json/.yaml/.dsl/.rs/.ts (96.6% AI blind spot).",
+    "Persistent daemonization + warm SQLite WAL pool cut query latency by 66.3x p50 / -98.9% p99 (212.5 ms -> 3.205 ms p50; 1,440.7 ms -> 16.324 ms p99) at 12.86 MB RSS.",
+    "Epoch-batched TPM coalescing (ISO-01 + ISO-09) sealed 50/50 burst events in just 2 real Nuvoton TPM strikes with 0 dropped events and zero FTS5 stall (3.343 ms p50 / 7.212 ms p99).",
+    "Per-instance capability tokens (ISO-02) blocked 10/10 (100%) unauthenticated/forged localhost probes fail-closed (401).",
+    "Discrete Nuvoton NPCT75x supports native JOSE PS256 (109-157 ms) and unprivileged tbs.dll, while PCP NCRYPT_SILENT_FLAG=true proved PCP is OS-session-scoped (not per-signature cold-key consent)."
+  ],
+  "where_we_were_wrong_and_corrected": [
+    "Initial Campaign 1 '0% Windows Search on .txt' was caused by our hand-written SQL bug + Enhanced mode crawling node_modules/Recovered_* past the 400k item cliff (468,969 items, 1.02M pending) — NOT a broken Windows Search engine.",
+    "Windows Search actually indexes HTML/JS content (Image 3: 98 hits for content:switchboard), but floods users with 10 identical 2.3 MB copies because it lacks BLAKE3 deduplication.",
+    "Our first daemon shipped open localhost ambient authority and per-event TPM queueing (rejecting 15/20 burst requests); Fixes A + B replaced both with capability tokens + coalesced epoch signing.",
+    "TCP loopback still showed 16.3 ms p99 keep-alive / 86.3 ms p99 fresh-TCP jitter under host load — confirming RCPT-1329 that shared-memory ring-buffer IPC (<50 us) is the next logical fast-path step if sub-millisecond IPC is required."
+  ],
+  "live_falsification_metrics_fixes_abc": {
+    "source_file": "bench/results/semmelweis_fixes_abc_live.json",
+    "cli_spawn_p50_ms": 212.499,
+    "cli_spawn_p99_ms": 1440.72,
+    "daemon_keepalive_p50_ms": 3.205,
+    "daemon_keepalive_p99_ms": 16.324,
+    "daemon_fresh_tcp_p50_ms": 16.309,
+    "daemon_fresh_tcp_p99_ms": 86.341,
+    "fts5_during_tpm_burst_p50_ms": 3.343,
+    "fts5_during_tpm_burst_p99_ms": 7.212,
+    "fix_a_unauth_rejected_401": "10/10 (100%)",
+    "fix_b_events_sealed": "50/50 in 2 real Nuvoton TPM strikes (0 dropped)",
+    "daemon_rss_mb": 12.86,
+    "verdict": "KEEP"
+  },
+  "remaining_next_tweaks": [
+    "Optional RCPT-1329 upgrade: Windows CreateFileMappingW shared-memory ring buffer / mmap .vkg hot snapshot to drop local IPC from ~3.2 ms TCP to <50 us.",
+    "Raw TSS 2.0 cold-key signing over tbs.dll (TPM2_StartAuthSession + TPM2_PolicyCommandCode + TPM2_FlushContext).",
+    "Gate 3 (independent second-machine reproduction) & Gate 4 (24h soak across sleep/resume, reboots, and USN journal wraps)."
+  ]
+}

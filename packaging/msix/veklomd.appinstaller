@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AppInstaller
+    xmlns="http://schemas.microsoft.com/appx/appinstaller/2018"
+    Version="0.1.0.0"
+    Uri="https://veklom.com/downloads/veklomd.appinstaller">
+  <MainPackage
+      Name="VeklomCloud.veklomd"
+      Publisher="CN=Veklom Cloud"
+      Version="0.1.0.0"
+      ProcessorArchitecture="x64"
+      Uri="https://veklom.com/downloads/veklomd-0.1.0.0-x64.msix" />
+  <UpdateSettings>
+    <OnLaunch HoursBetweenUpdateChecks="24" />
+  </UpdateSettings>
+</AppInstaller>

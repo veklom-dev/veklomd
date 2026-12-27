@@ -1,0 +1,14 @@
+{
+  "corpus_manifest.jsonl": "85c4497d35e09aecfbe306600f7b5e928937e3702109f7349c82326f61419e30",
+  "decision_matrix.csv": "b36c5ed78d327772d7f322726564c9af575a97451efac7cf5afece74b7dd45df",
+  "environment.json": "2f3b01b23a145a7e8017e6f37b7d94c2b19d0124ffa94e6831d0c53b1f695827",
+  "gate2_veklom.cborlog": "e7dec5eb9ea06e8e42b8416e5fb789fe062778815ee9bfee0e625c27a508ab47",
+  "gate2_veklom.db": "5e85acfa2b772f4e4cfef2d5a64773177a0c15e95a24230ab3d3ecd18f7b07fb",
+  "metrics.json": "9d754c244456d7bfdc361c2b41c1602b49a79d3cb98c09a174f16e162ffb5507",
+  "query_suite.json": "cd3fd08b65d72b872fb9841f8392c370793d7127cec776d2b81b2c05d31d3dfa",
+  "semantic_60q_frozen.json": "6e88a4b21084c63746e3294cf9ebf57a1c57580ab40e1b8642e36146b19265ad",
+  "veklom_fts_raw.jsonl": "0f5fb265b9e476f6850e407a6de0bd9c4447054ad845b9b8e6067dba405e55d0",
+  "veklom_hybrid_raw.jsonl": "25dcce9035608e7f8d06864c52b5cbd02ed2cdb57e490d999b094c0cec6af41f",
+  "ws_lane1_raw.json": "cc2bbae75c2b72efc63ac859187ed7eb5165d092ae787e12a7a2eb01918545d5",
+  "ws_queries_in.json": "cd3fd08b65d72b872fb9841f8392c370793d7127cec776d2b81b2c05d31d3dfa"
+}

@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VEKLOM · Cut B: Executive 5-Question Knockout (60s · 1080p 60fps)</title>
+<style>
+  :root {
+    --bg: #070A12;
+    --panel: #0E1525;
+    --border: #1E293B;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --cyan: #38BDF8;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+  }
+  body.headless-mode .chrome { display: none !important; }
+  body.headless-mode .stage-wrap { padding: 0; height: 100vh; }
+  body.headless-mode canvas { width: 100vw; height: 100vh; border: none; border-radius: 0; box-shadow: none; }
+  .chrome {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--border);
+    gap: 12px; flex-wrap: wrap;
+  }
+  .brand { font-weight: 700; font-size: 14px; letter-spacing: .04em; display: flex; align-items: center; gap: 10px; }
+  .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(34,197,94,.14); color: #4ADE80; border: 1px solid rgba(34,197,94,.4); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  button {
+    cursor: pointer; font-weight: 600; font-size: 12.5px; border-radius: 8px;
+    padding: 7px 14px; border: 1px solid var(--border); background: #111C31; color: var(--text);
+  }
+  button.primary { background: linear-gradient(135deg, #059669, #0284C7); border-color: #34D399; }
+  button.rec { background: linear-gradient(135deg, #DC2626, #B91C1C); border-color: #F87171; }
+  .status { font-size: 12px; color: var(--muted); font-family: Consolas, monospace; }
+  .stage-wrap {
+    height: calc(100vh - 54px); display: flex; align-items: center; justify-content: center;
+    padding: 16px; background: radial-gradient(circle at 50% 35%, #111A2E 0%, #070A12 75%);
+  }
+  canvas {
+    width: min(96vw, calc((100vh - 86px) * 16 / 9));
+    height: auto; aspect-ratio: 16 / 9;
+    border: 1px solid #1E293B; border-radius: 12px;
+    box-shadow: 0 28px 90px rgba(0,0,0,.75);
+    background: #F8FAFC;
+  }
+</style>
+</head>
+<body>
+  <div class="chrome">
+    <div class="brand">
+      <span>VEKLOM · CUT B: EXECUTIVE 5-QUESTION KNOCKOUT</span>
+      <span class="pill">60s · 1920×1080 · EDITORIAL KEYNOTE STYLE</span>
+    </div>
+    <div class="controls">
+      <button id="btnPreview" class="primary">▶ Preview Cut B (60s)</button>
+      <button id="btnRecord" class="rec">● Export 1080p (.webm)</button>
+      <button id="btnLocale">Locale: EN-CA</button>
+      <span id="statusText" class="status">READY · 00.0s / 60.0s</span>
+    </div>
+  </div>
+  <div class="stage-wrap">
+    <canvas id="stage" width="1920" height="1080"></canvas>
+  </div>
+
+<script>
+(() => {
+  const W = 1920, H = 1080, DURATION = 60.0;
+  const params = new URLSearchParams(location.search);
+  let locale = (params.get('lang') === 'fr-CA') ? 'fr-CA' : 'en-CA';
+  if (params.get('headless') === '1') document.body.classList.add('headless-mode');
+
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const btnPreview = document.getElementById('btnPreview');
+  const btnRecord = document.getElementById('btnRecord');
+  const btnLocale = document.getElementById('btnLocale');
+  const statusText = document.getElementById('statusText');
+
+  const COPY = {
+    'en-CA': {
+      railTitle: 'MICROSOFT REVIEWER CHECKLIST',
+      railSub: '5 QUESTIONS · ANSWERED IN 60 SECONDS',
+      hookTag: 'THE 10-SECOND REALITY ON WINDOWS 11',
+      hookTitle1: 'AI agents & browser lures now act',
+      hookTitle2: 'faster than your security stack can prove.',
+      hookNorthStar: '"How do we know what happened, who caused it, and whether we can trust it?"',
+      hookPill1: 'Browser ClickFix → Clipboard → PowerShell → HKCU\\Run',
+      hookPill2: 'Windows Search: 0 results (.gemini excluded) · 16 GB RAM at 93%',
+      questions: [
+        {
+          id: 'Q1', short: 'What problem?',
+          q: '1. What problem does this solve?',
+          headline: 'Closes the Browser-to-OS & AI Control-Plane Trust Gap',
+          body: 'Hidden AI configs (.gemini, .copilot, SKILL.md, mcp_config.json) and browser-to-PowerShell handoffs operate outside default index & AV visibility.',
+          proofTitle: 'LIVE PROBLEM CAPTURE',
+          bullets: [
+            'Signed tools (powershell.exe) trigger 0 file-drop AV alerts',
+            'Untrusted pages hijack clipboard → Win+R → user-space persistence',
+            'veklomd adds deterministic provenance & TPM 2.0 receipts in 11.5 MB'
+          ],
+          statVal: '0 → 100%', statLabel: 'Hidden AI Control-Plane Visibility'
+        },
+        {
+          id: 'Q2', short: 'Who has it?',
+          q: '2. Who currently has this problem?',
+          headline: 'Every Enterprise Shipping AI Agents on Windows 11',
+          body: 'Engineering orgs enabling Copilot Agent Mode & MCP servers on 16 GB developer laptops—plus SOC teams fighting ClickFix and RMM abuse.',
+          proofTitle: 'AFFECTED TEAMS RIGHT NOW',
+          bullets: [
+            'Visual Studio 2026 & Copilot developers running local MCP tools',
+            'CISOs & Zero-Trust architects needing verifiable device+agent posture',
+            '16 GB corporate fleets choked by 400+ MB legacy Electron/EDR sprawl'
+          ],
+          statVal: '16 GB', statLabel: 'Real Enterprise Laptop Reality (93% RAM pressure)'
+        },
+        {
+          id: 'Q3', short: 'Why unsolved?',
+          q: '3. Why can\'t they solve it today?',
+          headline: 'Three Structural Walls in Today\'s Tooling',
+          body: 'Existing tools were built for static documents and unsigned malware—not autonomous agents using legitimate signed OS primitives.',
+          proofTitle: 'WHY EXISTING STACKS MISS IT',
+          bullets: [
+            'Windows Search excludes AppData/.gemini & hits a 400k-item index cliff',
+            'Defender trusts signed Windows shells & legitimate RMM binaries',
+            'Kernel minifilters require admin/drivers & clash with Smart App Control'
+          ],
+          statVal: '400k', statLabel: 'Windows Search Cliff · 0 Kernel Drivers Allowed'
+        },
+        {
+          id: 'Q4', short: 'Why VEKLOM?',
+          q: '4. Why does VEKLOM solve it better?',
+          headline: 'Measured on Live HP ProBook 440 G8 Silicon (Zero Mocks)',
+          body: '100% unprivileged Ring-3 Rust trust layer. No admin rights, no kernel drivers, no cloud dependency—backed by real TPM 2.0 hardware signatures.',
+          proofTitle: 'VERIFIED HARDWARE TELEMETRY',
+          bullets: [
+            '11.5 MB RSS footprint · 0.97 ms unprivileged NTFS USN + BLAKE3',
+            '100 ns lock-free seqlock p99 (28,368 concurrent reads · 0 torn epochs)',
+            '109 ms real Nuvoton NPCT75x TPM 2.0 JOSE PS256 receipts (RFC 8785)'
+          ],
+          statVal: '11.5 MB', statLabel: 'vs 400+ MB Legacy Agents · 100 ns Seqlock p99'
+        },
+        {
+          id: 'Q5', short: 'Why Microsoft?',
+          q: '5. Why should Microsoft care?',
+          headline: 'Build on Windows, Never Against It',
+          body: 'We do not replace Microsoft\'s stack—we make Windows 11 + TPM 2.0 + Visual Studio 2026 the world\'s strongest verifiable AI workstation.',
+          proofTitle: '4 NATIVE WINDOWS ALIGNMENTS',
+          bullets: [
+            'Complement Windows Search (ISearchQueryHelper) · Leverage TPM 2.0',
+            'Respect Smart App Control (Ring-3, ready for Artifact Signing)',
+            'Extend Visual Studio 2026 via an 8-line portable .mcp.json sidecar'
+          ],
+          statVal: '4 SEAMS', statLabel: 'Open Co-Design Seams for Microsoft Engineers'
+        }
+      ],
+      finaleBadge: '5 / 5 REVIEWER QUESTIONS · PROVEN ON REAL SILICON',
+      finaleHead: 'Working Reference Prototype (v0.1) — Help Us Shape v1.0',
+      finaleSub: 'Evaluate in 60 seconds with zero changes to your code:',
+      finaleCmd: '.\\eval\\evaluate-veklomd.ps1',
+      seamsRow: [
+        '01 Search Handoff',
+        '02 TPM 2.0 & Entra Schema',
+        '03 VS 2026 MCP & Hooks',
+        '04 Artifact Signing & Intune'
+      ],
+      treasury: 'DAY-1 COMMUNITY TREASURY · From day one, a permanent share of VEKLOM revenue supports youth growing up with nothing and no family safety net — so nobody gets forgotten.',
+      contact: 'Anthony Millwater · Veklom Cloud Inc. · veklomdev@gmail.com'
+    },
+    'fr-CA': {
+      railTitle: 'GRILLE D\'ÉVALUATION MICROSOFT',
+      railSub: '5 QUESTIONS · RÉPONDUES EN 60 SECONDES',
+      hookTag: 'LA RÉALITÉ EN 10 SECONDES SUR WINDOWS 11',
+      hookTitle1: 'Les agents IA et pièges navigateur agissent',
+      hookTitle2: 'plus vite que votre sécurité ne peut le prouver.',
+      hookNorthStar: '« Comment savoir ce qui s\'est passé, qui l\'a causé et si on peut s\'y fier ? »',
+      hookPill1: 'ClickFix Navigateur → Presse-papiers → PowerShell → HKCU\\Run',
+      hookPill2: 'Recherche Windows : 0 résultat (.gemini exclu) · RAM 16 Go à 93 %',
+      questions: [
+        {
+          id: 'Q1', short: 'Quel problème ?',
+          q: '1. Quel problème cela résout-il ?',
+          headline: 'Comble le fossé de confiance Navigateur → OS et plan de contrôle IA',
+          body: 'Les fichiers IA cachés (.gemini, .copilot, SKILL.md, mcp_config.json) et les transferts presse-papiers → PowerShell échappent à la visibilité par défaut.',
+          proofTitle: 'CAPTURE RÉELLE DU PROBLÈME',
+          bullets: [
+            'Les outils signés (powershell.exe) déclenchent 0 alerte antivirus',
+            'Les pages piégées injectent presse-papiers → Win+R → persistance',
+            'veklomd ajoute provenance déterministe et reçus TPM 2.0 en 11,5 Mo'
+          ],
+          statVal: '0 → 100 %', statLabel: 'Visibilité du plan de contrôle IA caché'
+        },
+        {
+          id: 'Q2', short: 'Qui est touché ?',
+          q: '2. Qui subit ce problème aujourd\'hui ?',
+          headline: 'Chaque entreprise déployant des agents IA sur Windows 11',
+          body: 'Les équipes activant Copilot Agent Mode et MCP sur portables 16 Go — ainsi que les équipes SOC face aux attaques ClickFix et RMM.',
+          proofTitle: 'ÉQUIPES CONCERNÉES DÈS MAINTENANT',
+          bullets: [
+            'Développeurs Visual Studio 2026 & Copilot avec outils MCP locaux',
+            'RSSI et architectes Zéro Confiance exigeant une posture vérifiable',
+            'Parcs 16 Go saturés par des agents Electron/EDR de 400+ Mo'
+          ],
+          statVal: '16 Go', statLabel: 'Réalité des portables d\'entreprise (93 % RAM)'
+        },
+        {
+          id: 'Q3', short: 'Pourquoi non résolu ?',
+          q: '3. Pourquoi n\'est-ce pas résolu aujourd\'hui ?',
+          headline: 'Trois murs structurels dans les outils actuels',
+          body: 'Les outils existants ciblent des documents statiques et logiciels malveillants non signés — pas les agents utilisant des outils système signés.',
+          proofTitle: 'POURQUOI LES OUTILS ACTUELS ÉCHOUENT',
+          bullets: [
+            'Recherche Windows exclut AppData/.gemini et sature à 400 000 éléments',
+            'Defender autorise les outils Windows signés et RMM légitimes',
+            'Les pilotes noyau exigent admin et heurtent Smart App Control'
+          ],
+          statVal: '400 k', statLabel: 'Limite Recherche Windows · 0 pilote noyau'
+        },
+        {
+          id: 'Q4', short: 'Pourquoi VEKLOM ?',
+          q: '4. Pourquoi VEKLOM résout-il cela mieux ?',
+          headline: 'Mesuré sur HP ProBook 440 G8 réel (Zéro simulation)',
+          body: 'Couche de confiance Rust 100 % Ring-3 sans privilèges. Zéro admin, zéro pilote noyau, zéro nuage — scellée par puce TPM 2.0 réelle.',
+          proofTitle: 'TÉLÉMÉTRIE MATÉRIELLE VÉRIFIÉE',
+          bullets: [
+            '11,5 Mo RSS · 0,97 ms NTFS USN + BLAKE3 sans privilèges',
+            '100 ns seqlock p99 sans verrou (28 368 lectures · 0 époque déchirée)',
+            '109 ms reçus réels TPM 2.0 Nuvoton NPCT75x JOSE PS256 (RFC 8785)'
+          ],
+          statVal: '11,5 Mo', statLabel: 'vs 400+ Mo agents classiques · 100 ns p99'
+        },
+        {
+          id: 'Q5', short: 'Pourquoi Microsoft ?',
+          q: '5. Pourquoi Microsoft devrait-il s\'y intéresser ?',
+          headline: 'Bâtir sur Windows, jamais contre lui',
+          body: 'Nous ne remplaçons rien : nous faisons de Windows 11 + TPM 2.0 + Visual Studio 2026 le poste de travail IA vérifiable le plus sûr.',
+          proofTitle: '4 ALIGNEMENTS WINDOWS NATIFS',
+          bullets: [
+            'Complète Recherche Windows (ISearchQueryHelper) · Exploite TPM 2.0',
+            'Respecte Smart App Control (Ring-3, prêt pour Artifact Signing)',
+            'Étend Visual Studio 2026 via un fichier .mcp.json de 8 lignes'
+          ],
+          statVal: '4 POINTS', statLabel: 'Points de co-conception ouverts à Microsoft'
+        }
+      ],
+      finaleBadge: '5 / 5 QUESTIONS RÉPONDUES · PROUVÉ SUR SILICIUM RÉEL',
+      finaleHead: 'Prototype de référence (v0.1) — Façonnez v1.0 avec nous',
+      finaleSub: 'Évaluez en 60 secondes sans toucher à votre code :',
+      finaleCmd: '.\\eval\\evaluate-veklomd.ps1',
+      seamsRow: [
+        '01 Relais Recherche',
+        '02 Schéma TPM & Entra',
+        '03 MCP & Hooks VS 2026',
+        '04 Signature & Intune'
+      ],
+      treasury: 'TRÉSORERIE COMMUNAUTAIRE DÈS LE JOUR 1 · Dès le premier jour, une part permanente des revenus soutient les jeunes sans filet familial — afin que personne ne soit oublié.',
+      contact: 'Anthony Millwater · Veklom Cloud Inc. · veklomdev@gmail.com'
+    }
+  };
+
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const invLerp = (a, b, v) => clamp01((v - a) / (b - a));
+  const easeOutCubic = t => 1 - Math.pow(1 - clamp01(t), 3);
+  const easeInOutCubic = t => {
+    t = clamp01(t);
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  };
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function fillCard(x, y, w, h, r, fill, stroke, strokeW = 1.5) {
+    roundRect(x, y, w, h, r);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = strokeW;
+      ctx.stroke();
+    }
+  }
+
+  function drawPill(x, y, text, fg, bg, border) {
+    ctx.save();
+    ctx.font = '800 16px "Segoe UI", system-ui, sans-serif';
+    const tw = ctx.measureText(text).width;
+    fillCard(x, y, tw + 28, 34, 17, bg, border, 1.5);
+    ctx.fillStyle = fg;
+    ctx.fillText(text, x + 14, y + 23);
+    ctx.restore();
+  }
+
+  function wrapText(text, x, y, maxW, lineH) {
+    const words = text.split(' ');
+    let line = '', cy = y;
+    for (let i = 0; i < words.length; i++) {
+      const test = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxW && line) {
+        ctx.fillText(line, x, cy);
+        line = words[i];
+        cy += lineH;
+      } else {
+        line = test;
+      }
+    }
+    if (line) ctx.fillText(line, x, cy);
+    return cy + lineH;
+  }
+
+  // Timeline windows for Q1..Q5:
+  // 0-10s: Hook
+  // 10-18s: Q1 (idx 0)
+  // 18-26s: Q2 (idx 1)
+  // 26-34s: Q3 (idx 2)
+  // 34-43s: Q4 (idx 3)
+  // 43-52s: Q5 (idx 4)
+  // 52-60s: Finale (5/5 Game Over + Co-Design + Treasury)
+  const Q_WINDOWS = [
+    [10, 18],
+    [18, 26],
+    [26, 34],
+    [34, 43],
+    [43, 52]
+  ];
+
+  function drawLeftChecklistRail(t, C) {
+    // Crisp dark executive sidebar on left (x: 0..430)
+    fillCard(0, 0, 430, H, 0, '#0B1221', null);
+    ctx.strokeStyle = '#1E293B';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(430, 0); ctx.lineTo(430, H); ctx.stroke();
+
+    // VEKLOM brand mark top-left
+    ctx.fillStyle = '#38BDF8';
+    ctx.font = '900 28px "Segoe UI", sans-serif';
+    ctx.fillText('VEKLOM', 38, 68);
+    ctx.fillStyle = '#64748B';
+    ctx.font = '700 13px Consolas, monospace';
+    ctx.fillText('WINDOWS TRUST LAYER · v0.1', 38, 94);
+
+    // Rail title
+    ctx.fillStyle = '#E2E8F0';
+    ctx.font = '800 16px "Segoe UI", sans-serif';
+    ctx.fillText(C.railTitle, 38, 154);
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '600 13px Consolas, monospace';
+    ctx.fillText(C.railSub, 38, 178);
+
+    // 5 Question status cards
+    let completedCount = 0;
+    C.questions.forEach((q, idx) => {
+      const [s, e] = Q_WINDOWS[idx];
+      const isDone = t >= e - 0.6;
+      const isActive = t >= s && t < e;
+      if (isDone) completedCount++;
+
+      const y = 216 + idx * 124;
+      const bg = isActive ? 'rgba(56,189,248,0.14)' : (isDone ? 'rgba(34,197,94,0.10)' : 'rgba(15,23,42,0.7)');
+      const border = isActive ? '#38BDF8' : (isDone ? '#22C55E' : '#1E293B');
+      fillCard(32, y, 366, 102, 14, bg, border, isActive ? 2.2 : 1.4);
+
+      // Status circle
+      ctx.beginPath();
+      ctx.arc(68, y + 51, 18, 0, Math.PI * 2);
+      ctx.fillStyle = isDone ? '#22C55E' : (isActive ? '#38BDF8' : '#1E293B');
+      ctx.fill();
+      ctx.fillStyle = isDone || isActive ? '#05101F' : '#64748B';
+      ctx.font = '900 18px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(isDone ? '✓' : `${idx + 1}`, 68, y + 57);
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = isActive ? '#7DD3FC' : (isDone ? '#86EFAC' : '#64748B');
+      ctx.font = '800 13px Consolas, monospace';
+      ctx.fillText(isDone ? `${q.id} · ANSWERED` : (isActive ? `${q.id} · LIVE PROOF` : `${q.id} · QUEUED`), 102, y + 40);
+
+      ctx.fillStyle = isActive || isDone ? '#F8FAFC' : '#94A3B8';
+      ctx.font = '700 20px "Segoe UI", sans-serif';
+      ctx.fillText(q.short, 102, y + 72);
+    });
+
+    // Bottom score pill
+    const allDone = completedCount === 5;
+    fillCard(32, 862, 366, 142, 16, allDone ? 'rgba(20,83,45,0.45)' : 'rgba(15,23,42,0.9)', allDone ? '#22C55E' : '#334155', 2);
+    ctx.fillStyle = allDone ? '#4ADE80' : '#94A3B8';
+    ctx.font = '800 14px Consolas, monospace';
+    ctx.fillText('VERIFICATION SCORE', 56, 902);
+    ctx.fillStyle = allDone ? '#4ADE80' : '#F8FAFC';
+    ctx.font = '900 44px "Segoe UI", sans-serif';
+    ctx.fillText(`${completedCount} / 5`, 56, 962);
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = '600 15px Consolas, monospace';
+    ctx.fillText(allDone ? 'ALL PROVEN ON SILICON' : 'ZERO MOCKS · LIVE PC', 194, 956);
+  }
+
+  function drawHookStage(t, C) {
+    // High-contrast dark-slate architectural canvas on right (x: 430..1920)
+    const g = ctx.createLinearGradient(430, 0, W, H);
+    g.addColorStop(0, '#0F172A');
+    g.addColorStop(1, '#060A14');
+    ctx.fillStyle = g;
+    ctx.fillRect(430, 0, W - 430, H);
+
+    const fadeOut = 1 - easeInOutCubic(invLerp(9.2, 10.0, t));
+    ctx.save();
+    ctx.globalAlpha = fadeOut;
+
+    const enter = easeOutCubic(invLerp(0.1, 0.9, t));
+    drawPill(500, 96, C.hookTag, '#FCA5A5', 'rgba(239,68,68,0.16)', 'rgba(239,68,68,0.55)');
+
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '800 58px "Segoe UI", sans-serif';
+    ctx.fillText(C.hookTitle1, 500, 214 + (1 - enter) * 24);
+    ctx.fillStyle = '#F87171';
+    ctx.fillText(C.hookTitle2, 500, 288 + (1 - enter) * 24);
+
+    // Problem evidence cards
+    const c1P = easeOutCubic(invLerp(1.2, 2.2, t));
+    ctx.save();
+    ctx.globalAlpha = fadeOut * c1P;
+    fillCard(500, 356, 1340, 114, 16, 'rgba(127,29,29,0.24)', 'rgba(239,68,68,0.6)', 2);
+    ctx.fillStyle = '#FECACA';
+    ctx.font = '800 28px Consolas, monospace';
+    ctx.fillText('⚠  ' + C.hookPill1, 536, 424);
+    ctx.restore();
+
+    const c2P = easeOutCubic(invLerp(2.4, 3.4, t));
+    ctx.save();
+    ctx.globalAlpha = fadeOut * c2P;
+    fillCard(500, 496, 1340, 114, 16, 'rgba(30,41,59,0.7)', 'rgba(245,158,11,0.55)', 2);
+    ctx.fillStyle = '#FDE68A';
+    ctx.font = '700 26px Consolas, monospace';
+    ctx.fillText('✕  ' + C.hookPill2, 536, 564);
+    ctx.restore();
+
+    // North Star Callout
+    const nsP = easeOutCubic(invLerp(4.2, 5.4, t));
+    ctx.save();
+    ctx.globalAlpha = fadeOut * nsP;
+    fillCard(500, 666, 1340, 260, 22, 'rgba(8,22,42,0.94)', '#38BDF8', 2.4);
+    ctx.fillStyle = '#38BDF8';
+    ctx.font = '800 18px Consolas, monospace';
+    ctx.fillText('NORTH STAR QUESTION', 544, 722);
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '800 40px "Segoe UI", sans-serif';
+    wrapText(C.hookNorthStar, 544, 788, 1252, 54);
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawQuestionStage(t, C, qIdx) {
+    const [s, e] = Q_WINDOWS[qIdx];
+    const localT = t - s;
+    const dur = e - s;
+    const q = C.questions[qIdx];
+
+    // Crisp light-editorial keynote paper backdrop on right (distinct from Cut A!)
+    const g = ctx.createLinearGradient(430, 0, W, H);
+    g.addColorStop(0, '#F8FAFC');
+    g.addColorStop(1, '#EEF2F7');
+    ctx.fillStyle = g;
+    ctx.fillRect(430, 0, W - 430, H);
+
+    // Subtle architectural grid on paper
+    ctx.strokeStyle = 'rgba(15,23,42,0.045)';
+    ctx.lineWidth = 1;
+    for (let x = 430; x <= W; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y <= H; y += 64) { ctx.beginPath(); ctx.moveTo(430, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    const fIn = easeOutCubic(invLerp(0.0, 0.55, localT));
+    const fOut = 1 - easeInOutCubic(invLerp(dur - 0.5, dur, localT));
+    const alpha = fIn * fOut;
+
+    // Gentle zoom into the proof panel mid-question
+    const zoomP = easeInOutCubic(invLerp(1.6, 3.0, localT)) * (1 - easeInOutCubic(invLerp(dur - 1.5, dur - 0.3, localT)));
+    const zoom = lerp(1.0, 1.045, zoomP);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(1175, 540);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-1175, -540);
+
+    const accents = ['#DC2626', '#D97706', '#7C3AED', '#059669', '#0284C7'];
+    const accent = accents[qIdx];
+
+    // Reviewer Question Pill
+    drawPill(500, 76, q.q.toUpperCase(), '#FFFFFF', accent, accent);
+
+    // Main Answer Headline
+    ctx.fillStyle = '#0F172A';
+    ctx.font = '800 50px "Segoe UI", sans-serif';
+    const nextY = wrapText(q.headline, 500, 186, 1340, 62);
+
+    // Plain-English Answer Body
+    ctx.fillStyle = '#334155';
+    ctx.font = '500 28px "Segoe UI", sans-serif';
+    wrapText(q.body, 500, nextY + 14, 1340, 42);
+
+    // Proof Card (left) + Giant Stat Card (right)
+    const cardY = 414;
+    fillCard(500, cardY, 880, 520, 22, '#FFFFFF', '#CBD5E1', 2);
+    fillCard(500, cardY, 880, 64, 22, '#0F172A', null);
+    ctx.fillStyle = '#38BDF8';
+    ctx.font = '800 18px Consolas, monospace';
+    ctx.fillText('■  ' + q.proofTitle, 534, cardY + 40);
+
+    q.bullets.forEach((b, i) => {
+      const bp = easeOutCubic(invLerp(0.5 + i * 0.45, 1.1 + i * 0.45, localT));
+      if (bp <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = alpha * bp;
+      const by = cardY + 126 + i * 130;
+      fillCard(534, by - 36, 812, 102, 14, '#F8FAFC', '#E2E8F0', 1.5);
+      ctx.fillStyle = accent;
+      ctx.font = '900 24px "Segoe UI", sans-serif';
+      ctx.fillText('▸', 558, by + 16);
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '600 24px "Segoe UI", sans-serif';
+      wrapText(b, 594, by + 6, 730, 34);
+      ctx.restore();
+    });
+
+    // Right Giant Metric Callout Card
+    fillCard(1414, cardY, 426, 520, 22, '#0B1221', accent, 3);
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '800 16px Consolas, monospace';
+    ctx.fillText('MEASURED PROOF', 1450, cardY + 62);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '900 68px "Segoe UI", sans-serif';
+    ctx.fillText(q.statVal, 1450, cardY + 212);
+
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = '600 25px "Segoe UI", sans-serif';
+    wrapText(q.statLabel, 1450, cardY + 286, 354, 38);
+
+    // Verified check stamp at bottom of stat card
+    const checkP = easeOutCubic(invLerp(dur - 2.2, dur - 1.4, localT));
+    if (checkP > 0) {
+      ctx.save();
+      ctx.globalAlpha = alpha * checkP;
+      fillCard(1450, cardY + 422, 354, 60, 12, 'rgba(34,197,94,0.18)', '#22C55E', 2);
+      ctx.fillStyle = '#4ADE80';
+      ctx.font = '800 20px Consolas, monospace';
+      ctx.fillText(`✓  ${q.id} KNOCKED OUT`, 1480, cardY + 460);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function drawFinaleStage(t, C) {
+    const localT = t - 52.0; // 0..8s
+    const g = ctx.createLinearGradient(430, 0, W, H);
+    g.addColorStop(0, '#071527');
+    g.addColorStop(1, '#040914');
+    ctx.fillStyle = g;
+    ctx.fillRect(430, 0, W - 430, H);
+
+    const fIn = easeOutCubic(invLerp(0.0, 0.7, localT));
+    ctx.save();
+    ctx.globalAlpha = fIn;
+
+    drawPill(500, 74, C.finaleBadge, '#052E16', '#4ADE80', '#86EFAC');
+
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '800 44px "Segoe UI", sans-serif';
+    ctx.fillText(C.finaleHead, 500, 184);
+
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '600 26px "Segoe UI", sans-serif';
+    ctx.fillText(C.finaleSub, 500, 240);
+
+    // Command Box
+    fillCard(500, 276, 1340, 118, 18, 'rgba(11,18,33,0.96)', '#38BDF8', 2.4);
+    ctx.fillStyle = '#4ADE80';
+    ctx.font = '800 42px Consolas, monospace';
+    ctx.fillText(C.finaleCmd, 542, 349);
+
+    // 4 Co-Design Seam Pills
+    const sw = 316, sgap = 25;
+    C.seamsRow.forEach((s, i) => {
+      const sp = easeOutCubic(invLerp(0.5 + i * 0.25, 1.1 + i * 0.25, localT));
+      const sx = 500 + i * (sw + sgap);
+      ctx.save();
+      ctx.globalAlpha = fIn * sp;
+      fillCard(sx, 434, sw, 128, 16, 'rgba(15,23,42,0.94)', 'rgba(56,189,248,0.55)', 1.8);
+      ctx.fillStyle = '#38BDF8';
+      ctx.font = '800 15px Consolas, monospace';
+      ctx.fillText('OPEN CO-DESIGN SEAM', sx + 22, 474);
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = '800 23px "Segoe UI", sans-serif';
+      wrapText(s, sx + 22, 514, sw - 44, 30);
+      ctx.restore();
+    });
+
+    // Day-1 Community Treasury Gold Banner
+    const trP = easeOutCubic(invLerp(1.6, 2.6, localT));
+    ctx.save();
+    ctx.globalAlpha = fIn * trP;
+    fillCard(500, 608, 1340, 198, 20, 'rgba(45,30,8,0.68)', 'rgba(245,158,11,0.8)', 2.4);
+    ctx.fillStyle = '#FCD34D';
+    ctx.font = '700 26px "Segoe UI", sans-serif';
+    wrapText(C.treasury, 542, 676, 1256, 42);
+    ctx.restore();
+
+    // Contact Footer
+    fillCard(500, 846, 1340, 110, 18, 'rgba(15,23,42,0.92)', '#334155', 1.6);
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '800 23px "Segoe UI", sans-serif';
+    ctx.fillText(C.contact, 542, 910);
+    ctx.fillStyle = '#38BDF8';
+    ctx.font = '700 18px Consolas, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('Eval Bundle v0.1.0 · Ready Now', 1800, 909);
+    ctx.textAlign = 'left';
+
+    ctx.restore();
+  }
+
+  function renderFrame(t) {
+    const C = COPY[locale];
+
+    if (t < 10.0) {
+      drawHookStage(t, C);
+    } else if (t < 52.0) {
+      let qIdx = 0;
+      for (let i = 0; i < Q_WINDOWS.length; i++) {
+        if (t >= Q_WINDOWS[i][0] && t < Q_WINDOWS[i][1]) { qIdx = i; break; }
+      }
+      drawQuestionStage(t, C, qIdx);
+    } else {
+      drawFinaleStage(t, C);
+    }
+
+    drawLeftChecklistRail(t, C);
+
+    // Bottom progress bar
+    ctx.fillStyle = 'rgba(15,23,42,0.2)';
+    ctx.fillRect(0, H - 6, W, 6);
+    ctx.fillStyle = t >= 52.0 ? '#22C55E' : '#38BDF8';
+    ctx.fillRect(0, H - 6, W * clamp01(t / DURATION), 6);
+  }
+
+  function buildAudioTrack() {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const dest = ac.createMediaStreamDestination();
+    const master = ac.createGain();
+    master.gain.value = 0.26;
+    master.connect(dest);
+    if (params.get('headless') !== '1') master.connect(ac.destination);
+
+    const now = ac.currentTime;
+    const tone = (start, dur, freq, type = 'sine', gainVal = 0.2) => {
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now + start);
+      g.gain.setValueAtTime(0.0001, now + start);
+      g.gain.linearRampToValueAtTime(gainVal, now + start + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+      osc.connect(g); g.connect(master);
+      osc.start(now + start); osc.stop(now + start + dur + 0.05);
+    };
+
+    // Subtle tension pulse during 0-10s hook
+    for (let s = 0; s < 9; s += 2.2) tone(s, 1.2, 65.4, 'triangle', 0.16);
+    // Crisp checkoff chimes as each of the 5 questions gets knocked out
+    const notes = [440, 493.88, 523.25, 587.33, 659.25];
+    Q_WINDOWS.forEach(([s, e], i) => {
+      tone(s, 0.45, notes[i] * 0.75, 'sine', 0.12);
+      tone(e - 1.2, 0.55, notes[i], 'sine', 0.18);
+      tone(e - 1.0, 0.7, notes[i] * 1.25, 'sine', 0.18);
+    });
+    // Finale resolving chord (52s)
+    [261.63, 329.63, 392.0, 523.25].forEach(f => tone(52.0, 5.5, f, 'sine', 0.14));
+
+    return { ac, stream: dest.stream };
+  }
+
+  let rafId = null;
+  function stopPlayback() { if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
+
+  function startPreview() {
+    stopPlayback();
+    const audio = buildAudioTrack();
+    const t0 = performance.now();
+    const tick = (now) => {
+      const t = (now - t0) / 1000;
+      if (t >= DURATION) { renderFrame(DURATION); statusText.textContent = `DONE · 60.0s / 60.0s`; audio.ac.close(); return; }
+      renderFrame(t);
+      statusText.textContent = `PLAYING · ${t.toFixed(1)}s / 60.0s`;
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startExport() {
+    stopPlayback();
+    const audio = buildAudioTrack();
+    const vStream = canvas.captureStream(60);
+    const combined = new MediaStream([...vStream.getVideoTracks(), ...audio.stream.getAudioTracks()]);
+    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm';
+    const rec = new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 10_000_000 });
+    const chunks = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = () => {
+      audio.ac.close();
+      const blob = new Blob(chunks, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `veklom-cut-b-5q-knockout-${locale}.webm`;
+      a.click();
+      statusText.textContent = `EXPORTED · ${(blob.size / 1e6).toFixed(2)} MB`;
+    };
+    rec.start(250);
+    const t0 = performance.now();
+    const tick = (now) => {
+      const t = (now - t0) / 1000;
+      if (t >= DURATION) { renderFrame(DURATION); rec.stop(); return; }
+      renderFrame(t);
+      statusText.textContent = `RECORDING 1080p · ${t.toFixed(1)}s / 60.0s`;
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+  }
+
+  window.__VEKLOM_STUDIO__ = {
+    DURATION,
+    setLocale: (l) => { locale = (l === 'fr-CA') ? 'fr-CA' : 'en-CA'; renderFrame(0); },
+    renderAt: (sec) => { renderFrame(Math.max(0, Math.min(DURATION, sec))); },
+    recordBase64: () => new Promise((resolve, reject) => {
+      try {
+        stopPlayback();
+        const audio = buildAudioTrack();
+        const vStream = canvas.captureStream(60);
+        const combined = new MediaStream([...vStream.getVideoTracks(), ...audio.stream.getAudioTracks()]);
+        const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+          ? 'video/webm;codecs=vp9,opus'
+          : (MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus' : 'video/webm');
+        const rec = new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 8_000_000 });
+        const chunks = [];
+        rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop = async () => {
+          try { audio.ac.close(); } catch {}
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          const buf = await blob.arrayBuffer();
+          const bytes = new Uint8Array(buf);
+          let bin = '';
+          const CHUNK = 0x8000;
+          for (let i = 0; i < bytes.length; i += CHUNK) {
+            bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+          }
+          resolve({ size: blob.size, mime, b64: btoa(bin) });
+        };
+        rec.onerror = reject;
+        rec.start(500);
+        const t0 = performance.now();
+        const tick = (now) => {
+          const t = (now - t0) / 1000;
+          if (t >= DURATION) { renderFrame(DURATION); setTimeout(() => rec.stop(), 120); return; }
+          renderFrame(t);
+          rafId = requestAnimationFrame(tick);
+        };
+        rafId = requestAnimationFrame(tick);
+      } catch (e) { reject(e); }
+    })
+  };
+
+  btnPreview.addEventListener('click', startPreview);
+  btnRecord.addEventListener('click', startExport);
+  btnLocale.addEventListener('click', () => {
+    locale = (locale === 'en-CA') ? 'fr-CA' : 'en-CA';
+    btnLocale.textContent = 'Locale: ' + locale.toUpperCase();
+    renderFrame(0);
+  });
+
+  const posterT = parseFloat(params.get('t') || '0');
+  renderFrame(isNaN(posterT) ? 0 : posterT);
+})();
+</script>
+</body>
+</html>

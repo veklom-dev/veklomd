@@ -1,0 +1,46 @@
+﻿{
+  "query": "SKILL.md",
+  "expected_hits": 5,
+  "provenance_match_pct": 100.0,
+  "cli_spawn_baseline": {
+    "runs": 10,
+    "p50_ms": 113.14,
+    "p95_ms": 354.005,
+    "p99_ms": 354.005,
+    "min_ms": 63.906,
+    "max_ms": 354.005
+  },
+  "daemon_keepalive_ipc": {
+    "runs": 100,
+    "p50_ms": 3.178,
+    "p95_ms": 5.919,
+    "p99_ms": 7.602,
+    "min_ms": 1.86,
+    "max_ms": 19.281
+  },
+  "daemon_fresh_tcp_ipc": {
+    "runs": 100,
+    "p50_ms": 5.095,
+    "p95_ms": 14.408,
+    "p99_ms": 18.405,
+    "min_ms": 1.9,
+    "max_ms": 19.0
+  },
+  "daemon_interleaved_during_tpm_burst": {
+    "runs": 20,
+    "p50_ms": 2.628,
+    "p95_ms": 4.336,
+    "p99_ms": 4.703,
+    "min_ms": 1.821,
+    "max_ms": 4.703
+  },
+  "speedup_p50_x": 35.6,
+  "latency_reduction_p99_pct": 97.9,
+  "tpm_burst_sent": 20,
+  "tpm_burst_accepted_202": 5,
+  "tpm_burst_rejected_503": 15,
+  "tpm_dispatch_p99_ms": 1.778,
+  "daemon_rss_mb": 12.24,
+  "decision_rule_verdict": "KEEP (p99 7.602 ms < 20 ms, provenance 100%, RSS 12.24 MB < 256 MB)",
+  "new_bottleneck_identified": "Process-spawn (113.1 ms p50) eliminated -> new fast-path floor is JSON+SQLite FTS5 (3.178 ms keep-alive vs 5.095 ms fresh TCP connect); slow-path ceiling remains physical Nuvoton TPM 2.0 bus (~157-195 ms/op), now cleanly bounded at 5 slots (5 accepted, 15 rejected 503) with zero FTS5 stall (4.703 ms p99 during burst)."
+}

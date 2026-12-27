@@ -1,0 +1,50 @@
+﻿{
+  "query": "SKILL.md",
+  "expected_hits": 5,
+  "provenance_match_pct": 100.0,
+  "cli_spawn_baseline": {
+    "runs": 10,
+    "p50_ms": 164.799,
+    "p95_ms": 333.728,
+    "p99_ms": 333.728,
+    "min_ms": 103.826,
+    "max_ms": 333.728
+  },
+  "daemon_keepalive_ipc": {
+    "runs": 100,
+    "p50_ms": 3.469,
+    "p95_ms": 7.817,
+    "p99_ms": 8.312,
+    "min_ms": 1.94,
+    "max_ms": 15.053
+  },
+  "daemon_fresh_tcp_ipc": {
+    "runs": 100,
+    "p50_ms": 13.3,
+    "p95_ms": 45.721,
+    "p99_ms": 75.905,
+    "min_ms": 3.134,
+    "max_ms": 156.789
+  },
+  "daemon_interleaved_during_tpm_burst": {
+    "runs": 20,
+    "p50_ms": 2.997,
+    "p95_ms": 5.125,
+    "p99_ms": 5.968,
+    "min_ms": 2.098,
+    "max_ms": 5.968
+  },
+  "speedup_p50_x": 47.5,
+  "latency_reduction_p99_pct": 97.5,
+  "fix_a_unauth_probes_sent": 10,
+  "fix_a_unauth_rejected_401": 10,
+  "fix_b_burst_events_sent": 50,
+  "fix_b_events_sealed": 50,
+  "fix_b_tpm_strikes_used": 2,
+  "fix_b_tpm_dispatch_p99_ms": 4.66,
+  "fix_c_wal_pool_size": 4,
+  "fix_c_duplicates_collapsed_per_query": 0,
+  "daemon_rss_mb": 13.29,
+  "decision_rule_verdict": "KEEP (Fix A: 10/10 unauth 401 | Fix B: 50/50 events sealed in 2 TPM strike(s) | Fix C: p99 8.312 ms, RSS 13.29 MB)",
+  "new_bottleneck_identified": "Ambient localhost killed (10/10 401); 50-event TPM burst coalesced into 2 real Nuvoton strike(s) (50/50 sealed, 0 dropped); fast-path WAL read pool at 3.469 ms p50 / 8.312 ms p99 (RSS 13.29 MB). Remaining gap: raw TSS 2.0 cold-key session + Gate 3/4 cross-machine & soak validation."
+}

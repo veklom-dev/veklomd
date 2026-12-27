@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.singleton.1.6.0.schema.json
+PackageIdentifier: VeklomCloud.veklomd
+PackageVersion: 0.1.0
+PackageLocale: en-CA
+Publisher: Veklom Cloud
+PackageName: veklomd
+License: Evaluation / Proprietary
+ShortDescription: Lightweight Windows-native Rust trust layer using NTFS USN, Authz, TPM 2.0, and MCP for verifiable AI-era workstation provenance.
+Installers:
+  - Architecture: x64
+    InstallerType: portable
+    InstallerUrl: https://drive.google.com/file/d/1A8azQfVC5tUyMo68SwABcIvEMiEp4Xsr/view
+    InstallerSha256: 876001440069ADED5D1FCD5A8AC2AF52C5E728F944AA5FE87EC1453E8672847A
+ManifestType: singleton
+ManifestVersion: 1.6.0

@@ -1,0 +1,8 @@
+{"query_id": "Q1-A", "latency_ms": 382.35, "count": 0, "tp": 0, "expected": 1}
+{"query_id": "Q1-B", "latency_ms": 279.64, "count": 40, "tp": 40, "expected": 40}
+{"query_id": "Q2-A", "latency_ms": 181.62, "count": 30, "tp": 30, "expected": 30}
+{"query_id": "Q3-A", "latency_ms": 204.3, "count": 0, "tp": 0, "expected": 1}
+{"query_id": "Q3-B", "latency_ms": 198.51, "count": 1, "tp": 1, "expected": 1}
+{"query_id": "Q6-A", "latency_ms": 136.75, "count": 30, "tp": 30, "expected": 30}
+{"query_id": "Q9-A", "latency_ms": 238.72, "count": 0, "tp": 0, "expected": 0}
+{"query_id": "Q10-A", "latency_ms": 90.97, "count": 1, "tp": 1, "expected": 1}

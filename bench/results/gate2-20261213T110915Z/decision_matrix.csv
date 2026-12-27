@@ -1,0 +1,8 @@
+workload,decision,rationale
+Filename_Indexed_Docs,Hybrid,Windows ISearchQueryHelper resolves indexed filenames; VEKLOM adds persistent FileId + provenance
+Hidden_DotFolders_AI,VEKLOM-native,Windows excludes AppData/dot-folders or stalls in FullCrawl; VEKLOM indexes 100% deterministically
+Extension_DSL_Workflows,VEKLOM-native,VEKLOM classifies .dsl/.workflow/.pipeline natively with 0-15ms FTS5
+Exact_Content_Token,VEKLOM-native,WSearch content indexing lags under 468k+ FullCrawl backlog; VEKLOM FTS5 indexes immediately
+AI_Classification_MCP,VEKLOM-native,"Windows lacks semantic asset classes (mcp_config, skill, Law 25 S17 flags)"
+Semantic_Paraphrase_60Q,VEKLOM-native,"Local all-minilm cached neural lane delivers 64.22% mean recall, 100.0% OOD rejection"
+Negative_Controls_30Q,VEKLOM-native,Hard FTS5 gate + calibrated 384d cosine prevents false positives

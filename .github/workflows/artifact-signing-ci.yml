@@ -1,0 +1,88 @@
+name: Release Build & Microsoft Artifact Signing
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: write
+
+jobs:
+  build-and-sign-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run full Rust test suite
+        run: cargo test --locked -- --test-threads=1
+
+      - name: Build optimized release binary
+        env:
+          RUSTFLAGS: "-D warnings"
+        run: cargo build --release --locked
+
+      - name: Build Native eBPF for Windows (.sys) via Clang + PREVAIL + bpf2c
+        if: ${{ hashFiles('ebpf/veklom_lineage_probe.c') != '' }}
+        shell: pwsh
+        run: |
+          if (Get-Command clang -ErrorAction SilentlyContinue) {
+            clang -target bpf -O2 -Werror -g -c ebpf/veklom_lineage_probe.c -o ebpf/veklom_lineage_probe.o
+            if (Get-Command netsh -ErrorAction SilentlyContinue) {
+              netsh ebpf show verification ebpf/veklom_lineage_probe.o
+            }
+          } else {
+            Write-Host "clang not preinstalled on runner; skipping eBPF .o compilation"
+          }
+
+      - name: Azure OIDC login
+        if: ${{ secrets.AZURE_CLIENT_ID != '' }}
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Sign binaries via Microsoft Artifact Signing (OIDC)
+        if: ${{ secrets.AZURE_CLIENT_ID != '' }}
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.ARTIFACT_SIGNING_PROFILE }}
+          files-folder: ${{ github.workspace }}\target\release
+          files-folder-filter: dll,exe,msix,sys
+          files-folder-recurse: true
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
+      - name: Verify Authenticode signatures (signtool verify /pa /v)
+        if: ${{ secrets.AZURE_CLIENT_ID != '' }}
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path "${{ github.workspace }}\target\release" -Include *.exe,*.dll,*.msix -Recurse
+          foreach ($file in $files) {
+            & signtool.exe verify /pa /v $file.FullName
+            if ($LASTEXITCODE -ne 0) { throw "Signature verification failed: $($file.FullName)" }
+          }
+
+      - name: Record SHA-256 checksum
+        shell: pwsh
+        run: |
+          $h = Get-FileHash target/release/veklomd.exe -Algorithm SHA256
+          "$($h.Hash)  veklomd.exe" | Out-File -Encoding utf8 target/release/SHA256SUMS.txt
+          Get-Content target/release/SHA256SUMS.txt
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: veklomd-windows-x64
+          path: |
+            target/release/veklomd.exe
+            target/release/SHA256SUMS.txt

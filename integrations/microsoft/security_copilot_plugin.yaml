@@ -1,0 +1,24 @@
+Descriptor:
+  Name: VeklomCapabilityOS
+  DisplayName: VEKLOM CapabilityOS Operational Truth
+  Description: Query live Windows Asset, Authority, Execution, and TPM 2.0 Evidence Graphs locally without exporting raw sovereign telemetry.
+  DescriptionForModel: Queries VEKLOM CapabilityOS (veklomd) to reconcile Windows Authority vs Execution Graphs, verify TPM 2.0 WBCL/PCR attestation, and inspect RFC 6962 Merkle lineage receipts.
+  SupportedAuthTypes:
+    - Bearer
+  Authorization:
+    Type: Bearer
+
+SkillGroups:
+  - Format: API
+    Settings:
+      OpenApiSpecUrl: http://127.0.0.1:47891/openapi.json
+    Skills:
+      - Name: GetCapabilityOSHealth
+        Description: Retrieve live veklomd health, TPM 2.0 WBCL byte count, and operational readiness state.
+        Endpoint: GET /health
+      - Name: ReconcileAuthorityExecution
+        Description: Compare Windows Authority Graph v1 (ACLs/tokens) against live Execution Graph v1 (processes/sockets).
+        Endpoint: GET /api/reconcile
+      - Name: VerifyEvidenceChain
+        Description: Verify RFC 8949 .cborlog CRC-32C frames and RFC 6962 Merkle inclusion proofs.
+        Endpoint: POST /api/evidence/verify

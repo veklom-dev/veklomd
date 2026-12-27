@@ -1,0 +1,47 @@
+{
+  "schema": "veklom.microsoft_fy27_partner_readiness.v1",
+  "program_alignment": {
+    "frontier_accelerate_enrolled": true,
+    "marketplace_transactable_offer": true,
+    "pragmatic_pra_acr_retired_fy27": true,
+    "settlement_metric": "Marketplace Billed Sales (MBS)"
+  },
+  "misa_integrations": [
+    {
+      "product": "Microsoft Sentinel",
+      "connector": "integrations/microsoft/sentinel_asim_exporter.mjs",
+      "schema": "ASIM ProcessEvent v0.1.4",
+      "sovereign_pii_stripped": true
+    },
+    {
+      "product": "Microsoft Defender for Endpoint",
+      "connector": "integrations/microsoft/defender_mde_bridge.mjs",
+      "schema": "MDE Custom Indicator (FileSha256)",
+      "motw_zone3_enforced": true
+    },
+    {
+      "product": "Microsoft Security Copilot",
+      "connector": "integrations/microsoft/security_copilot_plugin.yaml",
+      "schema": "Security Copilot API SkillGroup"
+    },
+    {
+      "product": "Microsoft Entra ID / Authz",
+      "connector": "src/win32/authz.rs",
+      "schema": "Win32 AccessCheck + SID/Token Reconciliation"
+    }
+  ],
+  "ebpf_native_hvci_pipeline": {
+    "source": "ebpf/veklom_lineage_probe.c",
+    "verifier": "PREVAIL static verifier",
+    "compiler": "clang -> bpf2c -> HVCI-signed .sys",
+    "jit_mode_rejected_under_hvci": true
+  },
+  "csd_commercial_thresholds": {
+    "option_1_mbs_usd": 4000000,
+    "option_2_net_new_customers_over_10k": 12,
+    "option_3_transactions_across_8_customers": {
+      "transactions": 30,
+      "unique_customers": 8
+    }
+  }
+}

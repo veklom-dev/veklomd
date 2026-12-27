@@ -1,0 +1,21 @@
+﻿{
+    "captured_utc":  "2026-12-13T06:47:50.8004296Z",
+    "test_state":  "State B: VEKLOM development load",
+    "windows_caption":  "Microsoft Windows 11 Pro",
+    "windows_version":  "10.0.26300",
+    "windows_build":  "26300",
+    "machine_manufacturer":  "HP",
+    "machine_model":  "HP ProBook 440 G8 Notebook PC",
+    "cpu_name":  "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+    "logical_processors":  8,
+    "total_ram_gb":  15.73,
+    "ssd_model":  "SK hynix BC501 HFM512GDJTNG-8310A",
+    "ssd_media_type":  "SSD",
+    "c_free_gb":  66.05,
+    "c_free_pct":  13.9,
+    "wsearch_status":  "Running",
+    "wsearch_start_type":  "Automatic",
+    "wsearch_db_bytes":  null,
+    "power_source":  "AC",
+    "veklom_binary_sha256":  "5ce7f7695172913655cbd10b9c7bfbc83c3367094042584205775b4197a09fbf"
+}

@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VEKLOM Modular Command Factory · Sovereign Windows 11 Spatial OS</title>
+<style>
+  :root {
+    --stage-bg: #071510;
+    --stage-glow: rgba(16, 185, 129, 0.14);
+    --dot-color: rgba(52, 211, 153, 0.16);
+    --grid-color: rgba(52, 211, 153, 0.08);
+    --card-bg: rgba(8, 22, 18, 0.90);
+    --card-border: rgba(52, 211, 153, 0.30);
+    --text: #F1F5F9;
+    --muted: #94A3B8;
+    --accent: #38BDF8;
+    --verified: #22C55E;
+    --present: #B7C4D6;
+    --degraded: #F59E0B;
+    --failed: #EF4444;
+    --ink: #38BDF8;
+  }
+  body.theme-green {
+    --stage-bg: #07140F;
+    --stage-glow: rgba(16, 185, 129, 0.16);
+    --dot-color: rgba(52, 211, 153, 0.16);
+    --grid-color: rgba(52, 211, 153, 0.07);
+    --card-bg: rgba(8, 22, 18, 0.90);
+    --card-border: rgba(52, 211, 153, 0.30);
+  }
+  body.theme-slate {
+    --stage-bg: #0B1221;
+    --stage-glow: rgba(56, 189, 248, 0.14);
+    --dot-color: rgba(148, 163, 184, 0.16);
+    --grid-color: rgba(56, 189, 248, 0.07);
+    --card-bg: rgba(13, 21, 38, 0.92);
+    --card-border: rgba(56, 189, 248, 0.28);
+  }
+  body.theme-obsidian {
+    --stage-bg: #050608;
+    --stage-glow: rgba(168, 85, 247, 0.12);
+    --dot-color: rgba(148, 163, 184, 0.13);
+    --grid-color: rgba(255, 255, 255, 0.045);
+    --card-bg: rgba(11, 13, 18, 0.94);
+    --card-border: rgba(148, 163, 184, 0.24);
+  }
+  body.theme-blueprint {
+    --stage-bg: #08182E;
+    --stage-glow: rgba(59, 130, 246, 0.20);
+    --dot-color: rgba(147, 197, 253, 0.20);
+    --grid-color: rgba(96, 165, 250, 0.10);
+    --card-bg: rgba(9, 24, 46, 0.92);
+    --card-border: rgba(96, 165, 250, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--stage-bg); color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    overflow: hidden; user-select: none;
+  }
+
+  /* Pure-CSS Drafting Grid Spatial Stage (zero external images) */
+  #spatial-stage {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    background-color: var(--stage-bg);
+    background-image:
+      radial-gradient(circle at 50% 35%, var(--stage-glow) 0%, transparent 65%),
+      radial-gradient(var(--dot-color) 1px, transparent 1px),
+      linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+    background-size: 100% 100%, 20px 20px, 60px 60px, 60px 60px;
+    overflow: hidden;
+  }
+  #spatial-stage.draw-mode { cursor: crosshair; }
+
+  /* SVG Bus Wiring & Freehand Ink Layers */
+  #bus-layer, #ink-layer {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none;
+  }
+  #bus-layer { z-index: 2; }
+  #ink-layer { z-index: 25; }
+  .bus-wire {
+    fill: none; stroke: rgba(56, 189, 248, 0.55); stroke-width: 2.2;
+    stroke-dasharray: 8 6; animation: busFlow 1.6s linear infinite;
+  }
+  @keyframes busFlow { to { stroke-dashoffset: -28; } }
+
+  /* Top Floating Sovereign Ribbon (Zone 1 Admin-Pinned) */
+  .top-ribbon {
+    position: fixed; top: 12px; left: 16px; right: 16px; z-index: 40;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 14px; border-radius: 14px;
+    background: rgba(6, 12, 22, 0.88); backdrop-filter: blur(12px);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    flex-wrap: wrap;
+  }
+  .brand-group { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 30px; height: 30px; border-radius: 8px;
+    display: grid; place-items: center; font-weight: 900; font-size: 15px;
+    background: linear-gradient(135deg, #0284C7, #10B981); color: #04101B;
+  }
+  .brand-title { font-weight: 800; font-size: 13.5px; letter-spacing: .04em; }
+  .brand-sub { font-size: 11px; color: var(--muted); font-family: Consolas, monospace; }
+
+  /* Epistemic Activity Cue Badge */
+  .cue {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: Consolas, monospace; font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px; border: 1px solid transparent;
+  }
+  .cue-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .cue.verified { color: #86EFAC; background: rgba(34,197,94,.14); border-color: rgba(34,197,94,.45); }
+  .cue.verified .cue-dot { background: #22C55E; }
+  .cue.degraded { color: #FDE68A; background: rgba(245,158,11,.14); border-color: rgba(245,158,11,.45); }
+  .cue.degraded .cue-dot { background: #F59E0B; animation: pulseCue 1.8s infinite; }
+  .cue.failed { color: #FCA5A5; background: rgba(239,68,68,.18); border-color: rgba(239,68,68,.55); }
+  .cue.failed .cue-dot { background: #EF4444; }
+  .cue.present { color: #CBD5E1; background: rgba(148,163,184,.14); border-color: rgba(148,163,184,.35); }
+  .cue.present .cue-dot { background: #94A3B8; }
+  .cue.active { color: #7DD3FC; background: rgba(56,189,248,.14); border-color: rgba(56,189,248,.45); }
+  .cue.active .cue-dot { background: #38BDF8; animation: pulseCue 1.0s infinite; }
+  @keyframes pulseCue { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(0.75); } }
+
+  .toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  button, select, input {
+    font-family: inherit; color: var(--text);
+  }
+  .btn {
+    cursor: pointer; font-size: 11.5px; font-weight: 700;
+    padding: 5px 10px; border-radius: 8px;
+    background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.25);
+    transition: border-color .15s, background .15s, transform .1s;
+  }
+  .btn:hover { border-color: var(--accent); background: rgba(30, 41, 59, 0.95); }
+  .btn.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.22); color: #7DD3FC; }
+  .btn.estop { background: rgba(185, 28, 28, 0.85); border-color: #F87171; color: #FFF; }
+  .btn.estop.engaged { background: #EF4444; box-shadow: 0 0 18px rgba(239,68,68,.75); }
+  select.btn { padding-right: 18px; }
+
+  /* Spatial Capsules */
+  .capsule {
+    position: absolute; z-index: 10;
+    width: 390px; border-radius: 14px;
+    background: var(--card-bg); border: 1.5px solid var(--card-border);
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.52);
+    backdrop-filter: blur(10px);
+    display: flex; flex-direction: column;
+    transition: box-shadow .15s, border-color .15s;
+  }
+  .capsule.zone1 { border-color: rgba(245, 158, 11, 0.60); }
+  .capsule.dragging { z-index: 30; box-shadow: 0 24px 60px rgba(56, 189, 248, 0.30); border-color: #38BDF8; }
+  .capsule.minimized .cap-body { display: none; }
+  .cap-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    cursor: grab; background: rgba(255, 255, 255, 0.025); border-radius: 13px 13px 0 0;
+  }
+  .cap-head:active { cursor: grabbing; }
+  .cap-title { font-weight: 800; font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+  .zone-tag {
+    font-size: 9.5px; font-family: Consolas, monospace; padding: 1px 6px;
+    border-radius: 4px; background: rgba(245,158,11,.18); color: #FCD34D; border: 1px solid rgba(245,158,11,.45);
+  }
+  .cap-actions { display: flex; align-items: center; gap: 4px; }
+  .cap-btn {
+    cursor: pointer; font-size: 10.5px; font-weight: 700; font-family: Consolas, monospace;
+    padding: 2px 6px; border-radius: 5px; background: rgba(15,23,42,.8);
+    border: 1px solid rgba(148,163,184,.28); color: #CBD5E1;
+  }
+  .cap-btn:hover { border-color: #38BDF8; color: #FFF; }
+  .cap-btn.ab-b { background: rgba(34,197,94,.22); border-color: #22C55E; color: #86EFAC; }
+  .cap-body { padding: 11px 12px; font-size: 12px; line-height: 1.45; }
+
+  .kv { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px dashed rgba(148,163,184,.12); }
+  .kv:last-child { border-bottom: none; }
+  .kv .k { color: var(--muted); font-size: 11px; }
+  .kv .v { font-family: Consolas, monospace; font-size: 11.5px; font-weight: 700; text-align: right; color: #E2E8F0; word-break: break-all; }
+  .plain-box {
+    background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 10px; padding: 9px 10px; font-size: 12px; color: #E2E8F0;
+  }
+  .plain-box strong { color: #7DD3FC; }
+  .query-row { display: flex; gap: 6px; margin-top: 8px; }
+  .query-row input {
+    flex: 1; padding: 6px 8px; border-radius: 7px; font-size: 11.5px;
+    background: rgba(5, 10, 18, 0.9); border: 1px solid rgba(148, 163, 184, 0.3);
+    user-select: text;
+  }
+  .query-results {
+    margin-top: 7px; max-height: 110px; overflow-y: auto;
+    font-family: Consolas, monospace; font-size: 10.5px; color: #CBD5E1;
+  }
+  .osc-canvas {
+    width: 100%; height: 92px; border-radius: 8px; display: block;
+    background: rgba(3, 8, 16, 0.9); border: 1px solid rgba(56, 189, 248, 0.22);
+    margin-top: 6px;
+  }
+
+  /* Floating Bottom Command Dock */
+  .bottom-dock {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 40;
+    display: flex; align-items: center; gap: 8px; padding: 7px 12px;
+    border-radius: 999px; background: rgba(6, 12, 22, 0.90);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(12px);
+  }
+  .ink-swatch {
+    width: 18px; height: 18px; border-radius: 50%; cursor: pointer;
+    border: 2px solid transparent; transition: transform .12s;
+  }
+  .ink-swatch.selected { border-color: #FFF; transform: scale(1.2); }
+
+  /* 28-Second 3-Click Onboarding Drawer */
+  #onboard-modal {
+    position: fixed; inset: 0; z-index: 60; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(2, 6, 14, 0.72); backdrop-filter: blur(8px);
+  }
+  #onboard-modal.open { display: flex; }
+  .modal-card {
+    width: min(680px, 92vw); border-radius: 18px; padding: 22px;
+    background: #0B1221; border: 1.5px solid #38BDF8;
+    box-shadow: 0 28px 80px rgba(0,0,0,.75);
+  }
+  .step-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+  .step-btn {
+    cursor: pointer; padding: 12px; border-radius: 12px; text-align: left;
+    background: #111C31; border: 1.5px solid #1E293B; color: #F8FAFC;
+  }
+  .step-btn.picked { border-color: #22C55E; background: rgba(34,197,94,.14); }
+</style>
+</head>
+<body class="theme-green">
+  <!-- Zone 1 Admin-Pinned Top Sovereign Ribbon -->
+  <div class="top-ribbon">
+    <div class="brand-group">
+      <div class="brand-mark">V</div>
+      <div>
+        <div class="brand-title" id="t-brand">VEKLOM MODULAR COMMAND FACTORY</div>
+        <div class="brand-sub" id="t-sub">Zero-Tab Spatial OS · Live veklomd.exe + RCPT-1410 SAB</div>
+      </div>
+      <span id="cue-overall" class="cue active"><span class="cue-dot"></span><span>SYSTEM.PROBING</span></span>
+      <span id="cue-sab" class="cue present"><span class="cue-dot"></span><span>SAB.INIT</span></span>
+    </div>
+
+    <div class="toolbar">
+      <button id="btn-onboard" class="btn">⚡ 28s Onboarding</button>
+      <button id="btn-mode" class="btn active">Watch Mode (Zone 2)</button>
+      <select id="sel-theme" class="btn" title="Drafting Grid Preset">
+        <option value="theme-green">Drafting Green</option>
+        <option value="theme-slate">Midnight Slate</option>
+        <option value="theme-obsidian">Clean Obsidian</option>
+        <option value="theme-blueprint">Blueprint Steel</option>
+      </select>
+      <button id="btn-lang" class="btn">EN-CA</button>
+      <button id="btn-refresh" class="btn">↻ Live Probe</button>
+      <button id="btn-export" class="btn">Export JSON</button>
+      <button id="btn-estop" class="btn estop">■ E-STOP (Zone 1)</button>
+    </div>
+  </div>
+
+  <!-- Zero-Tab Spatial Stage -->
+  <div id="spatial-stage">
+    <svg id="bus-layer"></svg>
+    <svg id="ink-layer"></svg>
+  </div>
+
+  <!-- Bottom Floating Tactile Dock -->
+  <div class="bottom-dock">
+    <button id="btn-select" class="btn active">✋ Move & Snap</button>
+    <button id="btn-draw" class="btn">✎ Pencil Ink</button>
+    <div class="ink-swatch selected" data-ink="#38BDF8" style="background:#38BDF8" title="Ocean Blue"></div>
+    <div class="ink-swatch" data-ink="#F59E0B" style="background:#F59E0B" title="Warm Gold"></div>
+    <div class="ink-swatch" data-ink="#34D399" style="background:#34D399" title="Mint Green"></div>
+    <div class="ink-swatch" data-ink="#F472B6" style="background:#F472B6" title="Bright Pink"></div>
+    <div class="ink-swatch" data-ink="#F8FAFC" style="background:#F8FAFC" title="Chalk White"></div>
+    <button id="btn-clear-ink" class="btn">Clear Ink</button>
+    <button id="btn-flip-all" class="btn">⇄ Flip All A/B</button>
+    <button id="btn-burst" class="btn">⚡ 10k SAB Burst</button>
+  </div>
+
+  <!-- 28-Second 3-Click Onboarding Modal -->
+  <div id="onboard-modal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:17px;color:#38BDF8;" id="ob-title">28-Second Onboarding · 3-Click Launch</strong>
+        <button id="btn-close-ob" class="btn">✕</button>
+      </div>
+      <p style="font-size:12.5px;color:#94A3B8;margin:6px 0 12px;" id="ob-desc">
+        Studio Mode and Watch Mode share the exact same live templates (EU AI Act Art. 14). Pick your role & visual look, then flip live.
+      </p>
+      <div style="font-size:11px;font-weight:800;color:#7DD3FC;">1. SELECT ROLE PRESET</div>
+      <div class="step-grid" id="ob-roles">
+        <button class="step-btn picked" data-role="operator"><strong>Tier 1 · Operator</strong><br><span style="font-size:11px;color:#94A3B8">Slot B Plain-English · Watch Mode</span></button>
+        <button class="step-btn" data-role="engineer"><strong>Tier 2 · Systems Eng</strong><br><span style="font-size:11px;color:#94A3B8">Slot A Silicon Telemetry · Studio</span></button>
+        <button class="step-btn" data-role="ciso"><strong>Tier 3 · CISO / Law 25</strong><br><span style="font-size:11px;color:#94A3B8">TPM + Authz + Audit Focus</span></button>
+      </div>
+      <div style="font-size:11px;font-weight:800;color:#7DD3FC;">2. SELECT VISUAL LOOK</div>
+      <div class="step-grid" id="ob-themes" style="grid-template-columns:repeat(4,1fr);">
+        <button class="step-btn picked" data-t="theme-green">Drafting Green</button>
+        <button class="step-btn" data-t="theme-slate">Midnight Slate</button>
+        <button class="step-btn" data-t="theme-obsidian">Clean Obsidian</button>
+        <button class="step-btn" data-t="theme-blueprint">Blueprint Steel</button>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+        <button id="btn-ob-apply" class="btn active" style="padding:9px 18px;font-size:13px;">3. Flip to Live Watch Mode ▶</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const stage = document.getElementById('spatial-stage');
+  const busLayer = document.getElementById('bus-layer');
+  const inkLayer = document.getElementById('ink-layer');
+
+  let locale = 'en-CA';
+  let studioMode = false;
+  let drawMode = false;
+  let inkColor = '#38BDF8';
+  let eStopActive = false;
+  let eStopEpoch = 1;
+  let lastDoctor = null;
+  let sabCtrl = null;
+  let sabBanks = null;
+  let sabWorker = null;
+  let lastBurst = null;
+
+  const I18N = {
+    'en-CA': {
+      brand: 'VEKLOM MODULAR COMMAND FACTORY',
+      sub: 'Zero-Tab Spatial OS · Live veklomd.exe + RCPT-1410 SAB',
+      watch: 'Watch Mode (Zone 2)',
+      studio: 'Studio Mode (Zone 3)',
+      cap1: 'Sovereign Perimeter & TPM 2.0',
+      cap2: '16 GB RAM Gate & Hygiene',
+      cap3: 'AI Control Plane & NTFS USN',
+      cap4: 'Win32 Authority & Persistence',
+      cap5: 'RCPT-1410 Zero-Copy SAB Bus',
+      plain1: 'Your PC hardware security chip (TPM 2.0) cryptographically seals every health check. Admin-Pinned Zone 1 cannot be hidden; hit E-STOP anytime to fail-closed.',
+      plain2: 'Watches real Windows RAM before allowing heavy AI models to load so your 16 GB laptop never freezes or thrashes the SSD.',
+      plain3: 'Watches hidden AI folders (.gemini, .copilot, .ollama) that Windows Search skips, using Windows\' own unprivileged NTFS change journal.',
+      plain4: 'Verifies exact Windows file ownership and checks startup keys (HKCU\\Run) for silent persistence without needing admin rights.',
+      plain5: 'Streams live telemetry across a double-buffered SharedArrayBuffer with atomic swaps — 0% tearing and zero browser garbage-collection freezes.'
+    },
+    'fr-CA': {
+      brand: 'USINE DE COMMANDE MODULAIRE VEKLOM',
+      sub: 'OS Spatial sans onglets · veklomd.exe réel + SAB RCPT-1410',
+      watch: 'Mode Veille (Zone 2)',
+      studio: 'Mode Studio (Zone 3)',
+      cap1: 'Périmètre Souverain & TPM 2.0',
+      cap2: 'Porte RAM 16 Go & Hygiène',
+      cap3: 'Plan de Contrôle IA & USN NTFS',
+      cap4: 'Autorité Win32 & Persistance',
+      cap5: 'Bus Zéro-Copie SAB RCPT-1410',
+      plain1: 'La puce matérielle TPM 2.0 scelle chaque bilan de santé (Loi 25, zéro infonuagique). La Zone 1 reste verrouillée : cliquez ARRÊT-U pour bloquer immédiatement.',
+      plain2: 'Surveille la mémoire vive Windows en temps réel avant de charger un modèle IA afin d\'éviter toute saturation sur un portable de 16 Go.',
+      plain3: 'Observe les dossiers IA cachés (.gemini, .copilot, .ollama) ignorés par Recherche Windows grâce au journal USN NTFS sans privilèges.',
+      plain4: 'Vérifie les droits NTFS réels et surveille les clés de démarrage (HKCU\\Run) sans privilèges administrateur.',
+      plain5: 'Diffuse la télémétrie via un tampon partagé SharedArrayBuffer à double mémoire et échanges atomiques — 0 % de déchirure.'
+    }
+  };
+
+  // Initial 5 Spatial Capsules (clear top-ribbon breathing room on 1366/1440/1920)
+  let capsules = [
+    { id: 'cap-perimeter', kind: 'perimeter', zone1: true, x: 26, y: 122, slot: 'A', minimized: false },
+    { id: 'cap-ram', kind: 'ram', zone1: false, x: 446, y: 122, slot: 'A', minimized: false },
+    { id: 'cap-usn', kind: 'usn', zone1: false, x: 866, y: 122, slot: 'A', minimized: false },
+    { id: 'cap-authz', kind: 'authz', zone1: false, x: 26, y: 446, slot: 'A', minimized: false },
+    { id: 'cap-sab', kind: 'sab', zone1: false, x: 446, y: 446, slot: 'A', minimized: false }
+  ];
+
+  // Dynamic Ink-Aware 3D Pencil Cursor (hotspot 3, 32)
+  function updatePencilCursor() {
+    if (!drawMode) {
+      stage.style.cursor = 'default';
+      return;
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36"><path d="M3 32 L11 30 L31 10 L25 4 L5 24 Z" fill="#E2E8F0" stroke="#0F172A" stroke-width="1.6"/><path d="M3 32 L7 25 L11 29 Z" fill="${inkColor}"/><path d="M23 6 L29 12" stroke="#0F172A" stroke-width="1.5"/></svg>`;
+    stage.style.cursor = `url("data:image/svg+xml,${encodeURIComponent(svg)}") 3 32, crosshair`;
+  }
+
+  // Initialize RCPT-1410 Double-Buffered SharedArrayBuffer Worker
+  function initSabRuntime() {
+    const badge = document.getElementById('cue-sab');
+    if (window.crossOriginIsolated && typeof SharedArrayBuffer === 'function') {
+      const sab = new SharedArrayBuffer(32 + 2 * 256 * 4);
+      sabCtrl = new Int32Array(sab, 0, 8);
+      sabBanks = [
+        new Float32Array(sab, 32, 256),
+        new Float32Array(sab, 32 + 256 * 4, 256)
+      ];
+      sabWorker = new Worker('/sab-worker.js');
+      sabWorker.onmessage = (e) => {
+        if (e.data.type === 'burst_result') {
+          lastBurst = e.data;
+          renderCapsules();
+        }
+      };
+      sabWorker.postMessage({ type: 'init', sab });
+      badge.className = 'cue verified';
+      badge.innerHTML = '<span class="cue-dot"></span><span>SAB.VERIFIED (COOP/COEP)</span>';
+    } else {
+      badge.className = 'cue degraded';
+      badge.innerHTML = '<span class="cue-dot"></span><span>SAB.FALLBACK</span>';
+    }
+  }
+
+  function findCheck(id) {
+    if (!lastDoctor || !Array.isArray(lastDoctor.checks)) return null;
+    return lastDoctor.checks.find(c => c.id === id) || null;
+  }
+
+  function buildCapsuleBody(cap) {
+    const T = I18N[locale];
+    const doc = lastDoctor;
+    if (!doc) {
+      return `<div class="plain-box">Probing live <code>veklomd.exe</code> host hardware...</div>`;
+    }
+
+    if (cap.kind === 'perimeter') {
+      if (cap.slot === 'B') {
+        return `<div class="plain-box"><strong>Layer-0 Status:</strong> ${eStopActive ? '🔴 E-STOP ENGAGED (Fail-Closed HTTP 423)' : '🟢 Sovereign Perimeter Active'}<br><br>${T.plain1}<div style="margin-top:8px;font-size:11px;color:#86EFAC;">EU AI Act Art. 14 · Provenance + Override Locked</div></div>`;
+      }
+      const rec = doc.signed_receipt || {};
+      const tpm = findCheck('tpm2_hardware_qualification') || findCheck('tpm2_cng_provider');
+      return `
+        <div class="kv"><span class="k">TPM 2.0 Silicon</span><span class="v">${tpm ? tpm.status : 'N/A'}</span></div>
+        <div class="kv"><span class="k">JCS SHA-256</span><span class="v">${(rec.jcs_sha256 || 'pending').slice(0, 22)}..</span></div>
+        <div class="kv"><span class="k">TPM Signed</span><span class="v">${rec.tpm_signed ? 'true (' + (rec.tpm_key_name || 'TPM') + ')' : 'false'}</span></div>
+        <div class="kv"><span class="k">E-STOP Epoch</span><span class="v">${eStopActive ? 'LOCKED (423)' : 'OPEN'} · #${eStopEpoch}</span></div>
+        <div class="kv"><span class="k">veklomd RSS</span><span class="v">${Number(doc.process_rss_mb || 0).toFixed(2)} MB</span></div>
+      `;
+    }
+
+    if (cap.kind === 'ram') {
+      const ram = findCheck('ram_admission_gate');
+      const ramDetail = ram ? (ram.detail || ram.summary || 'N/A') : 'Checking...';
+      if (cap.slot === 'B') {
+        return `<div class="plain-box"><strong>16 GB Laptop Shield:</strong> ${ramDetail}<br><br>${T.plain2}</div>`;
+      }
+      const hy = (doc.memory_hygiene_actions && doc.memory_hygiene_actions[0]) ? doc.memory_hygiene_actions[0] : 'Nominal';
+      return `
+        <div class="kv"><span class="k">Admission Gate</span><span class="v">${ram ? ram.status : 'N/A'}</span></div>
+        <div class="kv"><span class="k">Host Telemetry</span><span class="v">${ramDetail}</span></div>
+        <div class="kv"><span class="k">Hygiene Action</span><span class="v" style="font-size:10.5px;color:#FDE68A;">${hy.slice(0, 74)}..</span></div>
+      `;
+    }
+
+    if (cap.kind === 'usn') {
+      const usn = findCheck('ntfs_unprivileged_usn');
+      const roots = doc.control_plane_roots_found || [];
+      if (cap.slot === 'B') {
+        return `<div class="plain-box"><strong>${roots.length} Hidden AI Roots Watched:</strong><br>${T.plain3}</div>`;
+      }
+      return `
+        <div class="kv"><span class="k">NTFS USN</span><span class="v">${usn ? usn.status : 'N/A'}</span></div>
+        <div class="kv"><span class="k">Active Roots</span><span class="v">${roots.length} detected (.gemini, .copilot, .ollama..)</span></div>
+        <div class="query-row">
+          <input id="inp-q-${cap.id}" placeholder="Live FTS5 query (e.g. SKILL.md)..." />
+          <button class="btn" data-run-query="${cap.id}">Query</button>
+        </div>
+        <div class="query-results" id="res-q-${cap.id}">Ready · unprivileged SQLite FTS5</div>
+      `;
+    }
+
+    if (cap.kind === 'authz') {
+      const auth = findCheck('win32_authz_authority');
+      const pers = findCheck('user_persistence_posture');
+      if (cap.slot === 'B') {
+        return `<div class="plain-box"><strong>Identity & Startup Watch:</strong><br>${T.plain4}</div>`;
+      }
+      return `
+        <div class="kv"><span class="k">Win32 Authz</span><span class="v">${auth ? auth.status : 'N/A'}</span></div>
+        <div class="kv"><span class="k">Effective Rights</span><span class="v" style="font-size:10.5px">${auth ? (auth.detail || 'N/A') : 'N/A'}</span></div>
+        <div class="kv"><span class="k">HKCU\\Run Posture</span><span class="v" style="font-size:10.5px">${pers ? (pers.detail || 'N/A') : 'N/A'}</span></div>
+      `;
+    }
+
+    if (cap.kind === 'sab') {
+      const swaps = sabCtrl ? Atomics.load(sabCtrl, 2) : 0;
+      const swapNs = sabCtrl ? Atomics.load(sabCtrl, 3) : 0;
+      const bank = sabCtrl ? Atomics.load(sabCtrl, 0) : 0;
+      if (cap.slot === 'B') {
+        return `<div class="plain-box"><strong>Zero-Copy Memory Bus:</strong> ${window.crossOriginIsolated ? '🟢 Active (0% Tearing)' : '🟡 Fallback'}<br><br>${T.plain5}</div>`;
+      }
+      return `
+        <div class="kv"><span class="k">crossOriginIsolated</span><span class="v">${String(window.crossOriginIsolated)}</span></div>
+        <div class="kv"><span class="k">Active SAB Bank / Swaps</span><span class="v">Bank ${bank} · ${swaps} atomic swaps (${swapNs} ns)</span></div>
+        <div class="kv"><span class="k">10k Burst Bench</span><span class="v">${lastBurst ? `${lastBurst.opsPerSec.toLocaleString()} ops/s (${lastBurst.elapsedMs} ms)` : 'Click ⚡ 10k SAB Burst'}</span></div>
+        <canvas class="osc-canvas" id="osc-${cap.id}" width="360" height="92"></canvas>
+      `;
+    }
+    return '';
+  }
+
+  function capsuleTitle(cap) {
+    const T = I18N[locale];
+    if (cap.kind === 'perimeter') return T.cap1;
+    if (cap.kind === 'ram') return T.cap2;
+    if (cap.kind === 'usn') return T.cap3;
+    if (cap.kind === 'authz') return T.cap4;
+    return T.cap5;
+  }
+
+  function renderCapsules() {
+    // Keep existing DOM nodes minimal by rebuilding capsules cleanly
+    stage.querySelectorAll('.capsule').forEach(el => el.remove());
+
+    for (const cap of capsules) {
+      const el = document.createElement('div');
+      el.className = 'capsule' + (cap.zone1 ? ' zone1' : '') + (cap.minimized ? ' minimized' : '');
+      el.dataset.id = cap.id;
+      el.style.left = cap.x + 'px';
+      el.style.top = cap.y + 'px';
+
+      const cloneBtn = studioMode ? `<button class="cap-btn" data-act="clone" title="Clone capsule">⧉</button>` : '';
+      const delBtn = (studioMode && !cap.zone1) ? `<button class="cap-btn" data-act="delete" title="Remove">✕</button>` : '';
+      const zoneTag = cap.zone1 ? `<span class="zone-tag">ZONE 1 PINNED</span>` : '';
+
+      el.innerHTML = `
+        <div class="cap-head">
+          <div class="cap-title">${capsuleTitle(cap)} ${zoneTag}</div>
+          <div class="cap-actions">
+            <button class="cap-btn ${cap.slot === 'B' ? 'ab-b' : ''}" data-act="flip" title="Flip Slot A (Eng) / Slot B (Plain)">Slot ${cap.slot}</button>
+            ${cloneBtn}
+            <button class="cap-btn" data-act="min" title="Minimize">${cap.minimized ? '+' : '–'}</button>
+            ${delBtn}
+          </div>
+        </div>
+        <div class="cap-body">${buildCapsuleBody(cap)}</div>
+      `;
+
+      // Wire capsule actions
+      el.querySelectorAll('[data-act]').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const act = btn.dataset.act;
+          if (act === 'flip') { cap.slot = cap.slot === 'A' ? 'B' : 'A'; renderCapsules(); }
+          if (act === 'min') { cap.minimized = !cap.minimized; renderCapsules(); }
+          if (act === 'clone') {
+            capsules.push({ ...cap, id: cap.kind + '-' + Date.now(), zone1: false, x: cap.x + 34, y: cap.y + 34, slot: cap.slot === 'A' ? 'B' : 'A' });
+            renderCapsules();
+          }
+          if (act === 'delete' && !cap.zone1) {
+            capsules = capsules.filter(c => c.id !== cap.id);
+            renderCapsules();
+          }
+        });
+      });
+
+      // Live FTS5 query button
+      const qBtn = el.querySelector('[data-run-query]');
+      if (qBtn) {
+        qBtn.addEventListener('click', async () => {
+          const inp = document.getElementById('inp-q-' + cap.id);
+          const out = document.getElementById('res-q-' + cap.id);
+          if (!inp || !out) return;
+          out.textContent = 'Querying veklomd FTS5...';
+          try {
+            const r = await fetch('/api/query?q=' + encodeURIComponent(inp.value || 'SKILL.md'));
+            const j = await r.json();
+            if (!r.ok) { out.textContent = `BLOCKED (${r.status}): ${j.error}`; return; }
+            const items = Array.isArray(j.results) ? j.results : (j.results.matches || []);
+            out.textContent = items.length
+              ? items.slice(0, 4).map(x => `• ${x.path || x.name || JSON.stringify(x)}`).join('\n')
+              : `0 matches (${j.elapsed_ms} ms)`;
+          } catch (err) {
+            out.textContent = 'Error: ' + err.message;
+          }
+        });
+      }
+
+      // Drag-and-move on header
+      const head = el.querySelector('.cap-head');
+      head.addEventListener('pointerdown', (ev) => {
+        if (ev.target.closest('button')) return;
+        el.classList.add('dragging');
+        const startX = ev.clientX, startY = ev.clientY;
+        const origX = cap.x, origY = cap.y;
+        const onMove = (mv) => {
+          cap.x = Math.max(10, origX + (mv.clientX - startX));
+          cap.y = Math.max(66, origY + (mv.clientY - startY));
+          el.style.left = cap.x + 'px';
+          el.style.top = cap.y + 'px';
+          drawBusWires();
+        };
+        const onUp = () => {
+          el.classList.remove('dragging');
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+
+      stage.appendChild(el);
+    }
+    drawBusWires();
+    drawOscilloscopes();
+  }
+
+  // Magnetic Orthogonal Bus Wiring (auto-snaps orthogonal bus lines between nearby capsules)
+  function drawBusWires() {
+    const rects = capsules.map(c => ({
+      id: c.id, cx: c.x + 195, cy: c.y + (c.minimized ? 22 : 110)
+    }));
+    let paths = '';
+    for (let i = 0; i < rects.length; i++) {
+      for (let j = i + 1; j < rects.length; j++) {
+        const a = rects[i], b = rects[j];
+        const dist = Math.hypot(a.cx - b.cx, a.cy - b.cy);
+        if (dist <= 480) {
+          const midX = (a.cx + b.cx) / 2;
+          paths += `<path class="bus-wire" d="M ${a.cx} ${a.cy} L ${midX} ${a.cy} L ${midX} ${b.cy} L ${b.cx} ${b.cy}" />`;
+          paths += `<circle cx="${midX}" cy="${a.cy}" r="3.5" fill="#38BDF8" />`;
+          paths += `<circle cx="${midX}" cy="${b.cy}" r="3.5" fill="#22C55E" />`;
+        }
+      }
+    }
+    busLayer.innerHTML = paths;
+  }
+
+  function drawOscilloscopes() {
+    document.querySelectorAll('.osc-canvas').forEach(cv => {
+      const c = cv.getContext('2d');
+      c.fillStyle = '#040A14';
+      c.fillRect(0, 0, cv.width, cv.height);
+      if (!sabCtrl || !sabBanks) return;
+      // Lock-free seqlock read of active SAB bank
+      const bankIdx = Atomics.load(sabCtrl, 0);
+      const data = sabBanks[bankIdx];
+      c.strokeStyle = '#38BDF8';
+      c.lineWidth = 2;
+      c.beginPath();
+      for (let i = 0; i < 120; i++) {
+        const v = data[i] || 0;
+        const x = (i / 119) * cv.width;
+        const y = cv.height - 12 - Math.min(1, v / 100) * (cv.height - 24);
+        if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+      }
+      c.stroke();
+    });
+  }
+
+  // Freehand Dashed Ink Annotations on Spatial Stage
+  let activePath = null;
+  stage.addEventListener('pointerdown', (ev) => {
+    if (!drawMode || ev.target.closest('.capsule') || ev.target.closest('.top-ribbon') || ev.target.closest('.bottom-dock')) return;
+    activePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    activePath.setAttribute('fill', 'none');
+    activePath.setAttribute('stroke', inkColor);
+    activePath.setAttribute('stroke-width', '2.6');
+    activePath.setAttribute('stroke-dasharray', '6 5');
+    activePath.setAttribute('stroke-linecap', 'round');
+    activePath.setAttribute('d', `M ${ev.clientX} ${ev.clientY}`);
+    inkLayer.appendChild(activePath);
+  });
+  stage.addEventListener('pointermove', (ev) => {
+    if (!activePath) return;
+    activePath.setAttribute('d', activePath.getAttribute('d') + ` L ${ev.clientX} ${ev.clientY}`);
+  });
+  window.addEventListener('pointerup', () => { activePath = null; });
+
+  // Live Hardware Probe from veklomd.exe
+  async function probeHost(force = false) {
+    const overall = document.getElementById('cue-overall');
+    overall.className = 'cue active';
+    overall.innerHTML = '<span class="cue-dot"></span><span>SYSTEM.PROBING</span>';
+    try {
+      const r = await fetch(`/api/doctor?lang=${locale}${force ? '&force=1' : ''}`);
+      const j = await r.json();
+      eStopActive = Boolean(j.e_stop);
+      eStopEpoch = j.epoch || 1;
+      lastDoctor = j.doctor;
+      const ramCheck = findCheck('ram_admission_gate');
+      const ramText = ramCheck ? (ramCheck.detail || ramCheck.summary || '') : '';
+      const ramMatch = ramText.match(/(\d+)%/);
+      const ramPct = ramMatch ? parseFloat(ramMatch[1]) : 50;
+      const freeMatch = ramText.match(/([\d.]+)\s*(GB|Go)/);
+      const freeGb = freeMatch ? parseFloat(freeMatch[1]) : 2.0;
+
+      if (sabWorker) {
+        sabWorker.postMessage({ type: 'telemetry', ramPct, rssMb: lastDoctor?.process_rss_mb || 11.5, freeGb });
+      }
+
+      const verdictStr = String(lastDoctor?.overall_verdict || '');
+      if (eStopActive) {
+        overall.className = 'cue failed';
+        overall.innerHTML = '<span class="cue-dot"></span><span>AUTHORITY.ESTOP_423</span>';
+      } else if (verdictStr.includes('READY') || verdictStr.includes('OPÉRATIONNEL')) {
+        overall.className = 'cue verified';
+        overall.innerHTML = `<span class="cue-dot"></span><span>SYSTEM.VERIFIED · ${Number(lastDoctor.process_rss_mb || 0).toFixed(1)}MB</span>`;
+      } else {
+        overall.className = 'cue degraded';
+        overall.innerHTML = '<span class="cue-dot"></span><span>SYSTEM.DEGRADED</span>';
+      }
+      renderCapsules();
+    } catch (err) {
+      overall.className = 'cue failed';
+      overall.innerHTML = '<span class="cue-dot"></span><span>TRANSPORT.DISCONNECTED</span>';
+    }
+  }
+
+  // Toolbar Controls
+  document.getElementById('sel-theme').addEventListener('change', (e) => {
+    document.body.className = e.target.value;
+  });
+  document.getElementById('btn-mode').addEventListener('click', (e) => {
+    studioMode = !studioMode;
+    e.target.textContent = studioMode ? I18N[locale].studio : I18N[locale].watch;
+    e.target.classList.toggle('active', studioMode);
+    renderCapsules();
+  });
+  document.getElementById('btn-lang').addEventListener('click', (e) => {
+    locale = locale === 'en-CA' ? 'fr-CA' : 'en-CA';
+    e.target.textContent = locale.toUpperCase();
+    document.getElementById('t-brand').textContent = I18N[locale].brand;
+    document.getElementById('t-sub').textContent = I18N[locale].sub;
+    document.getElementById('btn-mode').textContent = studioMode ? I18N[locale].studio : I18N[locale].watch;
+    probeHost(true);
+  });
+  document.getElementById('btn-refresh').addEventListener('click', () => probeHost(true));
+  document.getElementById('btn-export').addEventListener('click', () => {
+    const blueprint = { version: '0.1.0', locale, theme: document.body.className, studioMode, capsules };
+    const blob = new Blob([JSON.stringify(blueprint, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'veklom-command-factory-blueprint.json';
+    a.click();
+  });
+  document.getElementById('btn-estop').addEventListener('click', async (e) => {
+    const next = !eStopActive;
+    const r = await fetch('/api/estop', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ active: next, reason: 'spatial_ribbon' }) });
+    const j = await r.json();
+    eStopActive = j.e_stop; eStopEpoch = j.epoch;
+    e.target.classList.toggle('engaged', eStopActive);
+    e.target.textContent = eStopActive ? '■ E-STOP ENGAGED (Click to Clear)' : '■ E-STOP (Zone 1)';
+    probeHost(false);
+  });
+
+  // Bottom Dock Controls
+  document.getElementById('btn-select').addEventListener('click', () => {
+    drawMode = false;
+    document.getElementById('btn-select').classList.add('active');
+    document.getElementById('btn-draw').classList.remove('active');
+    updatePencilCursor();
+  });
+  document.getElementById('btn-draw').addEventListener('click', () => {
+    drawMode = true;
+    document.getElementById('btn-draw').classList.add('active');
+    document.getElementById('btn-select').classList.remove('active');
+    updatePencilCursor();
+  });
+  document.querySelectorAll('.ink-swatch').forEach(sw => {
+    sw.addEventListener('click', () => {
+      document.querySelectorAll('.ink-swatch').forEach(s => s.classList.remove('selected'));
+      sw.classList.add('selected');
+      inkColor = sw.dataset.ink;
+      drawMode = true;
+      document.getElementById('btn-draw').classList.add('active');
+      document.getElementById('btn-select').classList.remove('active');
+      updatePencilCursor();
+    });
+  });
+  document.getElementById('btn-clear-ink').addEventListener('click', () => { inkLayer.innerHTML = ''; });
+  document.getElementById('btn-flip-all').addEventListener('click', () => {
+    const target = capsules[0].slot === 'A' ? 'B' : 'A';
+    capsules.forEach(c => { c.slot = target; });
+    renderCapsules();
+  });
+  document.getElementById('btn-burst').addEventListener('click', () => {
+    if (sabWorker) sabWorker.postMessage({ type: 'burst_bench', count: 10000 });
+  });
+
+  // 28-Second Onboarding Modal
+  const obModal = document.getElementById('onboard-modal');
+  let pickedRole = 'operator', pickedTheme = 'theme-green';
+  document.getElementById('btn-onboard').addEventListener('click', () => obModal.classList.add('open'));
+  document.getElementById('btn-close-ob').addEventListener('click', () => obModal.classList.remove('open'));
+  document.querySelectorAll('#ob-roles .step-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#ob-roles .step-btn').forEach(x => x.classList.remove('picked'));
+    b.classList.add('picked'); pickedRole = b.dataset.role;
+  }));
+  document.querySelectorAll('#ob-themes .step-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#ob-themes .step-btn').forEach(x => x.classList.remove('picked'));
+    b.classList.add('picked'); pickedTheme = b.dataset.t;
+  }));
+  document.getElementById('btn-ob-apply').addEventListener('click', () => {
+    document.body.className = pickedTheme;
+    document.getElementById('sel-theme').value = pickedTheme;
+    studioMode = (pickedRole === 'engineer');
+    document.getElementById('btn-mode').textContent = studioMode ? I18N[locale].studio : I18N[locale].watch;
+    capsules.forEach(c => { c.slot = (pickedRole === 'operator') ? 'B' : 'A'; });
+    obModal.classList.remove('open');
+    renderCapsules();
+  });
+
+  // Live oscilloscope refresh loop
+  setInterval(drawOscilloscopes, 350);
+
+  initSabRuntime();
+  renderCapsules();
+  probeHost(false);
+})();
+</script>
+</body>
+</html>

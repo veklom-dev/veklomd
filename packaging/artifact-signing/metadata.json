@@ -1,0 +1,9 @@
+{
+  "Endpoint": "https://wcus.codesigning.azure.net/",
+  "CodeSigningAccountName": "VeklomEnterpriseSigningAccount",
+  "CertificateProfileName": "VeklomProductionPublicProfile",
+  "ExcludeCredentials": [
+    "InteractiveBrowserCredential",
+    "SharedTokenCacheCredential"
+  ]
+}

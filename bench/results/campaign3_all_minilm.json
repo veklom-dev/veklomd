@@ -1,0 +1,90 @@
+{
+  "campaign": "Campaign 3 - Local Neural Embedding (all-minilm)",
+  "model": "all-minilm",
+  "dimension": 384,
+  "run_dir": "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\results\\bench-20261213T075358Z",
+  "governed_assets_embedded": 190,
+  "embed_latency_ms": {
+    "p50": 76.2831,
+    "p95": 384.8791,
+    "p99": 636.006
+  },
+  "cached_scan_latency_ms": {
+    "p50": 11.8673,
+    "p95": 26.7257
+  },
+  "calibration_curve": [
+    {
+      "threshold": 0.3,
+      "q7_recall_pct": 41.18,
+      "q7_precision_pct": 14.89,
+      "q7_tp": 7,
+      "q7_total_hits": 47,
+      "neg_100_zero_result_acc_pct": 100.0,
+      "neg_100_fpr_pct": 0.0
+    },
+    {
+      "threshold": 0.35,
+      "q7_recall_pct": 41.18,
+      "q7_precision_pct": 33.33,
+      "q7_tp": 7,
+      "q7_total_hits": 21,
+      "neg_100_zero_result_acc_pct": 100.0,
+      "neg_100_fpr_pct": 0.0
+    },
+    {
+      "threshold": 0.4,
+      "q7_recall_pct": 17.65,
+      "q7_precision_pct": 100.0,
+      "q7_tp": 3,
+      "q7_total_hits": 3,
+      "neg_100_zero_result_acc_pct": 100.0,
+      "neg_100_fpr_pct": 0.0
+    },
+    {
+      "threshold": 0.45,
+      "q7_recall_pct": 0.0,
+      "q7_precision_pct": 0.0,
+      "q7_tp": 0,
+      "q7_total_hits": 0,
+      "neg_100_zero_result_acc_pct": 100.0,
+      "neg_100_fpr_pct": 0.0
+    },
+    {
+      "threshold": 0.5,
+      "q7_recall_pct": 0.0,
+      "q7_precision_pct": 0.0,
+      "q7_tp": 0,
+      "q7_total_hits": 0,
+      "neg_100_zero_result_acc_pct": 100.0,
+      "neg_100_fpr_pct": 0.0
+    },
+    {
+      "threshold": 0.55,
+      "q7_recall_pct": 0.0,
+      "q7_precision_pct": 0.0,
+      "q7_tp": 0,
+      "q7_total_hits": 0,
+      "neg_100_zero_result_acc_pct": 100.0,
+      "neg_100_fpr_pct": 0.0
+    },
+    {
+      "threshold": 0.6,
+      "q7_recall_pct": 0.0,
+      "q7_precision_pct": 0.0,
+      "q7_tp": 0,
+      "q7_total_hits": 0,
+      "neg_100_zero_result_acc_pct": 100.0,
+      "neg_100_fpr_pct": 0.0
+    }
+  ],
+  "rcpt1323_long_doc_experiment": {
+    "word_count": 1060,
+    "chunk_count": 8,
+    "no_chunk_cos": -0.0216,
+    "no_chunk_ms": 127.63,
+    "sliding_max_cos": 0.158,
+    "sliding_mean_cos": 0.0191,
+    "sliding_ms": 2369.34
+  }
+}

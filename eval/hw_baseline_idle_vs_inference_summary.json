@@ -1,0 +1,44 @@
+﻿{
+    "schema":  "veklom.hw_idle_vs_inference_benchmark.v1",
+    "host":  "HP ProBook 440 G8 (i5-1135G7, BIOS T70 Ver. 01.25.01, Win11 Build 26300.10253)",
+    "memory_smbios_finding":  "Mixed DIMMs: Slot1 Samsung DDR4-3200 (8GB) + Slot2 Micron DDR4-2667 (8GB) =\u003e ConfiguredClockSpeed=2667 MT/s dual-channel",
+    "tdp_note":  "HWiNFO64 displays 28W TDP (not live package power watts; ring-0 watts/Tjunc require HWiNFO64 Sensors CSV)",
+    "execution_backend":  "software_governance_fallback",
+    "workload_execution_verified":  false,
+    "receipt_id":  "RCPT-4D16AB8A",
+    "inference_wall_ms":  77402.1,
+    "ollama_ps_processor_split":  "NAME               ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              \r\nllama3.2:latest    a80c4f17acd5    4.1 GB    100% CPU     16384      llamacpp    4 minutes from now",
+    "csv_path":  "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\eval\\hw_baseline_idle_vs_inference.csv",
+    "phases":  {
+                   "idle":  {
+                                "samples":  6,
+                                "avg_cpu_util_pct":  99.77,
+                                "max_cpu_util_pct":  100,
+                                "avg_eff_clock_mhz":  2228.9,
+                                "max_eff_clock_mhz":  2261.5,
+                                "avg_gpu_3d_util_pct":  12.93,
+                                "max_gpu_3d_util_pct":  23.72,
+                                "min_mem_available_mb":  1510
+                            },
+                   "workload_inference":  {
+                                              "samples":  23,
+                                              "avg_cpu_util_pct":  99.98,
+                                              "max_cpu_util_pct":  100,
+                                              "avg_eff_clock_mhz":  2362.8,
+                                              "max_eff_clock_mhz":  2483.8,
+                                              "avg_gpu_3d_util_pct":  39.25,
+                                              "max_gpu_3d_util_pct":  50.96,
+                                              "min_mem_available_mb":  30
+                                          },
+                   "cooldown":  {
+                                    "samples":  4,
+                                    "avg_cpu_util_pct":  100,
+                                    "max_cpu_util_pct":  100,
+                                    "avg_eff_clock_mhz":  2311.1,
+                                    "max_eff_clock_mhz":  2348.8,
+                                    "avg_gpu_3d_util_pct":  6.54,
+                                    "max_gpu_3d_util_pct":  7.32,
+                                    "min_mem_available_mb":  726
+                                }
+               }
+}

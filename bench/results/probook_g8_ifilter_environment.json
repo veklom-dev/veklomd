@@ -1,0 +1,184 @@
+﻿{
+    "timestamp_utc":  "2026-12-13T14:04:35.2655430Z",
+    "os_caption":  "Microsoft Windows 11 Pro",
+    "os_version":  "10.0.26300",
+    "os_build":  "26300",
+    "machine_model":  "HP ProBook 440 G8 Notebook PC",
+    "ac_power":  true,
+    "search_db_files":  [
+
+                        ],
+    "extensions":  [
+                       {
+                           "extension":  ".txt",
+                           "perceived_type":  "text",
+                           "indexing_mode":  "Properties + Contents (IFilter)",
+                           "persistent_clsid":  "{5e941d80-bf96-11cd-b579-08002b30bfeb}",
+                           "ifilter_clsid":  "{c1243ca0-bf96-11cd-b579-08002b30bfeb}",
+                           "ifilter_name":  "Plain Text filter",
+                           "ifilter_dll":  "C:\\WINDOWS\\system32\\query.dll"
+                       },
+                       {
+                           "extension":  ".md",
+                           "perceived_type":  null,
+                           "indexing_mode":  "Properties Only (No IFilter)",
+                           "persistent_clsid":  null,
+                           "ifilter_clsid":  null,
+                           "ifilter_name":  null,
+                           "ifilter_dll":  null
+                       },
+                       {
+                           "extension":  ".mdc",
+                           "perceived_type":  null,
+                           "indexing_mode":  "Properties Only (No IFilter)",
+                           "persistent_clsid":  null,
+                           "ifilter_clsid":  null,
+                           "ifilter_name":  null,
+                           "ifilter_dll":  null
+                       },
+                       {
+                           "extension":  ".json",
+                           "perceived_type":  null,
+                           "indexing_mode":  "Properties Only (No IFilter)",
+                           "persistent_clsid":  null,
+                           "ifilter_clsid":  null,
+                           "ifilter_name":  null,
+                           "ifilter_dll":  null
+                       },
+                       {
+                           "extension":  ".yaml",
+                           "perceived_type":  null,
+                           "indexing_mode":  "Properties Only (No IFilter)",
+                           "persistent_clsid":  null,
+                           "ifilter_clsid":  null,
+                           "ifilter_name":  null,
+                           "ifilter_dll":  null
+                       },
+                       {
+                           "extension":  ".yml",
+                           "perceived_type":  null,
+                           "indexing_mode":  "Properties Only (No IFilter)",
+                           "persistent_clsid":  null,
+                           "ifilter_clsid":  null,
+                           "ifilter_name":  null,
+                           "ifilter_dll":  null
+                       },
+                       {
+                           "extension":  ".dsl",
+                           "perceived_type":  null,
+                           "indexing_mode":  "Properties Only (No IFilter)",
+                           "persistent_clsid":  null,
+                           "ifilter_clsid":  null,
+                           "ifilter_name":  null,
+                           "ifilter_dll":  null
+                       },
+                       {
+                           "extension":  ".pdf",
+                           "perceived_type":  null,
+                           "indexing_mode":  "Properties + Contents (IFilter)",
+                           "persistent_clsid":  "{1AA9BF05-9A97-48c1-BA28-D9DCE795E93C}",
+                           "ifilter_clsid":  "{6C337B26-3E38-4F98-813B-FBA18BAB64F5}",
+                           "ifilter_name":  "Reader Search Handler",
+                           "ifilter_dll":  "C:\\WINDOWS\\system32\\Windows.Data.Pdf.dll"
+                       },
+                       {
+                           "extension":  ".docx",
+                           "perceived_type":  "document",
+                           "indexing_mode":  "Properties + Contents (IFilter)",
+                           "persistent_clsid":  "{D3B41FA1-01E3-49AF-AA25-1D0D824275AE}",
+                           "ifilter_clsid":  "{5A98B233-3C59-4B31-944C-0E560D85E6C3}",
+                           "ifilter_name":  "Office Open XML Format Word Filter",
+                           "ifilter_dll":  "C:\\Program Files\\Microsoft Office\\root\\VFS\\ProgramFilesCommonX64\\Microsoft Shared\\Filters\\OFFFILTX.DLL"
+                       },
+                       {
+                           "extension":  ".xlsx",
+                           "perceived_type":  "document",
+                           "indexing_mode":  "Properties + Contents (IFilter)",
+                           "persistent_clsid":  "{4887767F-7ADC-4983-B576-88FB643D6F79}",
+                           "ifilter_clsid":  "{F90DFE0C-CBDF-41FF-8598-EDD8F222A2C8}",
+                           "ifilter_name":  "Office Open XML Format Excel Filter",
+                           "ifilter_dll":  "C:\\Program Files\\Microsoft Office\\root\\VFS\\ProgramFilesCommonX64\\Microsoft Shared\\Filters\\OFFFILTX.DLL"
+                       },
+                       {
+                           "extension":  ".pptx",
+                           "perceived_type":  "document",
+                           "indexing_mode":  "Properties + Contents (IFilter)",
+                           "persistent_clsid":  "{4F46F75F-199F-4C63-8B7D-86D48FE7970C}",
+                           "ifilter_clsid":  "{DDFE337F-4987-4EC8-BDE3-133FA63D5D85}",
+                           "ifilter_name":  "Office Open XML Format PowerPoint Filter",
+                           "ifilter_dll":  "C:\\Program Files\\Microsoft Office\\root\\VFS\\ProgramFilesCommonX64\\Microsoft Shared\\Filters\\OFFFILTX.DLL"
+                       },
+                       {
+                           "extension":  ".html",
+                           "perceived_type":  "text",
+                           "indexing_mode":  "Properties + Contents (IFilter)",
+                           "persistent_clsid":  "{eec97550-47a9-11cf-b952-00aa0051fe20}",
+                           "ifilter_clsid":  "{e0ca5340-4534-11cf-b952-00aa0051fe20}",
+                           "ifilter_name":  "HTML filter",
+                           "ifilter_dll":  "C:\\WINDOWS\\system32\\nlhtml.dll"
+                       },
+                       {
+                           "extension":  ".csv",
+                           "perceived_type":  "text",
+                           "indexing_mode":  "Properties + Contents (IFilter)",
+                           "persistent_clsid":  "{5E941D80-BF96-11CD-B579-08002B30BFEB}",
+                           "ifilter_clsid":  "{c1243ca0-bf96-11cd-b579-08002b30bfeb}",
+                           "ifilter_name":  "Plain Text filter",
+                           "ifilter_dll":  "C:\\WINDOWS\\system32\\query.dll"
+                       },
+                       {
+                           "extension":  ".rs",
+                           "perceived_type":  null,
+                           "indexing_mode":  "Properties Only (No IFilter)",
+                           "persistent_clsid":  null,
+                           "ifilter_clsid":  null,
+                           "ifilter_name":  null,
+                           "ifilter_dll":  null
+                       },
+                       {
+                           "extension":  ".ts",
+                           "perceived_type":  "video",
+                           "indexing_mode":  "Properties Only (No IFilter)",
+                           "persistent_clsid":  null,
+                           "ifilter_clsid":  null,
+                           "ifilter_name":  null,
+                           "ifilter_dll":  null
+                       },
+                       {
+                           "extension":  ".py",
+                           "perceived_type":  null,
+                           "indexing_mode":  "Properties Only (No IFilter)",
+                           "persistent_clsid":  null,
+                           "ifilter_clsid":  null,
+                           "ifilter_name":  null,
+                           "ifilter_dll":  null
+                       },
+                       {
+                           "extension":  ".ps1",
+                           "perceived_type":  null,
+                           "indexing_mode":  "Properties Only (No IFilter)",
+                           "persistent_clsid":  null,
+                           "ifilter_clsid":  null,
+                           "ifilter_name":  null,
+                           "ifilter_dll":  null
+                       },
+                       {
+                           "extension":  ".sql",
+                           "perceived_type":  "text",
+                           "indexing_mode":  "Properties + Contents (IFilter)",
+                           "persistent_clsid":  "{5e941d80-bf96-11cd-b579-08002b30bfeb}",
+                           "ifilter_clsid":  "{c1243ca0-bf96-11cd-b579-08002b30bfeb}",
+                           "ifilter_name":  "Plain Text filter",
+                           "ifilter_dll":  "C:\\WINDOWS\\system32\\query.dll"
+                       },
+                       {
+                           "extension":  ".toml",
+                           "perceived_type":  null,
+                           "indexing_mode":  "Properties Only (No IFilter)",
+                           "persistent_clsid":  null,
+                           "ifilter_clsid":  null,
+                           "ifilter_name":  null,
+                           "ifilter_dll":  null
+                       }
+                   ]
+}

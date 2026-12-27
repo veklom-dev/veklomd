@@ -1,0 +1,11 @@
+/target
+/dist
+/dogfood
+**/*.rs.bk
+*.db
+*.db-wal
+*.db-shm
+*.cborlog
+veklomd.session.json
+doctor_ci_report.json
+bench/results/*.tmp

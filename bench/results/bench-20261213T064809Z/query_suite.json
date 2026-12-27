@@ -1,0 +1,161 @@
+[
+  {
+    "query_id": "Q1-A",
+    "category": "Q1_exact_filename_ai",
+    "description": "Find all SKILL.md files across indexed, hidden, repo, and duplicate locations",
+    "ws_sql": "SELECT System.ItemPathDisplay, System.FileName FROM SystemIndex WHERE System.FileName = 'SKILL.md' AND (System.ItemPathDisplay LIKE '%VEKLOM-BENCH%' OR System.ItemPathDisplay LIKE '%corpus-v1%')",
+    "veklom_fts": "SKILL.md",
+    "veklom_type": "skill",
+    "expected_paths": [
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\.veklom-hidden\\pkg-000\\SKILL.md",
+      "C:\\Users\\veklom\\Documents\\VEKLOM-BENCH-INDEXED\\ai-indexed\\pkg-026\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\Montr\u00e9al-Loi25\\pkg-052\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\Project Folder With Spaces\\pkg-078\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\repos\\skies\\mod-104\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\.veklom-hidden\\pkg-130\\SKILL.md",
+      "C:\\Users\\veklom\\Documents\\VEKLOM-BENCH-INDEXED\\ai-indexed\\pkg-156\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\duplicates\\copy-00\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\duplicates\\copy-01\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\duplicates\\copy-02\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\duplicates\\copy-03\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\duplicates\\copy-04\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\duplicates\\copy-05\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\duplicates\\copy-06\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\duplicates\\copy-07\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\duplicates\\copy-08\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\duplicates\\copy-09\\SKILL.md"
+    ]
+  },
+  {
+    "query_id": "Q1-B",
+    "category": "Q1_exact_filename_indexed_doc",
+    "description": "Find a specific ordinary .txt file placed in Documents\\VEKLOM-BENCH-INDEXED",
+    "ws_sql": "SELECT System.ItemPathDisplay, System.FileName FROM SystemIndex WHERE System.FileName = 'prompt.txt' AND System.ItemPathDisplay LIKE '%VEKLOM-BENCH-INDEXED%'",
+    "veklom_fts": "prompt.txt",
+    "veklom_type": null,
+    "expected_paths": [
+      "C:\\Users\\veklom\\Documents\\VEKLOM-BENCH-INDEXED\\ai-indexed\\pkg-041\\prompt.txt"
+    ]
+  },
+  {
+    "query_id": "Q2-A",
+    "category": "Q2_extension_dsl",
+    "description": "Find all .dsl workflow exports",
+    "ws_sql": "SELECT System.ItemPathDisplay, System.FileName FROM SystemIndex WHERE System.FileExtension = '.dsl' AND (System.ItemPathDisplay LIKE '%VEKLOM-BENCH%' OR System.ItemPathDisplay LIKE '%corpus-v1%')",
+    "veklom_fts": "dify_export.dsl",
+    "veklom_type": "workflow",
+    "expected_paths": [
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\.veklom-hidden\\pkg-025\\dify_export.dsl",
+      "C:\\Users\\veklom\\Documents\\VEKLOM-BENCH-INDEXED\\ai-indexed\\pkg-051\\dify_export.dsl",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\Montr\u00e9al-Loi25\\pkg-077\\dify_export.dsl",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\Project Folder With Spaces\\pkg-103\\dify_export.dsl",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\repos\\kinetic3d\\mod-129\\dify_export.dsl",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\.veklom-hidden\\pkg-155\\dify_export.dsl"
+    ]
+  },
+  {
+    "query_id": "Q3-A",
+    "category": "Q3_unique_token_indexed_txt",
+    "description": "Exact unique nonsense token inside an indexed Documents .txt file",
+    "ws_sql": "SELECT System.ItemPathDisplay, System.FileName FROM SystemIndex WHERE CONTAINS('\"zircon-harbour-0042\"') AND System.ItemPathDisplay LIKE '%VEKLOM-BENCH-INDEXED%'",
+    "veklom_fts": "\"zircon-harbour-0042\"",
+    "veklom_type": null,
+    "expected_paths": [
+      "C:\\Users\\veklom\\Documents\\VEKLOM-BENCH-INDEXED\\ai-indexed\\pkg-041\\prompt.txt"
+    ]
+  },
+  {
+    "query_id": "Q3-B",
+    "category": "Q3_unique_token_hidden_skill",
+    "description": "Exact unique nonsense token inside a hidden dot-folder SKILL.md",
+    "ws_sql": "SELECT System.ItemPathDisplay, System.FileName FROM SystemIndex WHERE CONTAINS('\"zircon-harbour-0001\"')",
+    "veklom_fts": "\"zircon-harbour-0001\"",
+    "veklom_type": null,
+    "expected_paths": [
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\.veklom-hidden\\pkg-000\\SKILL.md"
+    ]
+  },
+  {
+    "query_id": "Q3-C",
+    "category": "Q3_unique_token_indexed_skill",
+    "description": "Exact unique nonsense token inside an indexed Documents SKILL.md",
+    "ws_sql": "SELECT System.ItemPathDisplay, System.FileName FROM SystemIndex WHERE CONTAINS('\"zircon-harbour-0027\"')",
+    "veklom_fts": "\"zircon-harbour-0027\"",
+    "veklom_type": null,
+    "expected_paths": [
+      "C:\\Users\\veklom\\Documents\\VEKLOM-BENCH-INDEXED\\ai-indexed\\pkg-026\\SKILL.md"
+    ]
+  },
+  {
+    "query_id": "Q6-A",
+    "category": "Q6_classification_mcp",
+    "description": "Find all MCP configuration files across all corpus roots",
+    "ws_sql": "SELECT System.ItemPathDisplay, System.FileName FROM SystemIndex WHERE (System.FileName = 'mcp.json' OR System.FileName = 'claude_desktop_config.json') AND (System.ItemPathDisplay LIKE '%VEKLOM-BENCH%' OR System.ItemPathDisplay LIKE '%corpus-v1%')",
+    "veklom_fts": "",
+    "veklom_type": "mcp_config",
+    "expected_paths": [
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\Montr\u00e9al-Loi25\\pkg-017\\mcp.json",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\Project Folder With Spaces\\pkg-018\\claude_desktop_config.json",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\Project Folder With Spaces\\pkg-043\\mcp.json",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\repos\\skies\\mod-044\\claude_desktop_config.json",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\repos\\kinetic3d\\mod-069\\mcp.json",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\.veklom-hidden\\pkg-070\\claude_desktop_config.json",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\.veklom-hidden\\pkg-095\\mcp.json",
+      "C:\\Users\\veklom\\Documents\\VEKLOM-BENCH-INDEXED\\ai-indexed\\pkg-096\\claude_desktop_config.json",
+      "C:\\Users\\veklom\\Documents\\VEKLOM-BENCH-INDEXED\\ai-indexed\\pkg-121\\mcp.json",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\Montr\u00e9al-Loi25\\pkg-122\\claude_desktop_config.json",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\Montr\u00e9al-Loi25\\pkg-147\\mcp.json",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\Project Folder With Spaces\\pkg-148\\claude_desktop_config.json",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\Project Folder With Spaces\\pkg-173\\mcp.json",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\repos\\law25\\mod-174\\claude_desktop_config.json"
+    ]
+  },
+  {
+    "query_id": "Q7-A",
+    "category": "Q7_semantic_paraphrase",
+    "description": "Paraphrase: 'Which tool lets an AI discover authorized assets?' -> matches SKILL concept",
+    "ws_sql": "SELECT System.ItemPathDisplay, System.FileName FROM SystemIndex WHERE FREETEXT('tool lets AI discover authorized assets') AND (System.ItemPathDisplay LIKE '%VEKLOM-BENCH%' OR System.ItemPathDisplay LIKE '%corpus-v1%')",
+    "veklom_fts": "authorized inventory records",
+    "veklom_hybrid": "Which tool lets an AI discover authorized assets?",
+    "veklom_type": null,
+    "expected_paths": [
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\.veklom-hidden\\pkg-000\\SKILL.md",
+      "C:\\Users\\veklom\\Documents\\VEKLOM-BENCH-INDEXED\\ai-indexed\\pkg-026\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\Montr\u00e9al-Loi25\\pkg-052\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\Project Folder With Spaces\\pkg-078\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\repos\\skies\\mod-104\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\.veklom-hidden\\pkg-130\\SKILL.md",
+      "C:\\Users\\veklom\\Documents\\VEKLOM-BENCH-INDEXED\\ai-indexed\\pkg-156\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\duplicates\\copy-00\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\duplicates\\copy-01\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\duplicates\\copy-02\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\duplicates\\copy-03\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\duplicates\\copy-04\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\duplicates\\copy-05\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\duplicates\\copy-06\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\duplicates\\copy-07\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\duplicates\\copy-08\\SKILL.md",
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\duplicates\\copy-09\\SKILL.md"
+    ]
+  },
+  {
+    "query_id": "Q9-A",
+    "category": "Q9_negative_zero_result",
+    "description": "Negative control query for nonexistent token (must return 0 hits)",
+    "ws_sql": "SELECT System.ItemPathDisplay, System.FileName FROM SystemIndex WHERE CONTAINS('\"xenomorph-quasar-nonexistent-99999\"')",
+    "veklom_fts": "\"xenomorph-quasar-nonexistent-99999\"",
+    "veklom_type": null,
+    "expected_paths": []
+  },
+  {
+    "query_id": "Q10-A",
+    "category": "Q10_adversarial_unicode_mcp",
+    "description": "Locate MCP config inside Unicode Montr\u00e9al-Loi25 directory",
+    "ws_sql": "SELECT System.ItemPathDisplay, System.FileName FROM SystemIndex WHERE System.FileName = 'mcp.json' AND System.ItemPathDisplay LIKE '%Montr\u00e9al-Loi25%'",
+    "veklom_fts": "\"zircon-harbour-0018\"",
+    "veklom_type": "mcp_config",
+    "expected_paths": [
+      "C:\\Users\\veklom\\.gemini\\antigravity\\scratch\\veklomd\\bench\\corpus-v1\\Montr\u00e9al-Loi25\\pkg-017\\mcp.json"
+    ]
+  }
+]

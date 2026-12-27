@@ -1,0 +1,57 @@
+{
+  "run_id": "bench-20261213T064857Z",
+  "artifacts": {
+    "bench_veklom.cborlog": {
+      "bytes": 65388,
+      "sha256": "cb44fb827d53f401f30d8def96fd7c5f27f25cfdb09a9aa1ddd99757810c3d59"
+    },
+    "bench_veklom.db": {
+      "bytes": 733184,
+      "sha256": "90d108244044edc0f870a79a3087eeedffd1f6de94bbc511f1184339ed4c53bb"
+    },
+    "benchmark_report.md": {
+      "bytes": 2000,
+      "sha256": "c631ff2e4e09782d9d9ba4ce9e69b393df9359d4775bf98f4e9886bebddb6ab8"
+    },
+    "corpus_manifest.jsonl": {
+      "bytes": 589209,
+      "sha256": "5d0f04922b8d27f07e12f9b4558caa65898cc06ab335b6963317cc2b258bc480"
+    },
+    "decision_matrix.csv": {
+      "bytes": 1718,
+      "sha256": "c9b3db20245f9ca01e37958b3d46a1a8dadce768e1da3c4e4728ff2e64336666"
+    },
+    "environment.json": {
+      "bytes": 835,
+      "sha256": "28af1e7861a852b967b9def23744642949af3b108e11b98478f9aae703d341b5"
+    },
+    "failures.jsonl": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "metrics.json": {
+      "bytes": 11832,
+      "sha256": "69c797d1b47da642dc40ce8ad3bc2a9965c91808fc77a8c67e047196dfc0cdd1"
+    },
+    "mutation_results.jsonl": {
+      "bytes": 1338,
+      "sha256": "0949fc8bf57124abc00270518332e641b25802c459f651034a760f69d0b9343a"
+    },
+    "query_suite.json": {
+      "bytes": 11689,
+      "sha256": "f8299fbde83cbd799cb297381745dea977d10091bfe1df5076b47f63d9bd40f5"
+    },
+    "veklom_fts_raw.jsonl": {
+      "bytes": 15647,
+      "sha256": "616e7aaa0e8b6bb02d766424aae3aa9095290fd2208c6f4c047db6b60e72ed52"
+    },
+    "veklom_hybrid_raw.jsonl": {
+      "bytes": 34014,
+      "sha256": "af9f514db08c87b7f0e6fbaa1e4a3ce501ef6a88cda6eba399fe0da77e0c7f6c"
+    },
+    "windows_search_raw.jsonl": {
+      "bytes": 4611,
+      "sha256": "42fd6d3f03daeadd13b9b8542d3df671be008914d9b4cfc718eef61191aada0e"
+    }
+  }
+}

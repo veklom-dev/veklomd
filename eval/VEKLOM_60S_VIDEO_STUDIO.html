@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VEKLOM · Windows Trust Layer — 55s Cinema Proof Studio (1080p 60fps)</title>
+<style>
+  :root {
+    --bg: #050811;
+    --panel: #0B1221;
+    --border: #1E293B;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --cyan: #38BDF8;
+    --emerald: #22C55E;
+    --amber: #F59E0B;
+    --danger: #EF4444;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+  }
+  body.headless-mode .chrome { display: none !important; }
+  body.headless-mode .stage-wrap { padding: 0; height: 100vh; }
+  body.headless-mode canvas { width: 100vw; height: 100vh; border: none; border-radius: 0; box-shadow: none; }
+  .chrome {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--border);
+    gap: 12px; flex-wrap: wrap;
+  }
+  .brand { font-weight: 700; font-size: 14px; letter-spacing: .04em; display: flex; align-items: center; gap: 10px; }
+  .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,.14); color: var(--cyan); border: 1px solid rgba(56,189,248,.35); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  button {
+    cursor: pointer; font-weight: 600; font-size: 12.5px; border-radius: 8px;
+    padding: 7px 14px; border: 1px solid var(--border); background: #111C31; color: var(--text);
+    transition: transform .12s, border-color .15s, background .15s;
+  }
+  button:hover { border-color: var(--cyan); background: #162440; }
+  button.primary { background: linear-gradient(135deg, #0284C7, #2563EB); border-color: #38BDF8; }
+  button.rec { background: linear-gradient(135deg, #DC2626, #B91C1C); border-color: #F87171; }
+  .status { font-size: 12px; color: var(--muted); font-family: Consolas, monospace; }
+  .stage-wrap {
+    height: calc(100vh - 54px); display: flex; align-items: center; justify-content: center;
+    padding: 16px; background: radial-gradient(circle at 50% 35%, #0D172B 0%, #050811 75%);
+  }
+  canvas {
+    width: min(96vw, calc((100vh - 86px) * 16 / 9));
+    height: auto; aspect-ratio: 16 / 9;
+    border: 1px solid #1E293B; border-radius: 12px;
+    box-shadow: 0 28px 90px rgba(0,0,0,.75);
+    background: #050811;
+  }
+</style>
+</head>
+<body>
+  <div class="chrome">
+    <div class="brand">
+      <span>VEKLOM · WINDOWS TRUST LAYER</span>
+      <span class="pill">1920×1080 · 60 FPS CINEMA ENGINE</span>
+    </div>
+    <div class="controls">
+      <button id="btnPreview" class="primary">▶ Preview (55s)</button>
+      <button id="btnRecord" class="rec">● Export 1080p (.webm)</button>
+      <button id="btnLocale">Locale: EN-CA</button>
+      <span id="statusText" class="status">READY · 00.0s / 55.0s</span>
+    </div>
+  </div>
+  <div class="stage-wrap">
+    <canvas id="stage" width="1920" height="1080"></canvas>
+  </div>
+
+<script>
+(() => {
+  const W = 1920, H = 1080, DURATION = 55.0;
+  const params = new URLSearchParams(location.search);
+  let locale = (params.get('lang') === 'fr-CA') ? 'fr-CA' : 'en-CA';
+  if (params.get('headless') === '1') document.body.classList.add('headless-mode');
+
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const btnPreview = document.getElementById('btnPreview');
+  const btnRecord = document.getElementById('btnRecord');
+  const btnLocale = document.getElementById('btnLocale');
+  const statusText = document.getElementById('statusText');
+
+  const COPY = {
+    'en-CA': {
+      act1Tag: '01 · THE BLIND SPOT ON WINDOWS 11',
+      act1Head: 'AI Agents & Browser Traps Operate Outside Visibility',
+      browserTitle: 'Edge · Verification Challenge (Untrusted Page)',
+      clickfixBadge: 'CLICKFIX LURE · COPIED TO CLIPBOARD',
+      clickfixCmd: 'powershell -w hidden -ep bypass -c "iwr ... | iex"',
+      psTitle: 'Windows PowerShell (User Context · No UAC)',
+      psLines: [
+        '> Clipboard pasted -> Win+R -> powershell.exe',
+        '> Writing hidden agent rule: .gemini\\SKILL.md',
+        '> Persisting startup key: HKCU\\...\\Run\\SyncAgent',
+        '! Windows Defender: signed shell · 0 alerts',
+      ],
+      searchTitle: 'Windows Search Index',
+      searchQuery: 'content:"SKILL.md" OR .gemini',
+      searchResult: '0 results (AppData / .gemini excluded)',
+      ramTitle: '16 GB Developer Laptop RAM',
+      ramUsed: '14.9 / 16.0 GB (93%)',
+      ramSub: 'Electron + WebView2 + Browser sprawl',
+      northStarKicker: 'THE UNANSWERED QUESTION OF THE AI ERA',
+      northStar1: 'How do we know what happened,',
+      northStar2: 'who caused it, and whether we can trust it?',
+      northStarSub: 'Without kernel drivers. Without admin rights. Without rebuilding Windows.',
+      act2Tag: '02 · ENTER VEKLOMD · 11.5 MB RUST TRUST LAYER',
+      act2Head: 'Hardware-Backed Provenance in Ring-3',
+      act2Sub: '11.5 MB RSS  ·  Unprivileged User Space  ·  Zero Kernel Drivers  ·  Local-First',
+      nodes: [
+        { title: 'Browser Agent', sub: 'DOM / ClickFix Lure', tag: 'ORIGIN' },
+        { title: 'Clipboard', sub: 'Payload Handoff', tag: 'CROSS-BOUNDARY' },
+        { title: 'PowerShell', sub: 'User-Space Exec', tag: 'SIGNED TOOL' },
+        { title: 'NTFS USN + BLAKE3', sub: '0.97 ms Unprivileged', tag: 'DETECTED' },
+        { title: 'TPM 2.0 PS256', sub: '109 ms Real Silicon', tag: 'SEALED' },
+        { title: 'VS 2026 / Entra', sub: 'DENY_STALE_PERMIT', tag: 'ENFORCED' }
+      ],
+      receiptTitle: 'TPM 2.0 HARDWARE RECEIPT · RFC 8785',
+      receiptLines: [
+        'provider : MS_PLATFORM_CRYPTO_PROVIDER (NPCT75x)',
+        'alg      : JOSE PS256 · NCRYPT_SILENT_FLAG=true',
+        'digest   : sha256:ea459d694b41fa3e891ab10bc6',
+        'policy   : DENY_STALE_PERMIT · 0 torn epochs',
+      ],
+      act3Tag: '03 · MEASURED ON REAL HARDWARE (HP PROBOOK 440 G8)',
+      act3Head: 'Zero Mocks. Live Windows 11 Telemetry.',
+      kpis: [
+        { val: '11.5 MB', label: 'RSS Memory Footprint', sub: 'vs 400+ MB legacy agents' },
+        { val: '0.97 ms', label: 'NTFS USN + BLAKE3', sub: 'Unprivileged · zero admin' },
+        { val: '100 ns', label: 'Seqlock p99 Swap', sub: '28,368 reads · 0 torn epochs' },
+        { val: '109 ms', label: 'Real TPM 2.0 PS256', sub: 'Nuvoton NPCT75x silicon' }
+      ],
+      oscTitle: 'RCPT-1337 LOCK-FREE SEQLOCK WAVEFORM (LIVE i5-1135G7)',
+      oscSub: '5,000 atomic swaps · 0 ns p50 · 100 ns p99 · 128 B fixed RAM',
+      pillarsTag: 'BUILD ON WINDOWS, NEVER AGAINST IT',
+      pillarsHead: 'We Extend What Microsoft Already Owns',
+      pillars: [
+        { k: 'COMPLEMENT', t: 'Windows Search', d: 'ISearchQueryHelper keeps documents; veklomd covers hidden AI control planes + BLAKE3 dedupe.' },
+        { k: 'LEVERAGE', t: 'Hardware TPM 2.0', d: 'Uses MS_PLATFORM_CRYPTO_PROVIDER & tbs.dll natively for tamper-evident receipts.' },
+        { k: 'RESPECT', t: 'Smart App Control', d: '100% Ring-3 user space. Zero kernel drivers. Built for Microsoft Artifact Signing.' },
+        { k: 'EXTEND', t: 'Visual Studio 2026', d: '8-line portable .mcp.json read-only sidecar + 192-byte working-set-safe VirtualLock.' }
+      ],
+      act4Tag: '04 · WORKING REFERENCE PROTOTYPE (v0.1)',
+      act4Head: '4 Open Co-Design Seams — Help Us Shape v1.0',
+      act4Sub: 'Not set in stone. Built for Windows, Security & Visual Studio engineers to evaluate in 60 seconds.',
+      seams: [
+        { n: '01', t: 'Windows Search Handoff', d: 'Cleanest AQS/SQL split without duplicating index I/O.' },
+        { n: '02', t: 'TPM 2.0 & Entra Schema', d: 'Aligning PS256 receipts with Conditional Access claims.' },
+        { n: '03', t: 'VS 2026 MCP & Hooks', d: 'Which read-only signals matter most in Copilot Agent Mode.' },
+        { n: '04', t: 'Artifact Signing & Intune', d: 'MSIX / .vsix packaging & enterprise rollout conventions.' }
+      ],
+      ctaCmd: '.\\eval\\evaluate-veklomd.ps1',
+      ctaSub: '1-Command Isolated Evaluator · Zero Code Changes · Auto-Cleanup',
+      treasury: 'DAY-1 COMMUNITY TREASURY · A permanent share of revenue from day one supports youth growing up with nothing and no family safety net — so nobody gets forgotten.',
+      contact: 'Anthony Millwater · Veklom Cloud Inc. · veklomdev@gmail.com'
+    },
+    'fr-CA': {
+      act1Tag: '01 · L\'ANGLE MORT SUR WINDOWS 11',
+      act1Head: 'Les agents IA et pièges navigateur agissent hors visibilité',
+      browserTitle: 'Edge · Vérification piège (Page non fiable)',
+      clickfixBadge: 'PIÈGE CLICKFIX · COPIÉ DANS LE PRESSE-PAPIERS',
+      clickfixCmd: 'powershell -w hidden -ep bypass -c "iwr ... | iex"',
+      psTitle: 'Windows PowerShell (Contexte utilisateur · Sans UAC)',
+      psLines: [
+        '> Presse-papiers -> Win+R -> powershell.exe',
+        '> Écriture cachée : .gemini\\SKILL.md',
+        '> Persistance : HKCU\\...\\Run\\SyncAgent',
+        '! Windows Defender : outil signé · 0 alerte',
+      ],
+      searchTitle: 'Index de recherche Windows',
+      searchQuery: 'content:"SKILL.md" OU .gemini',
+      searchResult: '0 résultat (AppData / .gemini exclus)',
+      ramTitle: 'Mémoire vive — Portable 16 Go',
+      ramUsed: '14,9 / 16,0 Go (93 %)',
+      ramSub: 'Inflation Electron + WebView2 + onglets',
+      northStarKicker: 'LA QUESTION SANS RÉPONSE DE L\'ÈRE IA',
+      northStar1: 'Comment savoir ce qui s\'est passé,',
+      northStar2: 'qui l\'a causé et si on peut s\'y fier ?',
+      northStarSub: 'Sans pilote noyau. Sans droits admin. Sans rebâtir Windows.',
+      act2Tag: '02 · VOICI VEKLOMD · COUCHE DE CONFIANCE RUST (11,5 Mo)',
+      act2Head: 'Provenance matérielle en mode utilisateur (Ring-3)',
+      act2Sub: '11,5 Mo RSS  ·  Sans privilèges  ·  Zéro pilote noyau  ·  Local d\'abord',
+      nodes: [
+        { title: 'Agent Navigateur', sub: 'Piège DOM / ClickFix', tag: 'ORIGINE' },
+        { title: 'Presse-papiers', sub: 'Transfert de charge', tag: 'FRONTIÈRE' },
+        { title: 'PowerShell', sub: 'Exécution Ring-3', tag: 'OUTIL SIGNÉ' },
+        { title: 'NTFS USN + BLAKE3', sub: '0,97 ms sans admin', tag: 'DÉTECTÉ' },
+        { title: 'TPM 2.0 PS256', sub: '109 ms puce réelle', tag: 'SCELLÉ' },
+        { title: 'VS 2026 / Entra', sub: 'DENY_STALE_PERMIT', tag: 'APPLIQUÉ' }
+      ],
+      receiptTitle: 'REÇU MATÉRIEL TPM 2.0 · RFC 8785',
+      receiptLines: [
+        'fournisseur : MS_PLATFORM_CRYPTO_PROVIDER (NPCT75x)',
+        'algorithme  : JOSE PS256 · NCRYPT_SILENT_FLAG=true',
+        'empreinte   : sha256:ea459d694b41fa3e891ab10bc6',
+        'politique   : DENY_STALE_PERMIT · 0 époque déchirée',
+      ],
+      act3Tag: '03 · MESURÉ SUR MATÉRIEL RÉEL (HP PROBOOK 440 G8)',
+      act3Head: 'Zéro simulation. Télémétrie Windows 11 réelle.',
+      kpis: [
+        { val: '11,5 Mo', label: 'Empreinte mémoire RSS', sub: 'vs 400+ Mo agents classiques' },
+        { val: '0,97 ms', label: 'NTFS USN + BLAKE3', sub: 'Sans privilèges admin' },
+        { val: '100 ns', label: 'Bascule Seqlock p99', sub: '28 368 lectures · 0 erreur' },
+        { val: '109 ms', label: 'Signature TPM 2.0', sub: 'Puce Nuvoton NPCT75x réelle' }
+      ],
+      oscTitle: 'ONDE SEQLOCK SANS VERROU RCPT-1337 (i5-1135G7 RÉEL)',
+      oscSub: '5 000 bascules atomiques · 0 ns p50 · 100 ns p99 · 128 o RAM fixe',
+      pillarsTag: 'BÂTIR SUR WINDOWS, JAMAIS CONTRE LUI',
+      pillarsHead: 'Nous prolongeons ce que Microsoft possède déjà',
+      pillars: [
+        { k: 'COMPLÉTER', t: 'Recherche Windows', d: 'ISearchQueryHelper garde les documents ; veklomd couvre les fichiers IA cachés + BLAKE3.' },
+        { k: 'EXPLOITER', t: 'Puce TPM 2.0', d: 'Utilise MS_PLATFORM_CRYPTO_PROVIDER et tbs.dll pour sceller les reçus en silicium.' },
+        { k: 'RESPECTER', t: 'Smart App Control', d: '100 % Ring-3 sans pilote noyau, prêt pour Microsoft Artifact Signing.' },
+        { k: 'ÉTENDRE', t: 'Visual Studio 2026', d: 'Fichier .mcp.json portable de 8 lignes en lecture seule + VirtualLock de 192 octets.' }
+      ],
+      act4Tag: '04 · PROTOTYPE DE RÉFÉRENCE (v0.1)',
+      act4Head: '4 points de co-conception ouverts — Façonnez v1.0',
+      act4Sub: 'Rien n\'est coulé dans le béton. Conçu pour être évalué en 60 secondes sans toucher à votre code.',
+      seams: [
+        { n: '01', t: 'Relais Recherche Windows', d: 'Partage AQS/SQL propre sans dupliquer les entrées/sorties.' },
+        { n: '02', t: 'Schéma TPM 2.0 & Entra', d: 'Aligner les reçus PS256 sur l\'accès conditionnel Entra.' },
+        { n: '03', t: 'MCP & Hooks VS 2026', d: 'Quels signaux en lecture seule aident Copilot Agent Mode.' },
+        { n: '04', t: 'Signature & Intune', d: 'Empaquetage MSIX / .vsix et conventions d\'entreprise.' }
+      ],
+      ctaCmd: '.\\eval\\evaluate-veklomd.ps1',
+      ctaSub: 'Évaluateur isolé en 1 commande · Zéro modification · Nettoyage auto',
+      treasury: 'TRÉSORERIE COMMUNAUTAIRE DÈS LE JOUR 1 · Une part permanente des revenus soutient les jeunes qui grandissent sans rien ni filet familial — afin que personne ne soit oublié.',
+      contact: 'Anthony Millwater · Veklom Cloud Inc. · veklomdev@gmail.com'
+    }
+  };
+
+  // --- Math & Easing helpers ---
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const invLerp = (a, b, v) => clamp01((v - a) / (b - a));
+  const easeOutCubic = t => 1 - Math.pow(1 - clamp01(t), 3);
+  const easeInOutCubic = t => {
+    t = clamp01(t);
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  };
+  const easeOutExpo = t => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp01(t)));
+
+  // Deterministic ambient particles
+  const particles = Array.from({ length: 64 }, (_, i) => ({
+    x: ((i * 317) % W),
+    y: ((i * 193) % H),
+    r: 1.1 + (i % 4) * 0.65,
+    vx: ((i % 7) - 3) * 6,
+    vy: -8 - (i % 5) * 4,
+    a: 0.12 + (i % 5) * 0.06
+  }));
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function fillCard(x, y, w, h, r, fill, stroke, strokeW = 1.5) {
+    roundRect(x, y, w, h, r);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = strokeW;
+      ctx.stroke();
+    }
+  }
+
+  function drawPill(x, y, text, fg, bg, border) {
+    ctx.save();
+    ctx.font = '700 17px "Segoe UI", system-ui, sans-serif';
+    const tw = ctx.measureText(text).width;
+    fillCard(x, y, tw + 28, 34, 17, bg, border, 1.4);
+    ctx.fillStyle = fg;
+    ctx.fillText(text, x + 14, y + 23);
+    ctx.restore();
+  }
+
+  function wrapText(text, x, y, maxW, lineH) {
+    const words = text.split(' ');
+    let line = '', cy = y;
+    for (let i = 0; i < words.length; i++) {
+      const test = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxW && line) {
+        ctx.fillText(line, x, cy);
+        line = words[i];
+        cy += lineH;
+      } else {
+        line = test;
+      }
+    }
+    if (line) ctx.fillText(line, x, cy);
+    return cy + lineH;
+  }
+
+  // --- Camera Rig: smooth keyframed 2.5D pan & zoom ---
+  function getCamera(t) {
+    // Returns { x, y, zoom } where (x,y) is the focal point in 1920x1080 space
+    let x = W / 2, y = H / 2, zoom = 1.0;
+
+    if (t < 18.0) {
+      // Act 1: Start wide (0-3.5s) -> zoom into ClickFix + PowerShell (3.5-8.5s) -> pan to Search/RAM blind spot (8.5-11.5s) -> pull back for North Star (11.5-18s)
+      if (t >= 3.0 && t < 8.5) {
+        const p = easeInOutCubic(invLerp(3.0, 5.2, t));
+        x = lerp(W / 2, 560, p);
+        y = lerp(H / 2, 525, p);
+        zoom = lerp(1.0, 1.36, p);
+      } else if (t >= 8.5 && t < 11.8) {
+        const p = easeInOutCubic(invLerp(8.5, 10.2, t));
+        x = lerp(560, 1380, p);
+        y = lerp(525, 560, p);
+        zoom = lerp(1.36, 1.36, p);
+      } else if (t >= 11.8) {
+        const p = easeInOutCubic(invLerp(11.8, 13.4, t));
+        x = lerp(1380, W / 2, p);
+        y = lerp(560, H / 2, p);
+        zoom = lerp(1.36, 1.0, p);
+      }
+    } else if (t >= 22.0 && t < 33.0) {
+      // Act 2: Follow glowing packet along 6-node chain -> zoom into Node 4/5 + TPM Receipt
+      if (t >= 24.0 && t < 29.5) {
+        const p = easeInOutCubic(invLerp(24.0, 26.2, t));
+        x = lerp(W / 2, 1198, p);
+        y = lerp(H / 2, 560, p);
+        zoom = lerp(1.0, 1.30, p);
+      } else if (t >= 29.5) {
+        const p = easeInOutCubic(invLerp(29.5, 31.8, t));
+        x = lerp(1198, W / 2, p);
+        y = lerp(560, H / 2, p);
+        zoom = lerp(1.30, 1.0, p);
+      }
+    } else if (t >= 33.0 && t < 40.0) {
+      // Subtle slow cinema push-in on real ProBook telemetry
+      const p = easeInOutCubic(invLerp(33.0, 40.0, t));
+      zoom = lerp(1.0, 1.06, p);
+    } else if (t >= 46.0 && t < 55.0) {
+      // Subtle breathing settle on Co-Design + Treasury close
+      const p = easeOutCubic(invLerp(46.0, 55.0, t));
+      zoom = lerp(1.03, 1.0, p);
+    }
+    return { x, y, zoom };
+  }
+
+  function drawBackdrop(t, mode) {
+    // Deep cinematic studio gradient
+    const g = ctx.createRadialGradient(W * 0.5, H * 0.35, 80, W * 0.5, H * 0.5, W * 0.78);
+    if (mode === 'pain') {
+      g.addColorStop(0, '#1B0E17');
+      g.addColorStop(0.55, '#090B14');
+      g.addColorStop(1, '#04050B');
+    } else if (mode === 'gold') {
+      g.addColorStop(0, '#0D1B2E');
+      g.addColorStop(0.6, '#070C18');
+      g.addColorStop(1, '#04060D');
+    } else {
+      g.addColorStop(0, '#0B1D33');
+      g.addColorStop(0.55, '#060D1A');
+      g.addColorStop(1, '#03060C');
+    }
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle 3D perspective floor grid
+    ctx.save();
+    ctx.strokeStyle = mode === 'pain' ? 'rgba(239,68,68,0.065)' : 'rgba(56,189,248,0.07)';
+    ctx.lineWidth = 1;
+    const gridOffset = (t * 28) % 64;
+    for (let x = 0; x <= W; x += 64) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = gridOffset; y <= H; y += 64) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    ctx.restore();
+
+    // Floating bokeh telemetry particles
+    ctx.save();
+    for (const p of particles) {
+      const px = (p.x + p.vx * t + W * 10) % W;
+      const py = (p.y + p.vy * t + H * 10) % H;
+      ctx.fillStyle = mode === 'pain'
+        ? `rgba(248,113,113,${p.a})`
+        : `rgba(56,189,248,${p.a})`;
+      ctx.beginPath();
+      ctx.arc(px, py, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawVeklomMark(cx, cy, radius, t, pulseColor = '#38BDF8') {
+    ctx.save();
+    ctx.translate(cx, cy);
+    // Outer rotating telemetry ring
+    ctx.strokeStyle = 'rgba(56,189,248,0.35)';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([14, 10]);
+    ctx.save();
+    ctx.rotate(t * 0.45);
+    ctx.beginPath(); ctx.arc(0, 0, radius * 1.26, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    // Hex shield
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i - Math.PI / 2;
+      const px = Math.cos(a) * radius;
+      const py = Math.sin(a) * radius;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    const hg = ctx.createLinearGradient(-radius, -radius, radius, radius);
+    hg.addColorStop(0, '#0F2544');
+    hg.addColorStop(1, '#071122');
+    ctx.fillStyle = hg;
+    ctx.fill();
+    ctx.strokeStyle = pulseColor;
+    ctx.lineWidth = 3.5;
+    ctx.shadowColor = pulseColor;
+    ctx.shadowBlur = 22;
+    ctx.stroke();
+
+    // Crisp V glyph
+    ctx.beginPath();
+    ctx.moveTo(-radius * 0.42, -radius * 0.28);
+    ctx.lineTo(0, radius * 0.46);
+    ctx.lineTo(radius * 0.42, -radius * 0.28);
+    ctx.strokeStyle = '#F8FAFC';
+    ctx.lineWidth = radius * 0.16;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ================= ACT 1: THE PAIN (0–18s) =================
+  function drawAct1(t, C) {
+    // North Star full-screen takeover at 12.2s–18.0s
+    const nsFade = easeInOutCubic(invLerp(12.2, 13.2, t));
+    const deskAlpha = 1 - nsFade;
+
+    if (deskAlpha > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = deskAlpha;
+
+      // Top header
+      drawPill(84, 58, C.act1Tag, '#FCA5A5', 'rgba(239,68,68,0.14)', 'rgba(239,68,68,0.45)');
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = '800 44px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText(C.act1Head, 84, 152);
+
+      // Left-Top: Edge Browser Window (ClickFix lure)
+      const bEnter = easeOutCubic(invLerp(0.2, 1.1, t));
+      ctx.save();
+      ctx.translate(0, (1 - bEnter) * 40);
+      fillCard(84, 198, 920, 290, 18, 'rgba(15,23,42,0.92)', 'rgba(239,68,68,0.55)', 2);
+      fillCard(84, 198, 920, 44, 18, 'rgba(30,41,59,0.95)', null);
+      // Traffic lights
+      ['#EF4444','#F59E0B','#22C55E'].forEach((c, idx) => {
+        ctx.fillStyle = c; ctx.beginPath(); ctx.arc(114 + idx * 24, 220, 6.5, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillStyle = '#CBD5E1';
+      ctx.font = '600 17px "Segoe UI", sans-serif';
+      ctx.fillText(C.browserTitle, 198, 226);
+
+      // Pulsing ClickFix alert box inside Edge
+      const lurePulse = 0.55 + 0.45 * Math.sin(t * 7);
+      fillCard(114, 266, 860, 194, 14, `rgba(127,29,29,${0.25 + 0.12 * lurePulse})`, `rgba(248,113,113,${0.55 + 0.35 * lurePulse})`, 2);
+      drawPill(136, 286, C.clickfixBadge, '#FECACA', 'rgba(239,68,68,0.28)', '#F87171');
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = '700 22px Consolas, monospace';
+      const typedLen = Math.floor(invLerp(1.2, 4.2, t) * C.clickfixCmd.length);
+      ctx.fillText(C.clickfixCmd.slice(0, typedLen) + (t < 4.4 ? '▌' : ''), 138, 368);
+      ctx.fillStyle = '#FDA4AF';
+      ctx.font = '600 18px "Segoe UI", sans-serif';
+      ctx.fillText('Win+R  →  Ctrl+V  →  Enter   (Bypassed traditional file-drop AV)', 138, 424);
+      ctx.restore();
+
+      // Animated red clipboard arc from Edge -> PowerShell (4.0s–6.5s)
+      const arcP = easeInOutCubic(invLerp(3.8, 5.8, t));
+      if (arcP > 0) {
+        ctx.save();
+        ctx.strokeStyle = '#EF4444';
+        ctx.lineWidth = 4;
+        ctx.shadowColor = '#EF4444';
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.moveTo(540, 488);
+        ctx.lineTo(540, lerp(488, 558, arcP));
+        ctx.stroke();
+        // Arrow head
+        const ay = lerp(488, 558, arcP);
+        ctx.fillStyle = '#EF4444';
+        ctx.beginPath(); ctx.moveTo(540, ay + 12); ctx.lineTo(529, ay - 6); ctx.lineTo(551, ay - 6); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+
+      // Left-Bottom: PowerShell Window
+      fillCard(84, 566, 920, 396, 18, 'rgba(9,13,24,0.96)', 'rgba(245,158,11,0.55)', 2);
+      fillCard(84, 566, 920, 44, 18, 'rgba(23,32,52,0.96)', null);
+      ctx.fillStyle = '#FDE68A';
+      ctx.font = '700 17px Consolas, monospace';
+      ctx.fillText('PS C:\\Users\\dev>  ' + C.psTitle, 112, 594);
+
+      C.psLines.forEach((line, idx) => {
+        const lineP = invLerp(4.8 + idx * 0.9, 5.4 + idx * 0.9, t);
+        if (lineP <= 0) return;
+        ctx.save();
+        ctx.globalAlpha = deskAlpha * lineP;
+        ctx.fillStyle = idx === 3 ? '#F87171' : (idx === 1 || idx === 2 ? '#FBBF24' : '#E2E8F0');
+        ctx.font = idx === 3 ? '700 22px Consolas, monospace' : '600 21px Consolas, monospace';
+        ctx.fillText(line, 114, 668 + idx * 66);
+        ctx.restore();
+      });
+
+      // Right-Top: Windows Search Blind Spot Card
+      fillCard(1054, 198, 782, 340, 18, 'rgba(15,23,42,0.92)', 'rgba(148,163,184,0.35)', 1.8);
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '700 18px "Segoe UI", sans-serif';
+      ctx.fillText(C.searchTitle.toUpperCase(), 1090, 248);
+
+      // Search box
+      fillCard(1090, 272, 710, 62, 12, '#070C18', '#334155', 1.5);
+      ctx.fillStyle = '#E2E8F0';
+      ctx.font = '600 22px Consolas, monospace';
+      ctx.fillText('🔍  ' + C.searchQuery, 1114, 311);
+
+      // Red X blind-spot banner
+      const missP = easeOutCubic(invLerp(7.8, 8.8, t));
+      if (missP > 0) {
+        ctx.save();
+        ctx.globalAlpha = deskAlpha * missP;
+        fillCard(1090, 362, 710, 140, 14, 'rgba(127,29,29,0.28)', 'rgba(239,68,68,0.6)', 2);
+        ctx.fillStyle = '#FCA5A5';
+        ctx.font = '800 28px "Segoe UI", sans-serif';
+        ctx.fillText('✕  ' + C.searchResult, 1120, 422);
+        ctx.fillStyle = '#CBD5E1';
+        ctx.font = '500 19px "Segoe UI", sans-serif';
+        ctx.fillText('No cryptographic provenance · No tamper-evident receipt', 1120, 466);
+        ctx.restore();
+      }
+
+      // Right-Bottom: 16 GB RAM Pressure Gauge (93%)
+      fillCard(1054, 578, 782, 384, 18, 'rgba(15,23,42,0.92)', 'rgba(239,68,68,0.45)', 1.8);
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '700 18px "Segoe UI", sans-serif';
+      ctx.fillText(C.ramTitle.toUpperCase(), 1090, 628);
+
+      ctx.fillStyle = '#F87171';
+      ctx.font = '800 54px "Segoe UI", sans-serif';
+      ctx.fillText(C.ramUsed, 1090, 712);
+
+      // Animated progress bar
+      fillCard(1090, 748, 710, 38, 19, '#0A1020', '#1E293B', 1.5);
+      const fillPct = lerp(0.58, 0.93, easeOutCubic(invLerp(2.0, 9.5, t)));
+      const rg = ctx.createLinearGradient(1090, 0, 1800, 0);
+      rg.addColorStop(0, '#F59E0B');
+      rg.addColorStop(1, '#EF4444');
+      fillCard(1090, 748, 710 * fillPct, 38, 19, rg, null);
+
+      ctx.fillStyle = '#CBD5E1';
+      ctx.font = '600 21px "Segoe UI", sans-serif';
+      ctx.fillText(C.ramSub, 1090, 836);
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '500 18px "Segoe UI", sans-serif';
+      ctx.fillText('Real host diagnostic · HP ProBook 440 G8 · 16 GB RAM', 1090, 882);
+
+      ctx.restore();
+    }
+
+    // North Star kinetic typography (12.2s–18.0s)
+    if (nsFade > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = nsFade;
+      // Subtle spotlight
+      const sg = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, 760);
+      sg.addColorStop(0, 'rgba(56,189,248,0.14)');
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = sg;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#38BDF8';
+      ctx.font = '800 22px "Segoe UI", sans-serif';
+      ctx.fillText(C.northStarKicker, W / 2, 370);
+
+      const ySlide = (1 - easeOutCubic(invLerp(12.4, 13.6, t))) * 28;
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = '800 66px "Segoe UI", sans-serif';
+      ctx.fillText(C.northStar1, W / 2, 488 + ySlide);
+      ctx.fillStyle = '#38BDF8';
+      ctx.fillText(C.northStar2, W / 2, 578 + ySlide);
+
+      const subP = easeOutCubic(invLerp(14.2, 15.6, t));
+      ctx.globalAlpha = nsFade * subP;
+      ctx.fillStyle = '#CBD5E1';
+      ctx.font = '600 28px "Segoe UI", sans-serif';
+      ctx.fillText(C.northStarSub, W / 2, 682);
+      ctx.textAlign = 'left';
+      ctx.restore();
+    }
+  }
+
+  // ================= ACT 2: THE FLIP & 6-NODE WORKFLOW (18–33s) =================
+  function drawAct2(t, C) {
+    const localT = t - 18.0;
+
+    // 18.0s–22.0s: Hero Emblem Reveal
+    if (localT < 4.2) {
+      const enter = easeOutExpo(invLerp(0.0, 1.3, localT));
+      const exit = 1 - easeInOutCubic(invLerp(3.3, 4.2, localT));
+      ctx.save();
+      ctx.globalAlpha = enter * exit;
+      drawVeklomMark(W / 2, 415, 118 * lerp(0.72, 1.0, enter), t, '#38BDF8');
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#38BDF8';
+      ctx.font = '800 22px "Segoe UI", sans-serif';
+      ctx.fillText(C.act2Tag, W / 2, 628);
+
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = '800 62px "Segoe UI", sans-serif';
+      ctx.fillText(C.act2Head, W / 2, 712);
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '600 25px Consolas, monospace';
+      ctx.fillText(C.act2Sub, W / 2, 780);
+      ctx.textAlign = 'left';
+      ctx.restore();
+      return;
+    }
+
+    // 22.0s–33.0s: 6-Node Animated Workflow + Live TPM 2.0 Receipt Zoom
+    const wfT = localT - 4.0; // 0..11s
+    const fadeIn = easeOutCubic(invLerp(0.0, 0.8, wfT));
+    ctx.save();
+    ctx.globalAlpha = fadeIn;
+
+    drawPill(84, 58, C.act2Tag, '#7DD3FC', 'rgba(56,189,248,0.14)', 'rgba(56,189,248,0.45)');
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '800 44px "Segoe UI", sans-serif';
+    ctx.fillText(C.act2Head, 84, 152);
+
+    // 6-node horizontal pipeline
+    const nodeW = 266, nodeH = 166, gap = 32;
+    const startX = 84, nodeY = 248;
+    const activeIdx = Math.min(5, Math.floor(invLerp(0.4, 7.2, wfT) * 6));
+
+    // Connectors
+    for (let i = 0; i < 5; i++) {
+      const x1 = startX + i * (nodeW + gap) + nodeW;
+      const x2 = x1 + gap;
+      const cy = nodeY + nodeH / 2;
+      const lit = i < activeIdx;
+      ctx.strokeStyle = lit ? (i >= 3 ? '#22C55E' : '#38BDF8') : '#1E293B';
+      ctx.lineWidth = lit ? 4 : 2.5;
+      ctx.beginPath(); ctx.moveTo(x1, cy); ctx.lineTo(x2, cy); ctx.stroke();
+    }
+
+    // Nodes
+    C.nodes.forEach((nd, i) => {
+      const nx = startX + i * (nodeW + gap);
+      const reached = i <= activeIdx;
+      const isCurrent = i === activeIdx;
+      const accent = i < 3 ? '#F59E0B' : (i === 3 ? '#38BDF8' : '#22C55E');
+      const border = reached ? accent : '#1E293B';
+      const fill = isCurrent ? 'rgba(15,35,62,0.96)' : 'rgba(11,18,33,0.92)';
+
+      ctx.save();
+      if (isCurrent) {
+        ctx.shadowColor = accent;
+        ctx.shadowBlur = 24;
+      }
+      fillCard(nx, nodeY, nodeW, nodeH, 16, fill, border, isCurrent ? 2.8 : 1.6);
+      ctx.restore();
+
+      // Tag badge
+      ctx.fillStyle = reached ? accent : '#64748B';
+      ctx.font = '800 13px Consolas, monospace';
+      ctx.fillText(`0${i + 1} · ${nd.tag}`, nx + 18, nodeY + 34);
+
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = '800 22px "Segoe UI", sans-serif';
+      ctx.fillText(nd.title, nx + 18, nodeY + 86);
+
+      ctx.fillStyle = reached ? '#CBD5E1' : '#64748B';
+      ctx.font = '600 16px Consolas, monospace';
+      ctx.fillText(nd.sub, nx + 18, nodeY + 128);
+    });
+
+    // Live Hardware TPM 2.0 Receipt Card (appears when packet reaches Node 4/5)
+    const recP = easeOutCubic(invLerp(3.2, 4.4, wfT));
+    if (recP > 0) {
+      ctx.save();
+      ctx.globalAlpha = fadeIn * recP;
+      const rx = 560, ry = 472, rw = 1276, rh = 446;
+      fillCard(rx, ry, rw, rh, 20, 'rgba(8,16,30,0.96)', 'rgba(34,197,94,0.75)', 2.4);
+
+      // Header bar
+      fillCard(rx, ry, rw, 58, 20, 'rgba(20,83,45,0.35)', null);
+      ctx.fillStyle = '#4ADE80';
+      ctx.font = '800 20px Consolas, monospace';
+      ctx.fillText('✓  ' + C.receiptTitle, rx + 28, ry + 37);
+
+      // VERIFIED stamp
+      const stampP = easeOutExpo(invLerp(4.4, 5.2, wfT));
+      if (stampP > 0) {
+        drawPill(rx + rw - 320, ry + 12, 'VERIFIED · HARDWARE SILICON', '#052E16', '#4ADE80', '#86EFAC');
+      }
+
+      C.receiptLines.forEach((line, idx) => {
+        ctx.fillStyle = idx === 3 ? '#4ADE80' : '#E2E8F0';
+        ctx.font = idx === 3 ? '700 25px Consolas, monospace' : '600 24px Consolas, monospace';
+        ctx.fillText(line, rx + 36, ry + 132 + idx * 72);
+      });
+      ctx.restore();
+    }
+
+    // Left mini summary badge beside receipt
+    const badgeP = easeOutCubic(invLerp(1.0, 2.0, wfT));
+    ctx.save();
+    ctx.globalAlpha = fadeIn * badgeP;
+    fillCard(84, 472, 436, 446, 20, 'rgba(11,18,33,0.92)', 'rgba(56,189,248,0.45)', 1.8);
+    drawVeklomMark(302, 584, 58, t, '#22C55E');
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '800 28px "Segoe UI", sans-serif';
+    ctx.fillText('11.5 MB RSS', 302, 696);
+    ctx.fillStyle = '#7DD3FC';
+    ctx.font = '700 18px Consolas, monospace';
+    ctx.fillText('0 Kernel Drivers · 0 UAC', 302, 740);
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '500 18px "Segoe UI", sans-serif';
+    ctx.fillText('Watches hidden AI rules,', 302, 800);
+    ctx.fillText('signs receipts in real TPM 2.0.', 302, 830);
+    ctx.textAlign = 'left';
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  // ================= ACT 3: REAL HARDWARE TELEMETRY + PILLARS (33–46s) =================
+  function drawAct3(t, C) {
+    const localT = t - 33.0; // 0..13s
+
+    if (localT < 7.0) {
+      // 33.0s–40.0s: ProBook 440 G8 Live Hardware Proof + Seqlock Waveform
+      const fIn = easeOutCubic(invLerp(0.0, 0.7, localT));
+      const fOut = 1 - easeInOutCubic(invLerp(6.2, 7.0, localT));
+      ctx.save();
+      ctx.globalAlpha = fIn * fOut;
+
+      drawPill(84, 58, C.act3Tag, '#86EFAC', 'rgba(34,197,94,0.14)', 'rgba(34,197,94,0.45)');
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = '800 46px "Segoe UI", sans-serif';
+      ctx.fillText(C.act3Head, 84, 152);
+
+      // 4 KPI Instrument Cards
+      const cw = 416, ch = 260, cgap = 28;
+      const accents = ['#38BDF8', '#22C55E', '#A855F7', '#F59E0B'];
+      C.kpis.forEach((k, i) => {
+        const p = easeOutCubic(invLerp(0.2 + i * 0.22, 0.9 + i * 0.22, localT));
+        const cx = 84 + i * (cw + cgap);
+        const cy = 204 + (1 - p) * 28;
+        ctx.save();
+        ctx.globalAlpha = fIn * fOut * p;
+        fillCard(cx, cy, cw, ch, 18, 'rgba(11,18,33,0.94)', accents[i], 2);
+        ctx.fillStyle = accents[i];
+        ctx.font = '800 66px "Segoe UI", sans-serif';
+        ctx.fillText(k.val, cx + 28, cy + 108);
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = '700 24px "Segoe UI", sans-serif';
+        ctx.fillText(k.label, cx + 28, cy + 168);
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '600 18px Consolas, monospace';
+        ctx.fillText(k.sub, cx + 28, cy + 212);
+        ctx.restore();
+      });
+
+      // Live Seqlock Oscilloscope Panel
+      fillCard(84, 512, 1752, 430, 20, 'rgba(8,14,26,0.95)', 'rgba(56,189,248,0.45)', 1.8);
+      ctx.fillStyle = '#7DD3FC';
+      ctx.font = '800 20px Consolas, monospace';
+      ctx.fillText(C.oscTitle, 118, 562);
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '600 19px Consolas, monospace';
+      ctx.fillText(C.oscSub, 118, 598);
+
+      // Animated high-frequency deterministic seqlock wave
+      ctx.save();
+      ctx.beginPath();
+      const ox = 118, oy = 770, ow = 1684;
+      for (let x = 0; x <= ow; x += 8) {
+        const phase = (x * 0.018) - t * 6.5;
+        const step = Math.sin(phase) * 44 + Math.sin(phase * 3.1) * 14 + (Math.cos(phase * 0.5) > 0.85 ? -26 : 0);
+        const py = oy + step;
+        if (x === 0) ctx.moveTo(ox + x, py); else ctx.lineTo(ox + x, py);
+      }
+      ctx.strokeStyle = '#38BDF8';
+      ctx.lineWidth = 3.5;
+      ctx.shadowColor = '#38BDF8';
+      ctx.shadowBlur = 16;
+      ctx.stroke();
+
+      // Green zero-torn baseline
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(34,197,94,0.65)';
+      ctx.setLineDash([10, 8]);
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(ox, oy + 92); ctx.lineTo(ox + ow, oy + 92); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#4ADE80';
+      ctx.font = '700 18px Consolas, monospace';
+      ctx.fillText('INVARIANT HELD: 0 TORN EPOCHS · 100% MONOTONIC ACROSS CORES', ox, oy + 126);
+      ctx.restore();
+
+      ctx.restore();
+      return;
+    }
+
+    // 40.0s–46.0s: "Build on Windows, Never Against It" — 4 Alignment Pillars
+    const pT = localT - 7.0; // 0..6s
+    const fIn = easeOutCubic(invLerp(0.0, 0.7, pT));
+    const fOut = 1 - easeInOutCubic(invLerp(5.3, 6.0, pT));
+    ctx.save();
+    ctx.globalAlpha = fIn * fOut;
+
+    drawPill(84, 58, C.pillarsTag, '#7DD3FC', 'rgba(56,189,248,0.14)', 'rgba(56,189,248,0.45)');
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '800 50px "Segoe UI", sans-serif';
+    ctx.fillText(C.pillarsHead, 84, 156);
+
+    const pw = 856, ph = 330, pg = 40;
+    const pColors = ['#38BDF8', '#22C55E', '#F59E0B', '#A855F7'];
+    C.pillars.forEach((pil, i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const px = 84 + col * (pw + pg);
+      const py = 216 + row * (ph + pg);
+      const enter = easeOutCubic(invLerp(i * 0.25, 0.75 + i * 0.25, pT));
+      ctx.save();
+      ctx.globalAlpha = fIn * fOut * enter;
+      fillCard(px, py + (1 - enter) * 24, pw, ph, 20, 'rgba(11,18,33,0.94)', pColors[i], 2);
+      drawPill(px + 30, py + 30 + (1 - enter) * 24, pil.k, pColors[i], 'rgba(15,23,42,0.9)', pColors[i]);
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = '800 36px "Segoe UI", sans-serif';
+      ctx.fillText(pil.t, px + 30, py + 124 + (1 - enter) * 24);
+      ctx.fillStyle = '#CBD5E1';
+      ctx.font = '500 24px "Segoe UI", sans-serif';
+      wrapText(pil.d, px + 30, py + 178 + (1 - enter) * 24, pw - 60, 36);
+      ctx.restore();
+    });
+
+    ctx.restore();
+  }
+
+  // ================= ACT 4: CO-DESIGN SEAMS & DAY-1 TREASURY (46–55s) =================
+  function drawAct4(t, C) {
+    const localT = t - 46.0; // 0..9s
+    const fIn = easeOutCubic(invLerp(0.0, 0.8, localT));
+    ctx.save();
+    ctx.globalAlpha = fIn;
+
+    drawPill(84, 54, C.act4Tag, '#7DD3FC', 'rgba(56,189,248,0.14)', 'rgba(56,189,248,0.45)');
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '800 48px "Segoe UI", sans-serif';
+    ctx.fillText(C.act4Head, 84, 146);
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '600 23px "Segoe UI", sans-serif';
+    ctx.fillText(C.act4Sub, 84, 190);
+
+    // 4 Open Co-Design Seams Cards
+    const sw = 416, sh = 290, sgap = 28;
+    C.seams.forEach((s, i) => {
+      const sp = easeOutCubic(invLerp(0.15 + i * 0.25, 0.85 + i * 0.25, localT));
+      const sx = 84 + i * (sw + sgap);
+      const sy = 232 + (1 - sp) * 22;
+      ctx.save();
+      ctx.globalAlpha = fIn * sp;
+      fillCard(sx, sy, sw, sh, 18, 'rgba(11,18,33,0.94)', 'rgba(56,189,248,0.5)', 1.8);
+      ctx.fillStyle = '#38BDF8';
+      ctx.font = '800 32px Consolas, monospace';
+      ctx.fillText(s.n, sx + 28, sy + 58);
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = '800 26px "Segoe UI", sans-serif';
+      wrapText(s.t, sx + 28, sy + 112, sw - 56, 34);
+      ctx.fillStyle = '#CBD5E1';
+      ctx.font = '500 20px "Segoe UI", sans-serif';
+      wrapText(s.d, sx + 28, sy + 188, sw - 56, 30);
+      ctx.restore();
+    });
+
+    // 1-Command Evaluator CTA Banner
+    const ctaP = easeOutCubic(invLerp(1.6, 2.6, localT));
+    ctx.save();
+    ctx.globalAlpha = fIn * ctaP;
+    fillCard(84, 566, 1752, 162, 20, 'rgba(8,22,42,0.96)', '#38BDF8', 2.2);
+    drawVeklomMark(182, 647, 48, t, '#38BDF8');
+    ctx.fillStyle = '#4ADE80';
+    ctx.font = '800 38px Consolas, monospace';
+    ctx.fillText(C.ctaCmd, 274, 636);
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = '600 23px "Segoe UI", sans-serif';
+    ctx.fillText(C.ctaSub, 274, 686);
+    ctx.fillStyle = '#7DD3FC';
+    ctx.font = '700 21px Consolas, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(C.contact, 1796, 656);
+    ctx.textAlign = 'left';
+    ctx.restore();
+
+    // Day-1 Community Treasury Warm Gold Ribbon
+    const trP = easeOutCubic(invLerp(2.4, 3.6, localT));
+    ctx.save();
+    ctx.globalAlpha = fIn * trP;
+    fillCard(84, 774, 1752, 168, 20, 'rgba(45,30,8,0.68)', 'rgba(245,158,11,0.75)', 2.2);
+    ctx.fillStyle = '#FCD34D';
+    ctx.font = '700 24px "Segoe UI", sans-serif';
+    wrapText(C.treasury, 126, 836, 1668, 38);
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawHudOverlay(t) {
+    // Cinema vignette
+    const vg = ctx.createRadialGradient(W / 2, H / 2, W * 0.34, W / 2, H / 2, W * 0.72);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.48)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle bottom timeline progress bar
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.fillRect(0, H - 6, W, 6);
+    const barGrad = ctx.createLinearGradient(0, 0, W, 0);
+    barGrad.addColorStop(0, '#EF4444');
+    barGrad.addColorStop(0.33, '#38BDF8');
+    barGrad.addColorStop(0.75, '#22C55E');
+    barGrad.addColorStop(1, '#F59E0B');
+    ctx.fillStyle = barGrad;
+    ctx.fillRect(0, H - 6, W * clamp01(t / DURATION), 6);
+
+    // Corner timestamp badge
+    ctx.fillStyle = 'rgba(148,163,184,0.65)';
+    ctx.font = '600 15px Consolas, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(`VEKLOM · ${t.toFixed(1)}s / ${DURATION.toFixed(0)}s · ${locale.toUpperCase()}`, W - 28, H - 18);
+    ctx.textAlign = 'left';
+  }
+
+  function renderFrame(t) {
+    const C = COPY[locale];
+    const mode = t < 18.0 ? 'pain' : (t >= 46.0 ? 'gold' : 'sol');
+    drawBackdrop(t, mode);
+
+    // Apply smooth 2.5D virtual camera transform
+    const cam = getCamera(t);
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.scale(cam.zoom, cam.zoom);
+    ctx.translate(-cam.x, -cam.y);
+
+    if (t < 18.0) drawAct1(t, C);
+    else if (t < 33.0) drawAct2(t, C);
+    else if (t < 46.0) drawAct3(t, C);
+    else drawAct4(t, C);
+
+    ctx.restore();
+
+    // Shockwave flash at 18.0s transition
+    if (t >= 17.85 && t <= 18.55) {
+      const f = 1 - Math.abs(t - 18.12) / 0.43;
+      ctx.fillStyle = `rgba(56,189,248,${clamp01(f) * 0.28})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    drawHudOverlay(t);
+  }
+
+  // --- Synthesized Cinema Audio Engine ---
+  function buildAudioTrack() {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const dest = ac.createMediaStreamDestination();
+    const master = ac.createGain();
+    master.gain.value = 0.28;
+    master.connect(dest);
+    if (params.get('headless') !== '1') master.connect(ac.destination);
+
+    const now = ac.currentTime;
+    const tone = (start, dur, freq, type = 'sine', gainVal = 0.22, endFreq = null) => {
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now + start);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + start + dur);
+      g.gain.setValueAtTime(0.0001, now + start);
+      g.gain.linearRampToValueAtTime(gainVal, now + start + Math.min(0.08, dur * 0.25));
+      g.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+      osc.connect(g); g.connect(master);
+      osc.start(now + start); osc.stop(now + start + dur + 0.05);
+    };
+
+    // Act 1 tension low pulse
+    for (let s = 0; s < 17; s += 2.2) tone(s, 1.4, 58, 'triangle', 0.18, 52);
+    // Act 2 flip chord (18.0s)
+    [220, 329.63, 440, 659.25].forEach(f => tone(18.0, 2.8, f, 'sine', 0.14));
+    // TPM 2.0 Verified chime (26.4s)
+    tone(26.4, 0.5, 587.33, 'sine', 0.18);
+    tone(26.6, 0.9, 880.0, 'sine', 0.20);
+    // Act 3 telemetry swell (33.0s)
+    [261.63, 392.0, 523.25].forEach(f => tone(33.0, 2.4, f, 'sine', 0.12));
+    // Act 4 warm resolving chord (46.0s & 51.5s)
+    [196.0, 246.94, 293.66, 392.0].forEach(f => tone(46.0, 4.5, f, 'sine', 0.12));
+    [220.0, 277.18, 329.63, 440.0].forEach(f => tone(51.5, 3.5, f, 'sine', 0.14));
+
+    return { ac, stream: dest.stream };
+  }
+
+  let rafId = null;
+  function stopPlayback() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  }
+
+  function startPreview() {
+    stopPlayback();
+    const audio = buildAudioTrack();
+    const t0 = performance.now();
+    const tick = (now) => {
+      const t = (now - t0) / 1000;
+      if (t >= DURATION) {
+        renderFrame(DURATION);
+        statusText.textContent = `DONE · ${DURATION.toFixed(1)}s / ${DURATION.toFixed(1)}s`;
+        audio.ac.close();
+        return;
+      }
+      renderFrame(t);
+      statusText.textContent = `PLAYING · ${t.toFixed(1)}s / ${DURATION.toFixed(1)}s`;
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startExport() {
+    stopPlayback();
+    const audio = buildAudioTrack();
+    const vStream = canvas.captureStream(60);
+    const combined = new MediaStream([...vStream.getVideoTracks(), ...audio.stream.getAudioTracks()]);
+    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+      ? 'video/webm;codecs=vp9,opus'
+      : 'video/webm';
+    const rec = new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 10_000_000 });
+    const chunks = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = () => {
+      audio.ac.close();
+      const blob = new Blob(chunks, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `veklom-windows-60s-proof-${locale}.webm`;
+      a.click();
+      statusText.textContent = `EXPORTED · ${(blob.size / 1e6).toFixed(2)} MB`;
+    };
+    rec.start(250);
+    const t0 = performance.now();
+    const tick = (now) => {
+      const t = (now - t0) / 1000;
+      if (t >= DURATION) {
+        renderFrame(DURATION);
+        rec.stop();
+        return;
+      }
+      renderFrame(t);
+      statusText.textContent = `RECORDING 1080p · ${t.toFixed(1)}s / ${DURATION.toFixed(1)}s`;
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+  }
+
+  // Expose deterministic frame & headless export API for Playwright automation
+  window.__VEKLOM_STUDIO__ = {
+    DURATION,
+    setLocale: (l) => { locale = (l === 'fr-CA') ? 'fr-CA' : 'en-CA'; renderFrame(0); },
+    renderAt: (sec) => { renderFrame(Math.max(0, Math.min(DURATION, sec))); },
+    recordBase64: () => new Promise((resolve, reject) => {
+      try {
+        stopPlayback();
+        const audio = buildAudioTrack();
+        const vStream = canvas.captureStream(60);
+        const combined = new MediaStream([...vStream.getVideoTracks(), ...audio.stream.getAudioTracks()]);
+        const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+          ? 'video/webm;codecs=vp9,opus'
+          : (MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus' : 'video/webm');
+        const rec = new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 8_000_000 });
+        const chunks = [];
+        rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop = async () => {
+          try { audio.ac.close(); } catch {}
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          const buf = await blob.arrayBuffer();
+          const bytes = new Uint8Array(buf);
+          let bin = '';
+          const CHUNK = 0x8000;
+          for (let i = 0; i < bytes.length; i += CHUNK) {
+            bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+          }
+          resolve({ size: blob.size, mime, b64: btoa(bin) });
+        };
+        rec.onerror = reject;
+        rec.start(500);
+        const t0 = performance.now();
+        const tick = (now) => {
+          const t = (now - t0) / 1000;
+          if (t >= DURATION) {
+            renderFrame(DURATION);
+            setTimeout(() => rec.stop(), 120);
+            return;
+          }
+          renderFrame(t);
+          rafId = requestAnimationFrame(tick);
+        };
+        rafId = requestAnimationFrame(tick);
+      } catch (e) { reject(e); }
+    })
+  };
+
+  btnPreview.addEventListener('click', startPreview);
+  btnRecord.addEventListener('click', startExport);
+  btnLocale.addEventListener('click', () => {
+    locale = (locale === 'en-CA') ? 'fr-CA' : 'en-CA';
+    btnLocale.textContent = 'Locale: ' + locale.toUpperCase();
+    renderFrame(0);
+  });
+
+  // Initial poster frame (show Act 2 workflow hero at 0s if previewing, or Act 1 start)
+  const posterT = parseFloat(params.get('t') || '0');
+  renderFrame(isNaN(posterT) ? 0 : posterT);
+})();
+</script>
+</body>
+</html>

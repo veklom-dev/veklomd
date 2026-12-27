@@ -1,0 +1,23 @@
+﻿{
+  "shm_section_name": "Local\\veklom_shm_1df8667180a640fca1ebe8fc07290f4c",
+  "shm_bytes_mapped": 65728,
+  "cache_line_stride_bytes": 64,
+  "round_trips": 2000,
+  "shm_p50_us": 0.4,
+  "shm_p95_us": 0.6,
+  "shm_p99_us": 1.3,
+  "shm_min_us": 0.2,
+  "shm_max_us": 35244.5,
+  "throughput_events_per_sec": 22707.0,
+  "tcp_keepalive_baseline_p50_us": 3205.0,
+  "tcp_keepalive_baseline_p99_us": 16324.0,
+  "speedup_vs_tcp_p50_x": 8012.5,
+  "virtual_lock_pinned": true,
+  "page_fault_delta_during_bench": 1,
+  "watchdog_timeout_500ms_reset_ok": true,
+  "adaptive_spin_yields": 25,
+  "guard1_queue_1000_rejected_503": true,
+  "guard2_raii_cleanup_verified": true,
+  "guard3_unauth_access_denied_logged": 1,
+  "rcpt1329_decision_rule": "KEEP (p99 1.30 µs < 50 µs, 22707 events/sec, VirtualLock=true, pf_delta=1, watchdog=true, 64B-isolated=true)"
+}

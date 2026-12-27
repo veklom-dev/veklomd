@@ -1,0 +1,11 @@
+{
+  "servers": {
+    "veklom-sovereign-observer": {
+      "type": "stdio",
+      "command": "veklomd.exe",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}

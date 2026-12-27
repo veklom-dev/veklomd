@@ -1,0 +1,18 @@
+﻿{
+  "shm_section_name": "Local\\veklom_shm_8bc4422d3d894b6a9956dd69c1491f56",
+  "shm_bytes_mapped": 65664,
+  "round_trips": 2000,
+  "shm_p50_us": 0.3,
+  "shm_p95_us": 0.4,
+  "shm_p99_us": 0.5,
+  "shm_min_us": 0.1,
+  "shm_max_us": 5837.6,
+  "throughput_events_per_sec": 297858.0,
+  "tcp_keepalive_baseline_p50_us": 3205.0,
+  "tcp_keepalive_baseline_p99_us": 16324.0,
+  "speedup_vs_tcp_p50_x": 10683.3,
+  "guard1_queue_1000_rejected_503": true,
+  "guard2_raii_cleanup_verified": true,
+  "guard3_unauth_access_denied_logged": 1,
+  "rcpt1329_decision_rule": "KEEP (p99 0.50 µs < 50 µs, throughput 297858 events/sec > 1,000, 503-guard=true, RAII-cleanup=true)"
+}
