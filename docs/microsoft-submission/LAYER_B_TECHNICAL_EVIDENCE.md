@@ -8,10 +8,16 @@
 | :--- | :--- | :--- |
 | `veklomd/dist/veklomd-pillar5-dev-kit-v0.7.0.zip` | `17,193,597` bytes | `C75C195932C92C44A90C9F096F784557117D0C600CE6FBF6994007FC0747510C` |
 | `veklomd/target/release/veklomd.exe` (local GNU `v0.7.0`) | `3,876,864` bytes | `D3104EBAC7ACFE78F2E6803FACF029AB30E5B3E48CCE0C29F3D17C9656F335B4` |
-| `VEKLOM-VS2026-E2E-001/SHA256SUMS.txt` | `15` evidence files | Verified local manifest in `scratch/VEKLOM-VS2026-E2E-001/` |
+| `VEKLOM-VS2026-E2E-001/SHA256SUMS.txt` | `20` evidence files | Verified local manifest in `scratch/VEKLOM-VS2026-E2E-001/` (includes `01` & `02` VS 2026 screenshots + `2` `.mp4` screen recordings) |
+| `VEKLOM-UNIFIED-SESSION-001/unified-session-receipt.json` | Live `:47892` + `:47910` probe | `8EED4D8D6F9C8ED689CF740C5D5C2544CDCDC82CEF2830CD11BE9D4E5E556074` (`7/7 PASS`, MCP `2026-07-28`, `15` tools) |
+| `veklomd/docs/brand/png/SHA256SUMS.txt` | `14` RGBA PNG icons | `16, 24, 32, 48, 64, 128, 512 px` light & dark (synced to `agent-in-a-box/public/brand/png/`) |
+| CI `Release Build & Microsoft Artifact Signing` #6 (`v0.7.4` / `401f6e6`, run `52179306449`) | `1,824,636` bytes (Artifact `18004740152`) | `4ca40f3dc9464b249fe398e32068699094d6d4bee86d8ce3fd8c1c35f4b8909a` (`Success`, `3m 18s`) |
+| CI `VEKLOM Sovereign Windows CI` #6 (`main` / `401f6e6`, run `52179304277`) | `1,826,402` bytes (Artifact `18004055672`) | `1a54f9156a25fb5fd17ba7e9160889a199a08256cfb7cda82a0b6860b94c861f` (`Success`, `1m 54s`) |
 | CI `veklomd.exe` (`v0.7.3` / `d4a33c8`, MSVC `1.101.0`, `eastus2`) | inside Artifact `18002455004` | `BDD61D679C9441BC0D7770A6EF19AF7BDE74B0B4A5141BD34B2232C8D5174FD9` *(exact match with CI `SHA256SUMS.txt`)* |
 | CI Artifact ZIP `veklomd-windows-x64` (`ID 18002455004`) | `1,824,533` bytes | `b332e2083152f228d03ac93eb2e21db6fcd5e7aa329c3d89b40f5dc030fa8a79` |
 | CI Artifact ZIP `veklomd-windows-x64-ci` (`ID 18001981315`) | `1,826,255` bytes | `a371ce2718d98b71c554b25fe91bf6a065e16bed110fec665c4025b53ac51f95` |
+
+> *Note on `v0.7.4` CI Gate A/B & signing output:* `Gate A PASS: ebpf/veklom_lineage_probe.o compiled cleanly.` (strict `-O2 -Werror -Iebpf/sdk/build/native/include`); `Gate B SKIP: eBPF runtime (netsh ebpf) not installed on standard windows-latest runner.`; `SIGNING PENDING: AZURE_CLIENT_ID is not configured; artifact is UNSIGNED (build verified only).` / `Observed Status: NotSigned`.
 
 > *Note on distinct hashes:* `veklomd.exe` and the uploaded `.zip` archive are different files and therefore have different SHA-256 digests. Both are preserved above.
 
@@ -49,7 +55,7 @@ Raw local report saved at `docs/microsoft-submission/doctor_probook_g8_report.js
 | **Microsoft Entra ID** | Local Win32 `AuthzAccessCheck` token/DACL reconciliation | Live Entra token / Conditional Access integration |
 
 ## 4. Documented Limitations & Open External Gates
-1. **Interactive Visual Studio 2026 GUI**: Copilot Chat MCP selection, UI screenshots, VS restart, and Windows reboot recovery are **NOT RUN**.
+1. **Interactive Visual Studio 2026 GUI (`VEKLOM-VS2026-E2E-001`)**: Gates 1–2 are **PASS** with screenshots (`01-visual-studio-ready.png`, `02-mcp-tools-discovered.png`); Copilot registered `mcp_VeklomGateway_veklom_seked_evaluate_f50279a633525395` and returned an exact 14-field match (`EnforcementMode: "STANDARD_CERA_SLORA_INFERENCE"`). Expanded tool-call card screenshot (`03`), negative auth test (`04`), separate receipt check (Gate 5), and VS restart (`06`) remain open.
 2. **Authenticode / Smart App Control**: Local unsigned debug binaries and `vpk.exe` are blocked by Smart App Control; CI signing (`Azure.CodeSigning.Dlib.dll`) is required for distribution.
 3. **Thermal & Silicon Baseline**: Prior 33-sample benchmark was under heavy contention (`99.77%` CPU, `30 MB` min free RAM). Clean post-reboot idle HWiNFO64 Sensors CSV (watts / °C) and F10 BIOS Intel GNA 2.0 remain open.
 4. **VBS Enclave Execution & eBPF `.sys`**: Model execution inside a VBS enclave is **false**; `ebpf/veklom_lineage_probe.o` compiles with Clang `23.1.7`, but `bpf2c`/WDK `.sys` signing & PREVAIL runtime loading remain open.
