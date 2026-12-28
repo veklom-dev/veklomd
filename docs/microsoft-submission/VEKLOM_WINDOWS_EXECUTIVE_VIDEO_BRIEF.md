@@ -1,7 +1,7 @@
 # VEKLOM for Windows — Executive Pitch Video Script & Storyboard (~2:45)
 
 **Target Audience:** Microsoft Partner / Security / MISA Evaluators  
-**Core Framing:** *VEKLOM helps regulated enterprises adopt AI capabilities they might otherwise delay or restrict, while preserving and strengthening their existing investment in Windows, Azure, and Microsoft security.*  
+**Core Framing:** *VEKLOM CapabilityOS separates AI intent, consequence authorization (CAPPO), bounded execution, and durable evidence through explicitly assigned system responsibilities — complementing Windows, Azure, and Microsoft security.*  
 **Tone:** Calm, grounded, technical honesty — **show real verified output, never overclaim unverified items.**
 
 ---
@@ -16,7 +16,7 @@
 ### Scene 2 — Native to Windows, Never Replacing It (0:25 – 0:55)
 - **Visual:** Layered diagram showing **Windows 11 Primitives** on the bottom (NTFS File ID / USN Journal, `AuthzAccessCheck`, Windows Search `SystemIndex`, TPM 2.0 PCP/WBCL, `GlobalMemoryStatusEx` / `GetSystemTimes`) with **VEKLOM (`veklomd`)** wrapping them cleanly above. Zero custom kernel hacks.
 - **Narration:**
-  > "Instead of bolting another heavy overlay onto Windows or replacing Microsoft's stack, VEKLOM is built natively on primitives Windows already ships — NTFS USN delta tracking, Win32 Authz token checks, Windows Search parity, TPM 2.0 platform attestation, and unprivileged OS resource telemetry. Your existing Windows, Defender, Sentinel, and Entra investments stay in charge."
+  > "Instead of bolting another heavy overlay onto Windows or replacing Microsoft's stack, VEKLOM is built natively on primitives Windows already ships — NTFS USN delta tracking, Win32 Authz token checks, Windows Search parity, TPM 2.0 provider availability (with hardware-backed attestation pending), and unprivileged OS resource telemetry. CAPPO remains the sole designated consequence authority, while your existing Windows, Defender, Sentinel, and Entra investments stay in charge."
 
 ### Scene 3 — Real Verified Proof on Bare Metal (0:55 – 1:40)
 - **Visual:** Real terminal / JSON recording on HP ProBook 440 G8 (`i5-1135G7`, `16 GB` DDR4, Windows 11 Pro `26H2`):
@@ -28,19 +28,19 @@
   > "Every claim here was tested live on a standard 16 GB HP ProBook 440 G8. When Windows ran down to 30 megabytes of free RAM under heavy CPU load, our pre-inference Resource Admission Gate didn't crash the laptop or pretend it succeeded — it blocked unsuitable execution fail-closed and recovered cleanly without a reboot. We also separate platform capability from per-request workload execution, so we never overstate what's verified."
 
 ### Scene 4 — Zero-Friction Developer Experience (1:40 – 2:05)
-- **Visual:** `ResonantGenesis.NativeSdk` built with Visual Studio Professional 2026 MSBuild + `C:\Users\veklom\.mcp.json` + one-click `LAUNCH_AGENT_IN_A_BOX.cmd` + `VEKLOM-VS2026-E2E-001` headless JSON-RPC call (`veklom_seked_evaluate`). *(Note: insert real VS 2026 Copilot Chat screenshots `01–06` here once captured.)*
+- **Visual:** `ResonantGenesis.NativeSdk` built with Visual Studio Professional 2026 MSBuild + `C:\Users\veklom\.mcp.json` + one-click `LAUNCH_AGENT_IN_A_BOX.cmd` + real **Visual Studio 2026 Copilot Chat screenshots (`01`–`06`)** showing `VeklomGateway` discovery, `veklom_seked_evaluate`, `veklom_validate_contract` (`kernel.driver.load` → `CONTRACT_API_VIOLATION`, `475.4 µs` tool-reported), and post-restart persistence (**`VEKLOM-VS2026-E2E-001` Gates `1, 2, 3, 4, 6 PASS`**).
 - **Narration:**
   > "For developers, setup is one global `.mcp.json` and one launcher. Zero port collisions, zero config sprawl, and machine-readable receipts verified with SHA-256 tamper detection."
 
 ### Scene 5 — Honest Boundaries & The Ask (2:05 – 2:45)
-- **Visual:** Split screen: **Verified Today (Local Windows 11)** vs. **Open Validation Gates** (interactive VS 2026 Copilot Chat screenshots, CI Authenticode / Azure Trusted Signing for Smart App Control, live Microsoft Sentinel/MDE/Entra tenant connectors, clean 2nd host, post-reboot idle HWiNFO64 CSV). Close on **3-Step Ask**.
+- **Visual:** Split screen: **Verified Today (Local Windows 11)** — including VS 2026 Copilot Chat Gates `1, 2, 3, 4, 6 PASS`, `doctor --json`, and `VEKLOM-RAG-ATP-001` — vs. **Open Validation Gates** (independent cryptographic receipt verification / Gate 5, hardware-backed TPM attestation, CI Authenticode signing for Smart App Control, live Microsoft Sentinel/MDE/Entra tenant connectors, clean 2nd host, post-reboot idle HWiNFO64 CSV). Close on **Program Sequencing Ask**.
 - **Narration:**
   > "We're transparent about what's still ahead: CI code-signing for Smart App Control, connecting our local Sentinel, Defender, and Entra schemas to live Microsoft tenants, and running a clean second-host check. We're not asking Microsoft to waive eligibility or take over our sales. We're asking for an early technical and program eligibility assessment — and the chance to prove this in one narrowly scoped pilot with a single regulated customer. Thank you."
 
 ---
 
 ## Recording Checklist (Before Sending)
-- [ ] Capture VS 2026 Copilot Chat `01`–`06` screenshots (`VEKLOM-VS2026-E2E-001/screenshots/`) and splice into Scene 4.
+- [x] VS 2026 Copilot Chat `01`–`06` screenshots captured & indexed (`VEKLOM-VS2026-E2E-001/screenshots/`, Gates `1, 2, 3, 4, 6 PASS`).
 - [ ] Record real terminal capture of `WINDOWS_READINESS_RUNBOOK.ps1` and `VEKLOM-RAG-ATP-001` output.
-- [ ] Attach `LAYER_A_EXECUTIVE_INTRODUCTION.md`, `LAYER_B_TECHNICAL_EVIDENCE.md`, `LAYER_C_COMMERCIAL_PROPOSAL.md`, and `SHA256SUMS.txt`.
-- [ ] Never claim: VBS enclave model execution, loaded eBPF `.sys` driver, live MISA membership, live Sentinel/MDE tenant ingestion, or zero bottlenecks until verified live.
+- [ ] Attach `LAYER_A`, `LAYER_B`, `LAYER_C`, `LAYER_D`, `CAPABILITY_OS_CANONICAL_REFERENCE.md`, and `VEKLOM_MICROSOFT_SUBMISSION_V1_SHA256SUMS.txt`.
+- [ ] Never claim: VBS enclave model execution, hardware-backed TPM attestation, loaded eBPF `.sys` driver, live MISA membership, live Sentinel/MDE tenant ingestion, or zero bottlenecks until verified live.

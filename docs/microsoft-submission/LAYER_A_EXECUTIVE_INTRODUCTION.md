@@ -9,15 +9,20 @@ Regulated organizations (banking, public sector, healthcare, critical infrastruc
 VEKLOM aims to reduce governance-related barriers to enterprise AI adoption, potentially enabling additional workloads across Windows, Azure, and Microsoft's developer ecosystem. Rather than replacing Windows, Azure, Defender, Sentinel, or Entra, VEKLOM adds a complementary governed execution and evidence layer built on native Windows operating-system capabilities.
 
 ## 3. Proposed Solution — CapabilityOS: Governed AI Execution Infrastructure
-**CapabilityOS** is VEKLOM's governed execution architecture, designed around **`Mount → Authority → Execute → Evidence`**. It separates AI-generated intent from execution authority through explicit capability contracts, bounded resource admission, and verifiable evidence records — applying strictly to execution paths mediated by CapabilityOS (not operations bypassing its boundary):
+**VEKLOM CapabilityOS separates AI intent, consequence authorization, bounded execution, and durable evidence through explicitly assigned system responsibilities. Its Windows-native integration demonstrates selected mechanisms today, while complete enforcement and independent assurance remain subject to further validation.**
 
-| Component | Role |
+Designed around **`Mount → Authority → Execute → Evidence`**, CapabilityOS separates architectural roles so no single model or connector grants itself authority *(applies strictly to mediated execution paths — architectural design is distinct from enforcement paths actually tested)*:
+
+| Component | Canonical Role |
 | :--- | :--- |
-| **CapabilityOS** | Governing execution architecture (`Mount → Authority → Execute → Evidence`) |
+| **CAPPO** | **Sole designated consequence authority** (`CapabilityLease` issuance) |
+| **`cAPI` / Covenant** | Connection, discovery, and integration (**not** consequence authority) |
+| **Lockerphycer** | Secret protection and execution containment (**not** authority) |
+| **Gnomledger / PGL** | Durable tamper-evident execution evidence (**not** permission) |
+| **SEKED** | Separate policy-evaluation input (**not** a second consequence authority) |
 | **`veklomd`** | Windows-native daemon and operating-system integration |
 | **`VeklomGateway`** | MCP / API integration boundary for developer environments |
 | **`Agent In A Box` / `Command Factory`** | Complementary creative studio and operational telemetry interfaces |
-| **`Gnom` & receipt infrastructure** | Tamper-evident evidence and receipt layer |
 
 Unlike a monitoring dashboard that only reports what happened, CapabilityOS participates in the execution decision itself — evaluating who is requesting the action, which resource is accessed, what capability applies, what limits govern it, and what evidence records the outcome.
 
