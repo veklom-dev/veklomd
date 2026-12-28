@@ -5,7 +5,8 @@
 ## 1. Three-Tier Linux Evidence Matrix
 | Capability / Gate | Linux Userspace | WSL2 (`Ubuntu 24.04.5 LTS`) | Native Bare-Metal Linux |
 | :--- | :--- | :--- | :--- |
-| **`veklomd` Rust build (`x86_64-unknown-linux-gnu`)** | CI workflow added (`.github/workflows/linux-ci.yml`) — run pending push | Source present; `windows` deps gated by `cfg(windows)` | **PENDING** |
+| **`veklomd` Rust build (`x86_64-unknown-linux-gnu`)** | **`PASS` on `ubuntu-latest`** (`Ubuntu 26.04.1 LTS`, kernel `7.0.0-1024-azure`, `0` compile/linker errors, `58s`, run `52263475023`) | Source present; `windows` deps gated by `cfg(windows)` | **PENDING** |
+| **`veklomd` cross-platform Rust unit tests** | **`34 / 34 PASS`** in `0.33s` (`5` Windows-only tests skipped in updated `linux-ci.yml`) | Not run in WSL2 | **PENDING** |
 | **`terminalclicurrent` (`uacpv4-control-plane`)** | **`49 / 49 PASS`**, `tsc --noEmit` `0` errors (`1,588 ms`) | Live on `:4400` (`https://terminal.veklom.com/` HTTP 200) | **PENDING** |
 | **CapabilityOS RC1.1 Cleanroom (`13` containers)** | N/A | Brought up cleanly (`docker-compose.rc1-frozen.yml`, `Docker 29.1.3`, `cgroup2fs`) | **PENDING** |
 | **`/dev/kvm` node** | Runner-dependent (logged in `linux-ci.yml`) | **Measured PRESENT** (`crw-rw---- 1 root kvm 10, 232 /dev/kvm`) | **PENDING** *(WSL2 KVM ≠ native bare-metal equivalence)* |
