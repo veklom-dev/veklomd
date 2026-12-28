@@ -1,7 +1,7 @@
 # VEKLOM for Windows — Executive Pitch Video Script & Storyboard (~2:45)
 
 **Target Audience:** Microsoft Partner / Security / MISA Evaluators  
-**Core Framing:** *VEKLOM CapabilityOS separates AI intent, consequence authorization (CAPPO), bounded execution, and durable evidence through explicitly assigned system responsibilities — complementing Windows, Azure, and Microsoft security.*  
+**Core Framing:** *AI proposes. CapabilityOS governs. Windows executes through its existing capabilities. Evidence records the outcome.*  
 **Tone:** Calm, grounded, technical honesty — **show real verified output, never overclaim unverified items.**
 
 ---
@@ -14,7 +14,7 @@
   > "Regulated organizations in banking, government, healthcare, and critical infrastructure want to deploy more AI on Windows. What stops them isn't model intelligence — it's proving *what* ran, *under whose authority*, and *whether the machine can safely execute it* without destabilizing the endpoint."
 
 ### Scene 2 — Native to Windows, Never Replacing It (0:25 – 0:55)
-- **Visual:** Layered diagram showing **Windows 11 Primitives** on the bottom (NTFS File ID / USN Journal, `AuthzAccessCheck`, Windows Search `SystemIndex`, TPM 2.0 PCP/WBCL, `GlobalMemoryStatusEx` / `GetSystemTimes`) with **VEKLOM (`veklomd`)** wrapping them cleanly above. Zero custom kernel hacks.
+- **Visual:** Clean architecture spine across the top: **`AI Intent → cAPI → CAPPO Authorization → Bounded Execution → GnomLedger Evidence`**. Underneath, show **Windows 11 Primitives** supporting the execution environment (`NTFS File ID / USN Journal`, `AuthzAccessCheck`, Windows Search `SystemIndex`, TPM 2.0 provider, `GlobalMemoryStatusEx` / `GetSystemTimes`). Zero custom kernel hacks.
 - **Narration:**
   > "Instead of bolting another heavy overlay onto Windows or replacing Microsoft's stack, VEKLOM is built natively on primitives Windows already ships — NTFS USN delta tracking, Win32 Authz token checks, Windows Search parity, TPM 2.0 provider availability (with hardware-backed attestation pending), and unprivileged OS resource telemetry. CAPPO remains the sole designated consequence authority, while your existing Windows, Defender, Sentinel, and Entra investments stay in charge."
 
@@ -25,22 +25,25 @@
   3. **Port Discipline & Live Probe**: `11434` Ollama · `47892` VeklomGateway (`VEKLOM Ready: Hardware-Assisted`) · `47891` `veklomd` · `47900` Command Factory · `5000` Skies.
   4. **Agent In A Box (`MCP 2026-07-28`)**: `114 / 114` tests PASS, `safeOutboundFetch` SSRF guard (`4/4` blocked HTTP `400`), `server/discover` + `structuredContent` across all `15` tools, live `VEKLOM-UNIFIED-SESSION-001` loop (`Create → Control → Verify → Improve`).
 - **Narration:**
-  > "Every claim here was tested live on a standard 16 GB HP ProBook 440 G8. When Windows ran down to 30 megabytes of free RAM under heavy CPU load, our pre-inference Resource Admission Gate didn't crash the laptop or pretend it succeeded — it blocked unsuitable execution fail-closed and recovered cleanly without a reboot. We also separate platform capability from per-request workload execution, so we never overstate what's verified."
+  > "Every claim here was tested live on a standard 16 GB HP ProBook 440 G8. Under severe resource contention, VEKLOM's admission gate rejected requests that exceeded configured limits and subsequently permitted execution when the test conditions recovered. We also separate platform capability from per-request workload execution, so we never overstate what's verified."
 
 ### Scene 4 — Zero-Friction Developer Experience (1:40 – 2:05)
 - **Visual:** `ResonantGenesis.NativeSdk` built with Visual Studio Professional 2026 MSBuild + `C:\Users\veklom\.mcp.json` + one-click `LAUNCH_AGENT_IN_A_BOX.cmd` + real **Visual Studio 2026 Copilot Chat screenshots (`01`–`06`)** showing `VeklomGateway` discovery, `veklom_seked_evaluate`, `veklom_validate_contract` (`kernel.driver.load` → `CONTRACT_API_VIOLATION`, `475.4 µs` tool-reported), and post-restart persistence (**`VEKLOM-VS2026-E2E-001` Gates `1, 2, 3, 4, 6 PASS`**).
 - **Narration:**
-  > "For developers, setup is one global `.mcp.json` and one launcher. Zero port collisions, zero config sprawl, and machine-readable receipts verified with SHA-256 tamper detection."
+  > "For developers, setup is one global `.mcp.json` and one launcher. Zero port collisions, zero config sprawl, and machine-readable execution records with demonstrated SHA-256 integrity checks, while independent cryptographic receipt verification remains pending."
 
 ### Scene 5 — Honest Boundaries & The Ask (2:05 – 2:45)
-- **Visual:** Split screen: **Verified Today (Local Windows 11)** — including VS 2026 Copilot Chat Gates `1, 2, 3, 4, 6 PASS`, `doctor --json`, and `VEKLOM-RAG-ATP-001` — vs. **Open Validation Gates** (independent cryptographic receipt verification / Gate 5, hardware-backed TPM attestation, CI Authenticode signing for Smart App Control, live Microsoft Sentinel/MDE/Entra tenant connectors, clean 2nd host, post-reboot idle HWiNFO64 CSV). Close on **Program Sequencing Ask**.
+- **Visual:** Split screen kept visible throughout Scene 5: **Verified Today (Local Windows 11)** (VS 2026 Copilot Chat Gates `1, 2, 3, 4, 6 PASS`, `doctor --json`, `VEKLOM-RAG-ATP-001`, local integration schemas and harnesses) vs. **Open Validation Gates** (**Live Microsoft tenant integrations: Not yet demonstrated** — Sentinel, Defender, Entra, Security Copilot; independent cryptographic receipt verification / Gate 5; hardware-backed TPM attestation; CI Authenticode signing; clean 2nd host; post-reboot idle HWiNFO64 CSV). Close on **Program Sequencing Ask**.
 - **Narration:**
   > "We're transparent about what's still ahead: CI code-signing for Smart App Control, connecting our local Sentinel, Defender, and Entra schemas to live Microsoft tenants, and running a clean second-host check. We're not asking Microsoft to waive eligibility or take over our sales. We're asking for an early technical and program eligibility assessment — and the chance to prove this in one narrowly scoped pilot with a single regulated customer. Thank you."
 
 ---
 
 ## Recording Checklist (Before Sending)
-- [x] VS 2026 Copilot Chat `01`–`06` screenshots captured & indexed (`VEKLOM-VS2026-E2E-001/screenshots/`, Gates `1, 2, 3, 4, 6 PASS`).
-- [ ] Record real terminal capture of `WINDOWS_READINESS_RUNBOOK.ps1` and `VEKLOM-RAG-ATP-001` output.
+- [x] Visual Studio screenshots captured and indexed, according to the recorded acceptance package (`VEKLOM-VS2026-E2E-001/screenshots/`).
+- [ ] Independently inspect the recorded Visual Studio restart sequence.
+- [ ] Record final Windows readiness and resource admission demonstrations.
+- [ ] Complete the final video edit.
+- [ ] Verify all video claims against the frozen evidence package.
 - [ ] Attach `LAYER_A`, `LAYER_B`, `LAYER_C`, `LAYER_D`, `CAPABILITY_OS_CANONICAL_REFERENCE.md`, and `VEKLOM_MICROSOFT_SUBMISSION_V1_SHA256SUMS.txt`.
 - [ ] Never claim: VBS enclave model execution, hardware-backed TPM attestation, loaded eBPF `.sys` driver, live MISA membership, live Sentinel/MDE tenant ingestion, or zero bottlenecks until verified live.
