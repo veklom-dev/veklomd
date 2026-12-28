@@ -1,12 +1,14 @@
 {
   "probe_id": "VEKLOM-WSL2-UBUNTU-PROBE-001",
-  "captured_at": "2026-12-28T04:08:50-05:00",
+  "captured_at": "2026-12-28T05:13:02-05:00",
   "evidence_category": "WSL2_EXECUTION_NOT_NATIVE_BARE_METAL",
   "host_os": "Windows 11 Pro Build 26300.10253 (26H2)",
   "distro_name": "Ubuntu",
   "distro_version": "24.04.5 LTS (Noble Numbat)",
   "architecture": "x86_64",
-  "kernel": "3.6.10-5a1665c8.x86_64",
+  "kernel_raw_uname_a": "Linux DESKTOP-82OM713 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+  "kernel_release": "6.18.58.1-microsoft-standard-WSL2",
+  "kernel_reconciliation_note": "Earlier 3.6.10-5a1665c8.x86_64 string resulted from PowerShell double-quoted subshell expansion; corrected using raw uname -a and /proc/version.",
   "cgroup_filesystem": "cgroup2fs",
   "docker_version": "29.1.3, build 29.1.3-0ubuntu3~24.04.2",
   "dev_kvm": {
@@ -22,17 +24,17 @@
     "present": false,
     "note": "ABSENT inside WSL2 Ubuntu 24.04 guest."
   },
+  "pku_probe": {
+    "pku_ospke_flags": "ABSENT",
+    "mprotect_2x_p50_ns": 2285,
+    "mprotect_2x_p99_ns": 8071,
+    "mprotect_2x_max_ns": 596900,
+    "pkey_alloc_errno": "28 (ENOSPC)",
+    "note": "Intel PKU was unavailable to the tested WSL2 guest. The precise cause requires additional host and virtualization capability evidence."
+  },
   "rc1_cleanroom_compose": {
     "file": "docker-compose.rc1-frozen.yml",
     "containers_total": 13,
-    "services_exposed": {
-      "veklom-vlink": "127.0.0.1:3000",
-      "veklom-frontend": "127.0.0.1:3002",
-      "veklom-capi": "127.0.0.1:3003",
-      "veklom-gnomledger": "127.0.0.1:8001",
-      "veklom-cappo": "127.0.0.1:8002",
-      "veklom-lockerphycer": "127.0.0.1:8092"
-    },
-    "one_shot_migration": "veklom-lockerphycer-schema (exited exit=0)"
+    "source": "Parsed directly from docker-compose.rc1-frozen.yml + prior live compose up output"
   }
 }
