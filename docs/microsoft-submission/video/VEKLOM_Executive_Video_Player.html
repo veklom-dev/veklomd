@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<title>VEKLOM CapabilityOS — Microsoft Executive Presentation</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #070C12; color: #F8FAFC; font-family: 'Segoe UI', system-ui, sans-serif; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+  .stage { position: relative; width: min(96vw, 1520px); aspect-ratio: 16 / 9; background: #0B1219; border: 1px solid #26384A; border-radius: 12px; overflow: hidden; box-shadow: 0 24px 80px rgba(0,0,0,0.65); }
+  .stage img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .captions { position: absolute; left: 5%; right: 5%; bottom: 8%; background: rgba(7, 12, 18, 0.88); border: 1px solid rgba(34, 211, 238, 0.35); border-radius: 10px; padding: 14px 22px; font-size: clamp(13px, 1.2vw, 19px); line-height: 1.4; text-align: center; backdrop-filter: blur(6px); }
+  .bar { margin-top: 14px; display: flex; gap: 10px; align-items: center; width: min(96vw, 1520px); }
+  button { background: #121C27; color: #F8FAFC; border: 1px solid #26384A; padding: 9px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; }
+  button:hover { border-color: #22D3EE; color: #22D3EE; }
+  button.primary { background: #0B4F6C; border-color: #22D3EE; }
+  .progress { flex: 1; height: 6px; background: #121C27; border-radius: 4px; overflow: hidden; border: 1px solid #26384A; }
+  .fill { height: 100%; width: 0%; background: #22D3EE; transition: width 0.3s ease; }
+  .status { font-size: 13px; color: #94A3B8; min-width: 140px; text-align: right; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <img id="slide" src="scene-01-problem.png" alt="VEKLOM Executive Scene">
+  <div class="captions" id="caption">Click Play to start the narrated 5-scene VEKLOM CapabilityOS executive presentation.</div>
+</div>
+<div class="bar">
+  <button id="prev">Prev</button>
+  <button id="play" class="primary">Play with Voice</button>
+  <button id="stop">Stop</button>
+  <button id="next">Next</button>
+  <div class="progress"><div class="fill" id="fill"></div></div>
+  <div class="status" id="status">Scene 1 / 5</div>
+</div>
+<script>
+const SCENES = [
+  {
+    img: "scene-01-problem.png",
+    text: "Regulated organizations in banking, government, healthcare, and critical infrastructure want to deploy more AI on Windows. What stops them isn't model intelligence — it's proving what ran, under whose authority, and whether the machine can safely execute it without destabilizing the endpoint."
+  },
+  {
+    img: "scene-02-architecture.png",
+    text: "Instead of bolting another heavy overlay onto Windows or replacing Microsoft's stack, VEKLOM is built natively on primitives Windows already ships — NTFS USN delta tracking, Win32 Authz token checks, Windows Search parity, TPM 2.0 provider availability with hardware-backed attestation pending, and unprivileged OS resource telemetry. CAPPO remains the sole designated consequence authority, while your existing Windows, Defender, Sentinel, and Entra investments stay in charge."
+  },
+  {
+    img: "scene-03-evidence.png",
+    text: "Every claim here was tested live on a standard 16 gigabyte HP ProBook 440 G8. Under severe resource contention, VEKLOM's admission gate rejected requests that exceeded configured limits and subsequently permitted execution when the test conditions recovered. We also separate platform capability from per-request workload execution, so we never overstate what's verified."
+  },
+  {
+    img: "scene-04-copilot-mcp.png",
+    text: "For developers, setup is one global .mcp.json and one launcher. Zero port collisions, zero config sprawl, and machine-readable execution records with demonstrated SHA-256 integrity checks, while independent cryptographic receipt verification remains pending."
+  },
+  {
+    img: "scene-05-boundaries-ask.png",
+    text: "We're transparent about what's still ahead: CI code-signing for Smart App Control, connecting our local Sentinel, Defender, and Entra schemas to live Microsoft tenants, and running a clean second-host check. We're not asking Microsoft to waive eligibility or take over our sales. We're asking for an early technical and program eligibility assessment — and the chance to prove this in one narrowly scoped pilot with a single regulated customer. Thank you."
+  }
+];
+let idx = 0, playing = false;
+const slideEl = document.getElementById('slide');
+const capEl = document.getElementById('caption');
+const fillEl = document.getElementById('fill');
+const statusEl = document.getElementById('status');
+
+function show(i) {
+  idx = (i + SCENES.length) % SCENES.length;
+  slideEl.src = SCENES[idx].img;
+  capEl.textContent = SCENES[idx].text;
+  fillEl.style.width = `${((idx + 1) / SCENES.length) * 100}%`;
+  statusEl.textContent = `Scene ${idx + 1} / ${SCENES.length}`;
+}
+
+function speakCurrent() {
+  if (!playing) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(SCENES[idx].text);
+  u.lang = 'en-CA';
+  u.rate = 1.0;
+  u.onend = () => {
+    if (!playing) return;
+    if (idx < SCENES.length - 1) {
+      setTimeout(() => { show(idx + 1); speakCurrent(); }, 700);
+    } else {
+      playing = false;
+      document.getElementById('play').textContent = 'Replay';
+    }
+  };
+  window.speechSynthesis.speak(u);
+}
+
+document.getElementById('play').onclick = () => {
+  if (idx === SCENES.length - 1 && !playing) show(0);
+  playing = true;
+  document.getElementById('play').textContent = 'Playing...';
+  speakCurrent();
+};
+document.getElementById('stop').onclick = () => {
+  playing = false;
+  window.speechSynthesis.cancel();
+  document.getElementById('play').textContent = 'Play with Voice';
+};
+document.getElementById('prev').onclick = () => { window.speechSynthesis.cancel(); show(idx - 1); if (playing) speakCurrent(); };
+document.getElementById('next').onclick = () => { window.speechSynthesis.cancel(); show(idx + 1); if (playing) speakCurrent(); };
+show(0);
+</script>
+</body>
+</html>
