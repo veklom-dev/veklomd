@@ -268,6 +268,16 @@ pub fn evaluate_effective_authority(path: &Path) -> EffectiveAuthorityReport {
 mod tests {
     use super::*;
 
+    #[cfg(not(windows))]
+    #[test]
+    fn unavailable_win32_authz_grants_no_rights() {
+        let rep = evaluate_effective_authority(Path::new("."));
+        assert!(!rep.authz_evaluated);
+        assert_eq!(rep.granted_access_mask, 0);
+        assert!(!rep.can_read_data && !rep.can_write_data && !rep.can_delete && !rep.can_write_dac);
+    }
+
+    #[cfg(windows)]
     #[test]
     fn test_live_authz_effective_rights_on_temp_file() {
         let base_dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target");

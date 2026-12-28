@@ -79,10 +79,11 @@ enum Commands {
     Dedupe,
     /// Seal the current Invariant 5 state root inside hardware TPM 2.0 via Windows CNG (PCPKsp.dll)
     TpmCheckpoint,
-    /// Evaluate a 60-second fail-closed CAPPO pre-execution lease for a file path
+    /// Diagnostic only. Does not grant execution. Returns nonzero on denial.
     LeaseCheck {
         path: PathBuf,
         #[arg(long)]
+        /// Deprecated. Requests to override policy are denied.
         allow_external_s17: bool,
     },
     /// Inspect local Ollama models (127.0.0.1:11434) against the 16 GB RAM 4B Q4 ceiling & live RAM gate
@@ -453,8 +454,8 @@ fn run(cli: Cli) -> Result<(), String> {
                     serde_json::to_string_pretty(&receipt).map_err(|e| e.to_string())?
                 );
             } else {
-                println!("VEKLOM CAPPO Lease: {:?}", receipt.decision);
-                println!("  Lease ID:      {} (TTL {}s)", receipt.lease_id, receipt.ttl_seconds);
+                println!("VEKLOM local assessment: {:?}", receipt.decision);
+                println!("  Assessment: {} (local checks passed: {})", receipt.assessment_id, receipt.local_checks_passed);
                 println!("  Target:        {}", receipt.target_path);
                 println!("  CAPI Owner:    {} ({})", receipt.owner_account, receipt.owner_sid);
                 println!("  BLAKE3 Valid:  {} | Lineage Valid: {}", receipt.blake3_verified, receipt.lineage_valid);
@@ -1122,13 +1123,21 @@ mod integration_tests {
         assert!(verify.lineage_valid);
         assert!(verify.disk_mismatches.is_empty());
 
-        // Test CAPI authority + CAPPO 60s execution lease (ALLOW verified asset, DENY unregistered shadow file)
+        // Neither a registered asset nor a shadow file confers execution authority
         let first_asset = db.query_assets(None, Some("skill"), 1).expect("query skill").pop().expect("at least 1 skill");
         let auth = ntfs::get_file_authority(Path::new(&first_asset.path));
         println!("CAPI Authority: account={} | sid={} | dacl_present={}", auth.owner_account, auth.owner_sid, auth.dacl_present);
-        let allow_lease = cappo::evaluate_cappo_lease(&db, &cbor_path, Path::new(&first_asset.path), false).expect("lease allow");
-        println!("CAPPO Lease (Verified Skill): decision={:?} | ttl={}s | reasons={:?}", allow_lease.decision, allow_lease.ttl_seconds, allow_lease.reasons);
-        assert_eq!(allow_lease.decision, cappo::LeaseDecision::Allow);
+        let assessment = cappo::evaluate_cappo_lease(&db, &cbor_path, Path::new(&first_asset.path), false).expect("local assessment");
+        println!("CAPPO Lease (Verified Skill): decision={:?} | ttl={}s | reasons={:?}", assessment.decision, assessment.ttl_seconds, assessment.reasons);
+        assert!(assessment.local_checks_passed);
+        assert_eq!(assessment.decision, cappo::LeaseDecision::Deny);
+        assert_eq!(assessment.authority_state, cappo::AuthorityState::OutcomeUnknown);
+        assert!(!assessment.execution_authorized);
+        assert!(assessment.lease_id.is_none() && assessment.expires_at.is_none());
+        assert_eq!(assessment.ttl_seconds, 0);
+        let override_attempt = cappo::evaluate_cappo_lease(&db, &cbor_path, Path::new(&first_asset.path), true).unwrap();
+        assert!(!override_attempt.local_checks_passed);
+        assert_eq!(override_attempt.decision, cappo::LeaseDecision::Deny);
 
         let shadow_file = tmp.join("unregistered_shadow.md");
         std::fs::write(&shadow_file, "unregistered shadow skill").unwrap();

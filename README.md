@@ -80,3 +80,13 @@ client.close();
 | **Typed SDK + Wire Test** | [`sdk/veklom-client.mjs`](sdk/veklom-client.mjs) / [`.d.ts`](sdk/veklom-client.d.ts) | Zero-dependency ESM/TS client with `veklomd.session.json` auto-discovery (`1/1` live protocol test) |
 | **Visual Studio 2026 Sidecar** | [`visual-studio/.mcp.json`](visual-studio/.mcp.json) / [`README.md`](visual-studio/README.md) | Portable drop-in read-only MCP sidecar for Visual Studio 2026 / Copilot Agent Mode |
 | **Public Windows CI** | [`.github/workflows/windows-ci.yml`](.github/workflows/windows-ci.yml) | Reproducible `windows-latest` build (`-D warnings`), Rust + SDK tests, and live evaluator run |
+
+## Local authority diagnostics and Windows deployment
+
+The local lease-check command and veklom_evaluate_lease MCP tool report asset integrity only. This is a breaking change for clients that expected an Allow decision, issue time or usable lease identifier. A matching file returns local_checks_passed=true, authority_state=OutcomeUnknown, decision=Deny, execution_authorized=false, lease_id=null and ttl_seconds=0. A failed check reports Denied or a tool error. The CLI exits nonzero on denial. Use the exact registered path. MCP accepts only path. The deprecated CLI policy override always fails.
+
+Only CAPPO may issue a CapabilityLease. Do not turn an assessment ID, file digest, ownership field, receipt or local check result into permission.
+
+For Windows setup use PowerShell 7.5+ and keep Deployment.ps1 beside both scripts. Supply -BinaryPath pointing at an approved, access-controlled signed build, -ApprovedSha256 and -PublisherThumbprint from independent release records. Both scripts accept -DryRun to preview paths without validating or installing the binary. Use -WatchRoot with a specific directory for register-task.ps1. Never point it at a volume root. Test scripts/Test-Deployment.ps1 before installation.
+
+Close clients before editing their settings. install-mcp.ps1 expects ordinary JSON and may reformat it. It updates each client separately and keeps a sibling .tmp.bak copy of existing configurations. Treat backups as sensitive. On partial failure check each client, restore the matching backup only if no intervening edits occurred, or remove just the newly added veklomd entry. For task removal follow docs/CLEAN_MACHINE_ACCEPTANCE_CHECKLIST.md.

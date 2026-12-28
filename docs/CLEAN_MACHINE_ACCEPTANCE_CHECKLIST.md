@@ -17,4 +17,4 @@ This checklist defines the reproducible acceptance gates required to qualify a r
 - [ ] **Zero-Config OpenAI Sanctuary**: `node .\eval\verify-openai-sanctuary.mjs` verifies `/health`, `/v1/models`, `/v1/chat/completions`, and 403/429 rejections for MOTW `ZoneId=3`, memory cap, disallowed API, and SLA timeout.
 
 ## 4. Clean Removal
-- [ ] Run `.\scripts\register-task.ps1 -Unregister` (if scheduled task was registered) and remove the extracted directory; confirm zero residual services, drivers, or registry keys remain.
+- [ ] If installed, inspect the task action to confirm it points to this installation, then run `Unregister-ScheduledTask -TaskName VEKLOM-Sovereign-Observer -Confirm` and remove the extracted directory; confirm zero residual services, drivers, or registry keys remain.

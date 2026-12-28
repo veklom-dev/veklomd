@@ -1,18 +1,17 @@
-<#
-.SYNOPSIS
-  Registers veklomd as a read-only local MCP server in Claude Desktop, VS Code, and Cursor.
-.EXAMPLE
-  .\install-mcp.ps1 -DryRun
-  .\install-mcp.ps1
-#>
+#requires -Version 7.5
 param(
-    [string]$BinaryPath = (Join-Path $PSScriptRoot "..\target\release\veklomd.exe"),
+    [string]$BinaryPath = (Join-Path $PSScriptRoot "veklomd.exe"),
     [string]$DataDir    = (Join-Path $env:LOCALAPPDATA "VEKLOM\veklomd"),
+    [string]$ApprovedSha256,
+    [string]$PublisherThumbprint,
     [switch]$DryRun
 )
 
 $ErrorActionPreference = "Stop"
 $exe = [System.IO.Path]::GetFullPath($BinaryPath)
+. (Join-Path $PSScriptRoot 'Deployment.ps1')
+if (!$DryRun) { Assert-ReleaseBinary $exe $ApprovedSha256 $PublisherThumbprint }
+$DataDir = [IO.Path]::GetFullPath($DataDir)
 $db  = Join-Path $DataDir "veklom.db"
 $log = Join-Path $DataDir "veklom.cborlog"
 
@@ -46,25 +45,5 @@ foreach ($t in $targets) {
         continue
     }
 
-    $dir = Split-Path -Parent $cfgPath
-    if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
-
-    $jsonObj = if (Test-Path $cfgPath) {
-        Get-Content $cfgPath -Raw | ConvertFrom-Json
-    } else {
-        [PSCustomObject]@{}
-    }
-
-    if (-not ($jsonObj.PSObject.Properties.Name -contains $rootKey)) {
-        $jsonObj | Add-Member -NotePropertyName $rootKey -NotePropertyValue ([PSCustomObject]@{})
-    }
-    $container = $jsonObj.$rootKey
-    if ($container.PSObject.Properties.Name -contains "veklomd") {
-        $container.veklomd = $serverEntry
-    } else {
-        $container | Add-Member -NotePropertyName "veklomd" -NotePropertyValue $serverEntry
-    }
-
-    $jsonObj | ConvertTo-Json -Depth 10 | Set-Content -Path $cfgPath -Encoding UTF8
-    Write-Host "  Registered 'veklomd' successfully." -ForegroundColor Green
+    Set-ServerConfig $cfgPath $rootKey $serverEntry
 }

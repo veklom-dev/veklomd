@@ -799,6 +799,20 @@ impl SovereignDb {
         Ok(Some(vec))
     }
 
+    /// Use the unique path index. A diagnostic must not depend on result ranking.
+    pub fn asset_at_path(&self, path: &str) -> Result<Option<AssetRecord>, String> {
+        self.conn
+            .query_row(
+                "SELECT asset_id, volume_serial, ntfs_file_id, path, asset_type,
+                        blake3_hash, owner_sid, size_bytes, mtime_unix, law25_flags,
+                        metadata_json, updated_at FROM assets WHERE path = ?1",
+                [path],
+                map_asset_row,
+            )
+            .optional()
+            .map_err(|e| e.to_string())
+    }
+
     pub fn query_assets(
         &self,
         query: Option<&str>,

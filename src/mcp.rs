@@ -189,15 +189,14 @@ fn tool_definitions() -> Value {
         },
         {
             "name": "veklom_evaluate_lease",
-            "description": "Evaluate a 60-second fail-closed CAPPO pre-execution lease for an asset path (checks BLAKE3 disk integrity, Invariant 5 lineage, CAPI owner account, and Law 25 Section 17).",
+            "description": "Local asset diagnostics only. Always denies execution. No lease is issued.",
             "annotations": ro_annotations,
             "inputSchema": {
                 "type": "object",
                 "additionalProperties": false,
                 "required": ["path"],
                 "properties": {
-                    "path": { "type": "string", "minLength": 1 },
-                    "allow_external_s17": { "type": "boolean", "default": false }
+                    "path": { "type": "string", "minLength": 1 }
                 }
             }
         },
@@ -314,11 +313,10 @@ fn dispatch_tool(
                 .get("path")
                 .and_then(|v| v.as_str())
                 .ok_or_else(|| "Missing required argument: path".to_string())?;
-            let allow_s17 = args
-                .get("allow_external_s17")
-                .and_then(|v| v.as_bool())
-                .unwrap_or(false);
-            let receipt = cappo::evaluate_cappo_lease(&db, cborlog_path, Path::new(path_str), allow_s17)?;
+            if args.as_object().map(|obj| obj.len()) != Some(1) || path_str.trim().is_empty() {
+                return Err("Expected only a nonempty path. Policy overrides are prohibited.".into());
+            }
+            let receipt = cappo::evaluate_cappo_lease(&db, cborlog_path, Path::new(path_str), false)?;
             Ok(serde_json::to_value(receipt).map_err(|e| e.to_string())?)
         }
         "veklom_local_models" => {
@@ -330,5 +328,41 @@ fn dispatch_tool(
             }))
         }
         _ => Err(format!("Unknown tool: {}", name)),
+    }
+}
+
+#[cfg(test)]
+mod diagnostic_tests {
+    use super::*;
+
+    #[test]
+    fn registered_skill_never_grants_permission_and_mcp_rejects_overrides() {
+        let root = std::env::temp_dir().join(format!("veklom-check-{}", uuid::Uuid::new_v4()));
+        let skills = root.join("skills").join("sample");
+        std::fs::create_dir_all(&skills).unwrap();
+        let skill = skills.join("SKILL.md");
+        std::fs::write(&skill, "---\nname: sample\ndescription: fixture\n---\n# Sample").unwrap();
+        let db_path = root.join("test.db");
+        let log = root.join("test.cborlog");
+        let mut db = SovereignDb::open(&db_path).unwrap();
+        crate::scanner::scan_directory(&skills, Some(&mut db), Some(&log), false).unwrap();
+        let path = db.query_assets(None, None, 1).unwrap().remove(0).path;
+        drop(db);
+        let check = |args| dispatch_tool("veklom_evaluate_lease", &args, &db_path, &log);
+        let result = check(json!({"path": path})).unwrap();
+        assert_eq!(result["local_checks_passed"], true, "{result}");
+        assert_eq!(result["authority_state"], "OutcomeUnknown");
+        assert_eq!(result["decision"], "Deny");
+        assert_eq!(result["execution_authorized"], false);
+        assert_eq!(result["ttl_seconds"], 0);
+        assert_eq!(result.get("lease_id"), Some(&Value::Null));
+        assert!(check(json!({"path": path, "allow_external_s17": true})).is_err());
+        assert!(check(json!({"path": " "})).is_err());
+        std::fs::write(&skill, "changed").unwrap();
+        let changed = check(json!({"path": path})).unwrap();
+        assert_eq!(changed["local_checks_passed"], false);
+        assert_eq!(changed["authority_state"], "Denied");
+        assert_eq!(changed["decision"], "Deny");
+        std::fs::remove_dir_all(root).unwrap();
     }
 }
