@@ -12,10 +12,95 @@ pub enum LeaseDecision {
     Deny,
 }
 
+/// Constructive 3-state authorization algebra (MATH-03, inspired by open complemented
+/// subsets `(A1, A0)` with explicit contradiction rejection; formal Lean proof pending).
+/// Only `Verified` may ever produce `LeaseDecision::Allow`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum AuthorityState {
+    Verified,
+    OutcomeUnknown,
+    ContradictionRejected,
+    Denied,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct Math03WitnessInput {
+    pub allow_witness: bool,
+    pub deny_witness: bool,
+    pub headroom_mb: i64,
+    pub e_stop_active: bool,
+    pub already_consumed: bool,
+    pub lease_expired: bool,
+    pub direct_bypass_attempt: bool,
+}
+
+/// Pure fail-closed MATH-03 gate invoked by `evaluate_cappo_lease`.
+/// Missing or contradictory evidence can NEVER silently become execution permission.
+pub fn evaluate_math03_gate(input: &Math03WitnessInput) -> (AuthorityState, LeaseDecision, &'static str) {
+    if input.direct_bypass_attempt {
+        return (
+            AuthorityState::Denied,
+            LeaseDecision::Deny,
+            "DENY: MATH-03 direct bypass attempt rejected (unissued lease)",
+        );
+    }
+    if input.e_stop_active {
+        return (
+            AuthorityState::Denied,
+            LeaseDecision::Deny,
+            "DENY: MATH-03 E-STOP active (fail-closed halt)",
+        );
+    }
+    if input.already_consumed {
+        return (
+            AuthorityState::Denied,
+            LeaseDecision::Deny,
+            "DENY: MATH-03 single-use permit replay rejected (0->1 already consumed)",
+        );
+    }
+    if input.lease_expired {
+        return (
+            AuthorityState::Denied,
+            LeaseDecision::Deny,
+            "DENY: MATH-03 lease TTL expired",
+        );
+    }
+    if input.headroom_mb < 0 {
+        return (
+            AuthorityState::Denied,
+            LeaseDecision::Deny,
+            "DENY: MATH-03 negative resource headroom safety modulus violation",
+        );
+    }
+    match (input.allow_witness, input.deny_witness) {
+        (true, true) => (
+            AuthorityState::ContradictionRejected,
+            LeaseDecision::Deny,
+            "DENY: MATH-03 contradictory witnesses (A1 && A0)",
+        ),
+        (false, false) => (
+            AuthorityState::OutcomeUnknown,
+            LeaseDecision::Deny,
+            "DENY: MATH-03 missing authorization evidence (OUTCOME_UNKNOWN)",
+        ),
+        (false, true) => (
+            AuthorityState::Denied,
+            LeaseDecision::Deny,
+            "DENY: MATH-03 explicit denial witness (A0)",
+        ),
+        (true, false) => (
+            AuthorityState::Verified,
+            LeaseDecision::Allow,
+            "ALLOW: MATH-03 constructive allow witness verified (A1 && !A0, headroom >= 0)",
+        ),
+    }
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct CappoLeaseReceipt {
     pub lease_id: String,
     pub decision: LeaseDecision,
+    pub authority_state: AuthorityState,
     pub target_path: String,
     pub ttl_seconds: i64,
     pub issued_at: String,
@@ -54,11 +139,15 @@ pub fn evaluate_cappo_lease(
         .into_iter()
         .find(|a| a.path.eq_ignore_ascii_case(&target_str));
 
+    let mut asset_registered = false;
+    let mut law25_blocked = false;
+
     match asset {
         None => {
             reasons.push("DENY: Asset is not registered in veklom.db (unverified shadow file)".to_string());
         }
         Some(rec) => {
+            asset_registered = true;
             match lineage::blake3_file(target_path) {
                 Ok(live_hash) if live_hash == rec.blake3_hash => {
                     blake3_verified = true;
@@ -77,21 +166,32 @@ pub fn evaluate_cappo_lease(
                     .iter()
                     .any(|f| f == "LAW25_S17_EXTERNAL_REMOTE_ENDPOINT")
             {
+                law25_blocked = true;
                 reasons.push("DENY: Blocked by Quebec Law 25 Section 17 (external non-Canadian remote endpoint without explicit override)".to_string());
             }
         }
     }
 
-    let decision = if reasons.is_empty() && blake3_verified && verify.lineage_valid {
+    let allow_witness = blake3_verified && verify.lineage_valid && asset_registered && !law25_blocked;
+    let deny_witness = !reasons.is_empty();
+    let (authority_state, decision, math03_reason) = evaluate_math03_gate(&Math03WitnessInput {
+        allow_witness,
+        deny_witness,
+        headroom_mb: 0,
+        e_stop_active: false,
+        already_consumed: false,
+        lease_expired: false,
+        direct_bypass_attempt: false,
+    });
+    if decision == LeaseDecision::Allow {
         reasons.push("ALLOW: BLAKE3 digest verified, Invariant 5 lineage intact, Law 25 compliant".to_string());
-        LeaseDecision::Allow
-    } else {
-        LeaseDecision::Deny
-    };
+    }
+    reasons.push(math03_reason.to_string());
 
     Ok(CappoLeaseReceipt {
         lease_id: Uuid::new_v4().to_string(),
         decision,
+        authority_state,
         target_path: target_str,
         ttl_seconds: 60,
         issued_at: now.to_rfc3339(),
@@ -103,4 +203,93 @@ pub fn evaluate_cappo_lease(
         state_root: verify.latest_state_root,
         reasons,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn base_valid() -> Math03WitnessInput {
+        Math03WitnessInput {
+            allow_witness: true,
+            deny_witness: false,
+            headroom_mb: 128,
+            e_stop_active: false,
+            already_consumed: false,
+            lease_expired: false,
+            direct_bypass_attempt: false,
+        }
+    }
+
+    #[test]
+    fn test_math03_1_valid_authorization_permits() {
+        let (st, dec, _) = evaluate_math03_gate(&base_valid());
+        assert_eq!(st, AuthorityState::Verified);
+        assert_eq!(dec, LeaseDecision::Allow);
+    }
+
+    #[test]
+    fn test_math03_2_missing_evidence_denies_as_unknown() {
+        let mut inp = base_valid();
+        inp.allow_witness = false;
+        inp.deny_witness = false;
+        let (st, dec, _) = evaluate_math03_gate(&inp);
+        assert_eq!(st, AuthorityState::OutcomeUnknown);
+        assert_eq!(dec, LeaseDecision::Deny);
+    }
+
+    #[test]
+    fn test_math03_3_contradictory_witnesses_reject() {
+        let mut inp = base_valid();
+        inp.allow_witness = true;
+        inp.deny_witness = true;
+        let (st, dec, _) = evaluate_math03_gate(&inp);
+        assert_eq!(st, AuthorityState::ContradictionRejected);
+        assert_eq!(dec, LeaseDecision::Deny);
+    }
+
+    #[test]
+    fn test_math03_4_negative_headroom_denies() {
+        let mut inp = base_valid();
+        inp.headroom_mb = -1;
+        let (st, dec, _) = evaluate_math03_gate(&inp);
+        assert_eq!(st, AuthorityState::Denied);
+        assert_eq!(dec, LeaseDecision::Deny);
+    }
+
+    #[test]
+    fn test_math03_5_replay_rejected() {
+        let mut inp = base_valid();
+        inp.already_consumed = true;
+        let (st, dec, _) = evaluate_math03_gate(&inp);
+        assert_eq!(st, AuthorityState::Denied);
+        assert_eq!(dec, LeaseDecision::Deny);
+    }
+
+    #[test]
+    fn test_math03_6_estop_blocks() {
+        let mut inp = base_valid();
+        inp.e_stop_active = true;
+        let (st, dec, _) = evaluate_math03_gate(&inp);
+        assert_eq!(st, AuthorityState::Denied);
+        assert_eq!(dec, LeaseDecision::Deny);
+    }
+
+    #[test]
+    fn test_math03_7_expired_lease_denies() {
+        let mut inp = base_valid();
+        inp.lease_expired = true;
+        let (st, dec, _) = evaluate_math03_gate(&inp);
+        assert_eq!(st, AuthorityState::Denied);
+        assert_eq!(dec, LeaseDecision::Deny);
+    }
+
+    #[test]
+    fn test_math03_8_direct_bypass_rejected() {
+        let mut inp = base_valid();
+        inp.direct_bypass_attempt = true;
+        let (st, dec, _) = evaluate_math03_gate(&inp);
+        assert_eq!(st, AuthorityState::Denied);
+        assert_eq!(dec, LeaseDecision::Deny);
+    }
 }
