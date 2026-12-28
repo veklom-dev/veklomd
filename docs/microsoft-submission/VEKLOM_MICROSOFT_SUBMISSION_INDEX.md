@@ -1,16 +1,25 @@
-# VEKLOM — Microsoft Partner Submission Index
+# VEKLOM Microsoft Partner Evaluation v1.0 — Submission Index
+
+**Package Version:** `v1.0` (Frozen `2026-12-28`)  
+**Release Classification:** `BUILD VERIFIED / WINDOWS-NATIVE API TESTS REPORTED PASS / TPM PROVIDER AVAILABLE / HARDWARE-BACKED ATTESTATION PENDING / AUTHENTICODE SIGNING PENDING`
 
 ## 3-Layer Evaluation Package
-1. **Layer A — Executive Introduction**: [LAYER_A_EXECUTIVE_INTRODUCTION.md](LAYER_A_EXECUTIVE_INTRODUCTION.md)
-2. **Layer B — Technical Evidence & Integration Boundaries**: [LAYER_B_TECHNICAL_EVIDENCE.md](LAYER_B_TECHNICAL_EVIDENCE.md)
-3. **Layer C — Commercial Proposal & Controlled Pilot Path**: [LAYER_C_COMMERCIAL_PROPOSAL.md](LAYER_C_COMMERCIAL_PROPOSAL.md)
+1. **Layer A — Executive Introduction** *(Why the opportunity matters)*: [LAYER_A_EXECUTIVE_INTRODUCTION.md](LAYER_A_EXECUTIVE_INTRODUCTION.md)
+2. **Layer B — Technical Evidence & Integration Boundaries** *(What VEKLOM has demonstrated)*: [LAYER_B_TECHNICAL_EVIDENCE.md](LAYER_B_TECHNICAL_EVIDENCE.md)
+3. **Layer C — Commercial Proposal & Controlled Pilot Path** *(How the technology becomes commercially viable)*: [LAYER_C_COMMERCIAL_PROPOSAL.md](LAYER_C_COMMERCIAL_PROPOSAL.md)
+4. **Companion Video Brief**: [VEKLOM_WINDOWS_EXECUTIVE_VIDEO_BRIEF.md](VEKLOM_WINDOWS_EXECUTIVE_VIDEO_BRIEF.md)
 
-## Verified Release & Evidence Artifacts
-- **`veklomd v0.7.0` Release Kit**: `veklomd/dist/veklomd-pillar5-dev-kit-v0.7.0.zip` (`17,193,597` bytes, SHA-256 `C75C195932C92C44A90C9F096F784557117D0C600CE6FBF6994007FC0747510C`)
-- **`veklomd.exe` Release Binary**: `veklomd/target/release/veklomd.exe` (`3,876,864` bytes, SHA-256 `D3104EBAC7ACFE78F2E6803FACF029AB30E5B3E48CCE0C29F3D17C9656F335B4`)
-- **Native Windows SDK Baseline**: `ResonantGenesis.NativeSdk/dist/ResonantGenesis.NativeSdk-v1.0.0-win-x64.zip` (`0.17 MB`, SHA-256 `9698D687A8257B0DFB60FF2E5EC25E91AAAFF2C31097C726F1C7AD84306876BF`)
-- **Visual Studio 2026 E2E Evidence Package**: `scratch/VEKLOM-VS2026-E2E-001/` (`15` SHA-256-indexed files; current interactive verdict: `INCONCLUSIVE`)
+## Indexed Evidence & Artifact Pointers
+- **`veklomd v0.7.4` CI (`401f6e6`)**:
+  - `Release Build & Microsoft Artifact Signing` #6 (`52179306449` / Artifact `18004740152`, ZIP `4ca40f3d…`, `NotSigned`)
+  - `VEKLOM Sovereign Windows CI` #6 (`52179304277` / Artifact `18004055672`, ZIP `1a54f915…`, `NotSigned`)
+- **`veklomd v0.7.0` Local Dev Kit**: `veklomd/dist/veklomd-pillar5-dev-kit-v0.7.0.zip` (`17,193,597` B, `C75C1959…`)
+- **Physical Host Parity Report**: `docs/microsoft-submission/doctor_probook_g8_report.json` (`HP ProBook 440 G8`, Win11 Pro `26H2`)
+- **Visual Studio 2026 Interactive MCP (`VEKLOM-VS2026-E2E-001`)**: `PASS_INTERACTIVE_MCP_E2E` (**Gates `1, 2, 3, 4, 6 PASS`**; **`28 / 28`** verified files; `SHA256SUMS.txt` manifest digest `3F35B8B7574C9CF3AF0306FD6A588FCF256121D13F49ADBAD8BAE95FC4732ECE`)
+- **Live Unified Session (`VEKLOM-UNIFIED-SESSION-001`)**: `7 / 7 PASS` (`unified-session-receipt.json`, raw JSON bytes SHA-256 `8EED4D8D6F9C8ED689CF740C5D5C2544CDCDC82CEF2830CD11BE9D4E5E556074`)
+- **Brand Kit**: `docs/brand/` (`9` dual-surface SVGs + `14` RGBA PNG icons + `512×512` avatar)
 
-## Current Verified Status
-- **Demonstrated Live on Host**: `veklomd v0.7.0` (`40/40` unit tests, `8/8` `VEKLOM-RAG-ATP-001`), live port `47892` probe, headless MCP discovery & `veklom_seked_evaluate` tool call, separated registry assurance (`PlatformAssurance` / `WorkloadExecutionAssurance`), global `%USERPROFILE%\.mcp.json`.
-- **Open External Gates**: Interactive VS 2026 Copilot Chat UI walkthrough + screenshots, CI Authenticode / signed Velopack packaging, post-reboot idle HWiNFO64 CSV, live Microsoft tenant connectors (Sentinel/MDE/Entra/Security Copilot), clean 2nd Windows 11 host, and single regulated-organization pilot.
+## Explicitly Tracked Open Gates
+- **Engineering:** Independent cryptographic receipt verification (Gate 5 & unified session), independent MCP `2026-07-28` conformance validation, and multi-user collaboration scale.
+- **Microsoft Live Integrations:** **None claimed by this package** (Sentinel, Defender for Endpoint, Security Copilot, and Entra ID remain local schema/harness validations).
+- **Release & Hardware:** Signed release artifact (`Get-AuthenticodeSignature` = `Valid` + publisher cert + signed SHA-256), post-reboot idle HWiNFO64 CSV, `VBS` enclave execution (`false`), WDK/PREVAIL `eBPF` `.sys` loading, clean 2nd Windows 11 host, and first customer pilot.

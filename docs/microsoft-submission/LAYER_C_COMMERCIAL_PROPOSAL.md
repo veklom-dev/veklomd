@@ -19,12 +19,32 @@
 ## 3. Canadian Sovereignty Nuance
 VEKLOM supports local-first execution, controlled data movement, and independent audit records aligned with Quebec Law 25 concepts. **Important legal boundary:** local processing and Canadian hosting alone do **not** establish complete legal sovereignty. Corporate ownership, contractual jurisdiction, administrative access, subprocessors, and applicable laws must also be addressed with customer legal teams.
 
-## 4. Recommended Entry Point: One Narrow Controlled Pilot
-Rather than targeting a broad enterprise-wide rollout upfront, VEKLOM proposes a single, tightly scoped pilot with **one regulated organization**:
-1. Select **one** specific AI workload currently delayed by a documented security, privacy, or resource-governance blocker.
+## 4. Recommended Entry Point: Governed AI-Assisted Development on Windows
+**Initial beachhead use case:** Governed AI-assisted development on Windows — where VEKLOM's demonstrated evidence is strongest (GitHub Copilot MCP invocation, deterministic contract rejection, Windows-native API execution, resource admission, and evidence-generation mechanisms). Clinical, safety-critical industrial, and broader regulated markets remain future expansion opportunities.
+
+Rather than targeting an enterprise-wide rollout upfront, VEKLOM proposes a single, tightly scoped pilot with **one organization** facing a workload blocked by a documented governance issue:
+1. Select **one** specific AI-assisted development workload currently delayed by a security, privacy, or resource-governance blocker.
 2. Deploy `veklomd` + `ResonantGenesis.NativeSdk` (signed via CI prior to pilot) alongside the customer's existing Windows/Microsoft controls.
-3. Measure pre-defined pass/fail criteria: authorization enforcement, resource admission safety under contention, tamper-evident receipt verification, and zero unapproved egress.
+3. Evaluate against the proposed measurable acceptance criteria below.
 4. Use verified pilot results as the basis for broader Microsoft ecosystem evaluation.
+
+### Proposed Pilot Acceptance Criteria *(Target Criteria — Not Demonstrated Enterprise Results)*
+| Acceptance Area | Proposed Requirement |
+| :--- | :--- |
+| **Authorization** | All predefined prohibited-action fixtures rejected |
+| **Resource admission** | Defined resource limits enforced under controlled contention |
+| **Evidence** | All sampled execution receipts independently verifiable |
+| **Egress** | No unauthorized outbound connections during instrumented tests |
+| **Recovery** | No loss of committed evidence after controlled restart |
+| **Compatibility** | Existing customer security controls remain operational |
+
+### Pilot Commercial Terms *(To Be Negotiated — No Fixed Pricing Invented)*
+- Fixed pilot duration and defined deployment scope
+- Named customer technical sponsor
+- Written acceptance criteria (above, adapted to workload)
+- Agreed pilot fee **or** explicitly documented evaluation arrangement
+- Data-handling and confidentiality terms
+- Exit criteria and production-conversion decision gate
 
 ## 5. Microsoft Partnership Ladder (Distinct Programs — Sequenced)
 | Order | Program | Role | VEKLOM Status |
@@ -35,6 +55,8 @@ Rather than targeting a broad enterprise-wide rollout upfront, VEKLOM proposes a
 | 4 | **Azure IP Co-Sell & Certified Software** | Joint field collaboration *(not outsourced sales)* & validation | Future eligibility target |
 | 5 | **MISA** | Nomination-only security ecosystem membership | Future eligibility (requires published Marketplace offer & ≥2 qualifying integrations) |
 
-## 6. Ownership & Commercial Responsibility
-- **VEKLOM owns**: Product, engineering, customer relationships, sales execution, delivery commitments, and legal/compliance obligations.
-- **Microsoft role (if eligible)**: Potential ecosystem credibility, technical guidance, Marketplace distribution, and field collaboration multiplier — **not** guaranteed revenue, guaranteed customers, or assumption of VEKLOM's sales or legal obligations.
+## 6. Ownership, Compliance Allocation & Microsoft Request
+- **VEKLOM remains responsible** for its own contractual, product-security, privacy, and legal obligations, as well as product, engineering, customer relationships, sales execution, and delivery commitments.
+- **Customers retain** their applicable regulatory responsibilities, with responsibilities allocated through negotiated agreements.
+- **Microsoft role (if eligible):** Potential ecosystem credibility, technical guidance, Marketplace distribution, and field collaboration multiplier — **not** guaranteed revenue, guaranteed customers, or assumption of VEKLOM's sales or legal obligations.
+- **Specific Microsoft request:** *VEKLOM requests guidance on initial partner enrollment, available technical architecture review resources, Marketplace preparation, and the evidence required to progress toward future security ecosystem and co-sell eligibility.*
