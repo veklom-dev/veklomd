@@ -1,0 +1,63 @@
+name: VEKLOM Sovereign Linux CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  verify-linux:
+    name: Build, Test & Verify veklomd (ubuntu-latest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry & build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            target/
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Capture Linux runner environment inventory
+        run: |
+          {
+            echo "OS=$(grep -E '^PRETTY_NAME=' /etc/os-release | cut -d= -f2- | tr -d '\"')"
+            echo "KERNEL=$(uname -r)"
+            echo "ARCH=$(uname -m)"
+            echo "KVM=$(ls -l /dev/kvm 2>/dev/null || echo ABSENT)"
+            echo "TPM=$(ls -l /dev/tpm* 2>/dev/null || echo ABSENT)"
+            echo "CGROUP=$(stat -fc %T /sys/fs/cgroup)"
+          } | tee linux_runner_env.txt
+
+      - name: Build optimized release binary (x86_64-unknown-linux-gnu)
+        run: cargo build --release --locked
+
+      - name: Run hardware-independent Rust test suite
+        run: cargo test --release --locked -- --test-threads=1 --nocapture
+
+      - name: Run zero-dependency SDK wire-protocol verification test
+        run: node --test sdk/veklom-client.test.mjs
+
+      - name: Generate SHA-256 manifest
+        run: |
+          sha256sum target/release/veklomd linux_runner_env.txt | tee SHA256SUMS.txt
+
+      - name: Upload Linux CI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: veklomd-linux-x64-ci
+          path: |
+            target/release/veklomd
+            linux_runner_env.txt
+            SHA256SUMS.txt

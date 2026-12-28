@@ -1,0 +1,38 @@
+{
+  "probe_id": "VEKLOM-WSL2-UBUNTU-PROBE-001",
+  "captured_at": "2026-12-28T04:08:50-05:00",
+  "evidence_category": "WSL2_EXECUTION_NOT_NATIVE_BARE_METAL",
+  "host_os": "Windows 11 Pro Build 26300.10253 (26H2)",
+  "distro_name": "Ubuntu",
+  "distro_version": "24.04.5 LTS (Noble Numbat)",
+  "architecture": "x86_64",
+  "kernel": "3.6.10-5a1665c8.x86_64",
+  "cgroup_filesystem": "cgroup2fs",
+  "docker_version": "29.1.3, build 29.1.3-0ubuntu3~24.04.2",
+  "dev_kvm": {
+    "present": true,
+    "node": "crw-rw---- 1 root kvm 10, 232 /dev/kvm",
+    "note": "Measured present inside WSL2; does NOT establish native bare-metal Firecracker/KVM equivalence."
+  },
+  "dev_tpm": {
+    "present": false,
+    "note": "ABSENT inside WSL2 Ubuntu 24.04 guest."
+  },
+  "bpftool": {
+    "present": false,
+    "note": "ABSENT inside WSL2 Ubuntu 24.04 guest."
+  },
+  "rc1_cleanroom_compose": {
+    "file": "docker-compose.rc1-frozen.yml",
+    "containers_total": 13,
+    "services_exposed": {
+      "veklom-vlink": "127.0.0.1:3000",
+      "veklom-frontend": "127.0.0.1:3002",
+      "veklom-capi": "127.0.0.1:3003",
+      "veklom-gnomledger": "127.0.0.1:8001",
+      "veklom-cappo": "127.0.0.1:8002",
+      "veklom-lockerphycer": "127.0.0.1:8092"
+    },
+    "one_shot_migration": "veklom-lockerphycer-schema (exited exit=0)"
+  }
+}

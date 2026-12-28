@@ -1,0 +1,22 @@
+Subject: VEKLOM CapabilityOS | Linux Integration & Technical Evaluation Request
+
+Hello Partner Team,
+
+I'm Anthony Millwater, founder of VEKLOM, a Canadian technology company developing CapabilityOS — a governed AI execution architecture designed around a single operating spine:
+
+Mount -> Authority (CAPPO) -> Execute -> Evidence
+
+CapabilityOS uses one architecture across operating-system integration layers:
+- Windows: reported native API and GitHub Copilot MCP integration evidence.
+- Linux: userspace tests (terminalclicurrent 49/49 PASS) and containerized Ubuntu 24.04.5 LTS execution (CapabilityOS RC1.1 cleanroom).
+- Bare-metal Linux: hardware and kernel assurance targets (native KVM/Firecracker, AF_VSOCK, eBPF/LSM, physical TPM/HSM signing, signed release artifacts, second-host reproduction) explicitly marked PENDING.
+
+We're requesting guidance on Ubuntu 24.04-native collaboration, technical architecture review, supply-chain security alignment, and future ecosystem eligibility.
+
+Evaluation package:
+https://github.com/veklom-dev/veklomd/tree/main/docs/linux-submission
+
+Thank you for considering our request.
+
+Anthony Millwater
+Founder, VEKLOM
