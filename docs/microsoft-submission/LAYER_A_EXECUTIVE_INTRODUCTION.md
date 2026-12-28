@@ -8,12 +8,18 @@ Regulated organizations (banking, public sector, healthcare, critical infrastruc
 ## 2. Commercial Opportunity
 VEKLOM aims to reduce governance-related barriers to enterprise AI adoption, potentially enabling additional workloads across Windows, Azure, and Microsoft's developer ecosystem. Rather than replacing Windows, Azure, Defender, Sentinel, or Entra, VEKLOM adds a complementary governed execution and evidence layer built on native Windows operating-system capabilities.
 
-## 3. Proposed Solution
-VEKLOM is developing a Windows-native execution governance platform that introduces a deterministic authority layer between AI-generated intent and permitted execution:
+## 3. Proposed Solution — CapabilityOS: Governed AI Execution Infrastructure
+**CapabilityOS** is VEKLOM's governed execution architecture, designed around **`Mount → Authority → Execute → Evidence`**. It separates AI-generated intent from execution authority through explicit capability contracts, bounded resource admission, and verifiable evidence records — applying strictly to execution paths mediated by CapabilityOS (not operations bypassing its boundary):
 
-- **Windows-native foundation (`veklomd`)**: Uses existing operating-system primitives for unprivileged filesystem delta tracking, access checks, shared-memory IPC, and resource admission gating.
-- **Developer integration (Visual Studio 2026 & GitHub Copilot)**: Exposes governed evaluation and policy-validation tools over Model Context Protocol (MCP) directly inside the IDE.
-- **Interactive & studio runtime (`Agent In A Box` / `Command Factory`)**: Decoupled creative and operational surfaces sharing an evidence-oriented session contract.
+| Component | Role |
+| :--- | :--- |
+| **CapabilityOS** | Governing execution architecture (`Mount → Authority → Execute → Evidence`) |
+| **`veklomd`** | Windows-native daemon and operating-system integration |
+| **`VeklomGateway`** | MCP / API integration boundary for developer environments |
+| **`Agent In A Box` / `Command Factory`** | Complementary creative studio and operational telemetry interfaces |
+| **`Gnom` & receipt infrastructure** | Tamper-evident evidence and receipt layer |
+
+Unlike a monitoring dashboard that only reports what happened, CapabilityOS participates in the execution decision itself — evaluating who is requesting the action, which resource is accessed, what capability applies, what limits govern it, and what evidence records the outcome.
 
 ## 4. Demonstrated Capabilities (Current Baseline)
 - **Visual Studio 2026 interactive MCP (`VEKLOM-VS2026-E2E-001`)**: Live GitHub Copilot Agent Mode discovered `VeklomGateway`, invoked `veklom_seked_evaluate`, invoked `veklom_validate_contract` (rejecting a prohibited `kernel.driver.load` request with `CONTRACT_API_VIOLATION`), and persisted across sessions with zero configuration edits (`28 / 28` indexed evidence files verified).

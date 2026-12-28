@@ -30,4 +30,4 @@ The **Microsoft Intelligent Security Association (MISA)** is a nomination-only s
    - **Priority 1 — Microsoft Sentinel:** Ingest VEKLOM's governed execution and rejection evidence into a live Sentinel workspace.
    - **Priority 2 — Microsoft Defender for Endpoint:** Integrate relevant security indicators and endpoint findings via live MDE APIs.
 3. **Phase 3 — Publish a Marketplace solution:** Complete signing (`Get-AuthenticodeSignature` = `Valid`), prepare a supported offer, and complete Marketplace / Security Store validation.
-4. **Phase 4 — Pursue MISA eligibility:** Only after Phases 1–3 are established, pursue the nomination-only MISA pathway.
+4. **Phase 4 — Pursue MISA eligibility:** VEKLOM intends to develop and validate qualifying Microsoft Security integrations, publish an eligible Marketplace solution, and seek consideration for nomination subject to Microsoft's requirements. Microsoft retains sole control over qualifying-product definitions, technical review, and nomination.

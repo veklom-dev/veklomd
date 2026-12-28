@@ -1,9 +1,9 @@
 # VEKLOM Microsoft Partner Evaluation v1.0 — Submission Index
 
-**Package Version:** `v1.0` (Frozen `2026-12-28`)  
+**Package Version:** `v1.0 — Controlled External Review Candidate` (Frozen `2026-12-28`)  
 **Release Classification:** `BUILD VERIFIED / WINDOWS-NATIVE API TESTS REPORTED PASS / TPM PROVIDER AVAILABLE / HARDWARE-BACKED ATTESTATION PENDING / AUTHENTICODE SIGNING PENDING`
 
-## 3-Layer Evaluation Package
+## Four-Layer Evaluation Package + Companion Video Brief
 1. **Layer A — Executive Introduction** *(Why the opportunity matters)*: [LAYER_A_EXECUTIVE_INTRODUCTION.md](LAYER_A_EXECUTIVE_INTRODUCTION.md)
 2. **Layer B — Technical Evidence & Integration Boundaries** *(What VEKLOM has demonstrated)*: [LAYER_B_TECHNICAL_EVIDENCE.md](LAYER_B_TECHNICAL_EVIDENCE.md)
 3. **Layer C — Commercial Proposal & Controlled Pilot Path** *(How the technology becomes commercially viable)*: [LAYER_C_COMMERCIAL_PROPOSAL.md](LAYER_C_COMMERCIAL_PROPOSAL.md)

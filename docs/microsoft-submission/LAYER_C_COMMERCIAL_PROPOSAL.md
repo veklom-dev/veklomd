@@ -38,6 +38,13 @@ Rather than targeting an enterprise-wide rollout upfront, VEKLOM proposes a sing
 | **Recovery** | No loss of committed evidence after controlled restart |
 | **Compatibility** | Existing customer security controls remain operational |
 
+### Required Final Pilot Report *(Reusable Commercial Evidence)*
+Each completed pilot produces a signed final report containing: approved workload and scope; customer-authorized test environment; policy version and acceptance criteria; execution and rejection evidence; independent receipt verification; observed resource consumption; egress monitoring results; recovery test results; and written customer acceptance or rejection.
+
+### Commercial Models (Two Distinct Tracks)
+- **CapabilityOS (enterprise infrastructure):** Platform licensing, governed execution usage, and integration services for regulated enterprises, AI platform operators, industrial software, and public-sector teams.
+- **Agent In A Box (broad computing experience):** Individual subscriptions, team licensing, education licensing, and eventual marketplace participation.
+
 ### Pilot Commercial Terms *(To Be Negotiated — No Fixed Pricing Invented)*
 - Fixed pilot duration and defined deployment scope
 - Named customer technical sponsor
