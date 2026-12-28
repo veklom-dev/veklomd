@@ -7,7 +7,8 @@
 1. **Layer A — Executive Introduction** *(Why the opportunity matters)*: [LAYER_A_EXECUTIVE_INTRODUCTION.md](LAYER_A_EXECUTIVE_INTRODUCTION.md)
 2. **Layer B — Technical Evidence & Integration Boundaries** *(What VEKLOM has demonstrated)*: [LAYER_B_TECHNICAL_EVIDENCE.md](LAYER_B_TECHNICAL_EVIDENCE.md)
 3. **Layer C — Commercial Proposal & Controlled Pilot Path** *(How the technology becomes commercially viable)*: [LAYER_C_COMMERCIAL_PROPOSAL.md](LAYER_C_COMMERCIAL_PROPOSAL.md)
-4. **Companion Video Brief**: [VEKLOM_WINDOWS_EXECUTIVE_VIDEO_BRIEF.md](VEKLOM_WINDOWS_EXECUTIVE_VIDEO_BRIEF.md)
+4. **Layer D — Capability OS & MISA Stage 5 Pathway** *(Long-term security ecosystem roadmap; not yet MISA-ready)*: [LAYER_D_MISA_CAPABILITY_OS_PATHWAY.md](LAYER_D_MISA_CAPABILITY_OS_PATHWAY.md)
+5. **Companion Video Brief**: [VEKLOM_WINDOWS_EXECUTIVE_VIDEO_BRIEF.md](VEKLOM_WINDOWS_EXECUTIVE_VIDEO_BRIEF.md)
 
 ## Indexed Evidence & Artifact Pointers
 - **`veklomd v0.7.4` CI (`401f6e6`)**:
