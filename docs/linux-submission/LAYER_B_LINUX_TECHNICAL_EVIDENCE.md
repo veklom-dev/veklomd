@@ -5,14 +5,15 @@
 ## 1. Three-Tier Linux Evidence Matrix
 | Capability / Gate | Linux Userspace | WSL2 (`Ubuntu 24.04.5 LTS`) | Native Bare-Metal Linux |
 | :--- | :--- | :--- | :--- |
-| **`veklomd` Rust build (`x86_64-unknown-linux-gnu`)** | **`PASS` on `ubuntu-latest`** (`Ubuntu 26.04.1 LTS`, kernel `7.0.0-1024-azure`, `0` compile/linker errors, `58s`, run `52263475023`) | Source present; `windows` deps gated by `cfg(windows)` | **PENDING** |
-| **`veklomd` cross-platform Rust unit tests** | **`34 / 34 PASS`** in `0.33s` (`5` Windows-only tests skipped in updated `linux-ci.yml`) | Not run in WSL2 | **PENDING** |
+| **`veklomd` Rust build (`x86_64-unknown-linux-gnu`)** | **`PASS` — `Success` (`2m 10s`)** on `ubuntu-latest` (`Ubuntu 26.04.1 LTS`, `7.0.0-1024-azure`, run `52272342551`, `c9a7139`, artifact `18041595548`, `1.82 MB`, `sha256:7612d6f85a91c738886a8e57e74b9fdd0a84354bb1055db9cc231aa49fa60f3e`) | Source present; `windows` deps gated by `cfg(windows)` | **PENDING** |
+| **`veklomd` cross-platform Rust unit tests** | **`34 passed; 0 failed; 5 filtered out`** (`0.60s`) + SDK wire test **`1/1 PASS`** (`271 ms`) | Not run in WSL2 | **PENDING** |
 | **`terminalclicurrent` (`uacpv4-control-plane`)** | **`49 / 49 PASS`**, `tsc --noEmit` `0` errors (`1,588 ms`) | Live on `:4400` (`https://terminal.veklom.com/` HTTP 200) | **PENDING** |
 | **CapabilityOS RC1.1 Cleanroom (`13` containers)** | N/A | Brought up cleanly (`docker-compose.rc1-frozen.yml`, `Docker 29.1.3`, `cgroup2fs`) | **PENDING** |
 | **`/dev/kvm` node** | Runner-dependent (logged in `linux-ci.yml`) | **Measured PRESENT** (`crw-rw---- 1 root kvm 10, 232 /dev/kvm`) | **PENDING** *(WSL2 KVM ≠ native bare-metal equivalence)* |
 | **Firecracker microVM / `AF_VSOCK`** | HTTP `501` on non-KVM hosts | **PENDING** (not tested) | **PENDING** |
 | **`/dev/tpm*` / PKCS#11 HSM signing** | Software Ed25519 (`hardwareBacked: false`) | **Measured ABSENT** | **PENDING** |
 | **`memfd_secret(2)` / eBPF / Tetragon LSM** | Specified / simulated | `bpftool` **measured ABSENT** | **PENDING** (requires Linux kernel ≥ 5.14 with eBPF/LSM enforced) |
+| **Intel PKU / `ospke` vs. `mprotect(2x)`** | N/A | **`mprotect(2x)` measured:** `p50 = 2.285 µs`, `p99 = 8.071 µs`, `max = 596.9 µs`; **`PKU_FLAGS=ABSENT`**, `pkey_alloc errno=28` *(Hyper-V masks `pku`/`ospke` from WSL2 guest)* | **PENDING** (bare-metal Linux live USB on `i5-1135G7` or PKU-enabled cloud VM) |
 | **Signed release artifacts (Cosign / Sigstore / SLSA)** | **PENDING** | **PENDING** | **PENDING** |
 | **Clean 2nd-host reproduction (`REP-001`)** | **PENDING** | **PENDING** | **PENDING** |
 
