@@ -189,6 +189,27 @@ enum Commands {
         #[arg(long)]
         old_size: Option<usize>,
     },
+    /// Sign a canonical RFC 8785 JCS execution receipt (`veklom.execution_receipt.v1`) via TPM 2.0 / PKCS#11 or honest software fallback
+    SignReceipt {
+        /// JSON payload string to canonicalize (RFC 8785 JCS) and sign
+        #[arg(long)]
+        payload_json: String,
+        /// Optional output file path for the signed receipt JSON
+        #[arg(long)]
+        out: Option<PathBuf>,
+        /// Key name / label inside TPM 2.0, PKCS#11, or software keystore
+        #[arg(long, default_value = "VEKLOM_EXECUTION_RECEIPT_KEY")]
+        key_name: String,
+        /// Force software fallback signing (`hardwareBacked: false`) for deterministic testing
+        #[arg(long)]
+        software_only: bool,
+    },
+    /// Verify a `veklom.execution_receipt.v1` JSON file offline
+    VerifyReceipt {
+        /// Path to the signed receipt JSON file
+        #[arg(long)]
+        file: PathBuf,
+    },
     /// Start read-only local MCP server over stdio (JSON-RPC 2.0)
     Mcp,
 }
@@ -927,6 +948,66 @@ fn run(cli: Cli) -> Result<(), String> {
             }
             if !inclusion_verified || !consistency_verified {
                 return Err("RFC 6962 Merkle proof verification failed!".to_string());
+            }
+            Ok(())
+        }
+        Commands::SignReceipt {
+            payload_json,
+            out,
+            key_name,
+            software_only,
+        } => {
+            let payload: serde_json::Value = serde_json::from_str(&payload_json)
+                .map_err(|e| format!("Invalid --payload-json: {}", e))?;
+            let receipt =
+                crypto::receipt_signer::sign_execution_receipt(payload, &key_name, software_only)?;
+            if let Some(ref out_path) = out {
+                crypto::receipt_signer::write_receipt_file(out_path, &receipt)?;
+            }
+            if cli.json || out.is_none() {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&receipt).map_err(|e| e.to_string())?
+                );
+            } else if let Some(ref out_path) = out {
+                println!(
+                    "VEKLOM Execution Receipt Signed: {} (mode={}, hardwareBacked={}, out={})",
+                    receipt.receipt_id,
+                    receipt.signer_mode,
+                    receipt.hardware_backed,
+                    out_path.display()
+                );
+            }
+            Ok(())
+        }
+        Commands::VerifyReceipt { file } => {
+            let raw = std::fs::read_to_string(&file)
+                .map_err(|e| format!("Failed to read {}: {}", file.display(), e))?;
+            let receipt: crypto::receipt_signer::ExecutionReceipt = serde_json::from_str(&raw)
+                .map_err(|e| format!("Invalid receipt JSON in {}: {}", file.display(), e))?;
+            let result = crypto::receipt_signer::verify_execution_receipt(&receipt);
+            if cli.json {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&result).map_err(|e| e.to_string())?
+                );
+            } else {
+                println!(
+                    "VEKLOM Offline Receipt Verification: {}",
+                    if result.signature_valid { "VALID" } else { "INVALID" }
+                );
+                println!("  signatureValid:               {}", result.signature_valid);
+                println!(
+                    "  signerReportedHardwareBacked: {}",
+                    result.signer_reported_hardware_backed
+                );
+                println!("  hardwareOriginAttested:       {}", result.hardware_origin_attested);
+                println!("  attestationVerified:          {}", result.attestation_verified);
+                println!("  signer_mode / algorithm:      {} / {}", result.signer_mode, result.algorithm);
+                println!("  detail:                       {}", result.detail);
+            }
+            if !crypto::receipt_signer::receipt_passes_offline_policy(&receipt, &result) {
+                return Err(result.detail);
             }
             Ok(())
         }
