@@ -115,6 +115,7 @@ pub fn build_frame(event_map: &Value) -> Result<(Vec<u8>, u32), String> {
     Ok((frame, crc))
 }
 
+#[cfg(test)]
 pub fn append_frame(path: &Path, event_map: &Value) -> Result<u32, String> {
     let (frame, crc) = build_frame(event_map)?;
     append_raw_frame(path, &frame)?;
