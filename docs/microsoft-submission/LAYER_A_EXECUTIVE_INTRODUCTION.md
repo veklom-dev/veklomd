@@ -17,7 +17,7 @@ VEKLOM is developing a Windows-native execution governance platform that introdu
 
 ## 4. Demonstrated Capabilities (Current Baseline)
 - **Visual Studio 2026 interactive MCP (`VEKLOM-VS2026-E2E-001`)**: Live GitHub Copilot Agent Mode discovered `VeklomGateway`, invoked `veklom_seked_evaluate`, invoked `veklom_validate_contract` (rejecting a prohibited `kernel.driver.load` request with `CONTRACT_API_VIOLATION`), and persisted across sessions with zero configuration edits (`28 / 28` indexed evidence files verified).
-- **Hosted Windows CI (`v0.7.4` / `401f6e6`)**: Both `windows-latest` GitHub Actions workflows passed with reproducible release artifacts.
+- **Hosted Windows CI (`v0.7.4` / `401f6e6`)**: Both Windows CI workflows passed and produced SHA-256-indexed build artifacts associated with identified source commits.
 - **Physical Windows 11 Pro host parity**: Native Windows API tests and TPM 2.0 provider readiness verified on an HP ProBook 440 G8; resource admission selected its configured degraded operating tier under observed memory pressure.
 - **Unified studio/gateway session (`VEKLOM-UNIFIED-SESSION-001`)**: `7 / 7` live checks passed across the local gateway, `Agent In A Box`, and Ollama.
 

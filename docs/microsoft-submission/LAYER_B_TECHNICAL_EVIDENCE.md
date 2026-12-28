@@ -7,7 +7,7 @@
 
 ## 1. Release Identity & Artifact Provenance
 
-Each row records its source commit/version, artifact type, **raw-file SHA-256** (distinct from any manifest or ZIP digest), environment, and verification status.
+Each record identifies the exact hashed object, associated source version or commit, environment, verification status, and applicable assurance boundary. Executable, archive, manifest, and receipt-file hashes are distinguished explicitly.
 
 | Artifact / Record | Version / Commit | Type & Size | Raw-File SHA-256 | Status |
 | :--- | :--- | :--- | :--- | :--- |
@@ -50,10 +50,10 @@ Raw local report: `docs/microsoft-submission/doctor_probook_g8_report.json` (`v0
 
 - **Interactive Visual Studio 2026 (`VEKLOM-VS2026-E2E-001` — `PASS_INTERACTIVE_MCP_E2E`, `28 / 28` files verified):**
   - Gate 1 (`01-visual-studio-ready.png`): VS 2026 (`18.13.12514.329`), `ResonantGenesis.NativeSdk`, Copilot authenticated, Agent Mode ON.
-  - Gate 2 (`02-mcp-tools-discovered.png`): `VeklomGateway` + `veklom-native-sdk` Ready/Installed (`3` tools).
+  - Gate 2 (`02-mcp-tools-discovered.png`): Visual Studio discovered both installed MCP registrations (`VeklomGateway` and `veklom-native-sdk`). Subsequent interactive testing demonstrated successful `VeklomGateway` activation, tool discovery (`3` tools), and invocation.
   - Gate 3 (`03-copilot-tool-invocation.jpg`, `C4D95AAF…`): `✓ Ran veklom_seked_evaluate` (`mcp_VeklomGateway_veklom_seked_evaluate`, `{e:5,r:2,c:7,d:4,s:6}`).
   - Gate 4 (`04-governance-rejection-tool-call.png`, `04-governance-rejection.jpg`): `✓ tool_search_tool` → `✓ Ran veklom_validate_contract` (`kernel.driver.load` → `IsAllowed: false`, `CONTRACT_API_VIOLATION`, `DEV_SANCTUARY_001`, `475.4 µs` tool-reported policy-gate latency). Policy-gate rejection only; does not intercept a live kernel syscall.
-  - Gate 6 (`06-after-vs-restart.jpg`, `06-after-vs-restart-summary.jpg`, `2026-12-28 12:40–12:43 AM`): Repeated `veklom_seked_evaluate` returned identical `OPTIMAL / EXECUTE / X / 4096 / STANDARD_CERA_SLORA_INFERENCE` with zero config edits.
+  - Gate 6 (`06-after-vs-restart.jpg`, `06-after-vs-restart-summary.jpg`, `2026-12-28 12:40–12:43 AM`): Confirms successful post-restart MCP invocation according to the recorded test sequence (`OPTIMAL / EXECUTE / X / 4096 / STANDARD_CERA_SLORA_INFERENCE`, zero config edits). Supporting recordings (`Screen Recording 2026-12-27 175627.mp4`, `175747.mp4`, `191828.mp4`, `192739.mp4`, `193749.mp4`) and screenshots are indexed in `SHA256SUMS.txt`. *(For independent acceptance, identify the exact recording segment capturing Visual Studio closing and reopening.)*
   - Five `.mp4` screen recordings archived in `VEKLOM-VS2026-E2E-001/recordings/` and verified in `SHA256SUMS.txt`.
 - **Headless MCP Round-Trip (`mcp-tool-response.json`):** JSON-RPC 2.0 `initialize`, `tools/list`, `tools/call` (`e2e-seked-3`), negative schema/unknown-tool checks, SHA-256 tamper rejection.
 - **Live Unified Session (`VEKLOM-UNIFIED-SESSION-001`):** `7 / 7 PASS` across `veklomd.exe sanctuary` (`:47892`, `tpm_pcp_ok: true`, `wbcl_bytes: 104224`, `vbs_enclave_model_execution: false`), `agent-in-a-box` (`:47910`, MCP `2026-07-28`, `ttlMs: 300000`, `15` tools), and live Ollama (`:11434`): `create`, `control (orbitSpeed=1.5)`, `verify`, `improve`, `seked`, `unknown_param_rejected (-32002)`, `unknown_tool_rejected`. Single-session only; does not establish multi-user scale.
@@ -77,7 +77,7 @@ Raw local report: `docs/microsoft-submission/doctor_probook_g8_report.json` (`v0
 
 1. **Cryptographic Receipt Verification (Gate 5 & Unified Session):** `Code: "X"` is a SEKED directive, not a cryptographic receipt; independent verification of `receipt-verification.json` and `unified-session-receipt.json` remains open.
 2. **Independent MCP `2026-07-28` Conformance & Multi-User Scale:** Protocol conformance suite and multi-user / classroom / enterprise collaboration testing remain open.
-3. **Authenticode / Smart App Control:** Unsigned local debug binaries and `vpk.exe` are blocked by Smart App Control; Azure Trusted Signing (`Azure.CodeSigning.Dlib.dll`) secrets in GitHub Actions are required for signed distribution.
+3. **Authenticode / Smart App Control:** Unsigned local debug binaries and `vpk.exe` are blocked by Smart App Control. Production signing remains pending. Acceptance requires a successfully signed release artifact, `Get-AuthenticodeSignature` reporting `Valid`, verification of the expected publisher certificate, and preservation of the signed artifact's SHA-256 digest. Configuring signing credentials alone is a prerequisite, not proof of signing.
 4. **Hardware & Kernel Baselines:** Clean post-reboot idle HWiNFO64 Sensors CSV (prior 33-sample run was under heavy contention: `99.77%` CPU, `30 MB` min free RAM), optional F10 BIOS Intel GNA 2.0, `VBS` enclave execution (`false`), and `bpf2c`/WDK `.sys` signing + PREVAIL runtime loading remain open.
 5. **Clean Second-Host Reproduction:** Pending on a second Windows 11 host with signed packaging.
 
