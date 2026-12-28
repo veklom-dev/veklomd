@@ -117,14 +117,29 @@ pub fn build_frame(event_map: &Value) -> Result<(Vec<u8>, u32), String> {
 
 pub fn append_frame(path: &Path, event_map: &Value) -> Result<u32, String> {
     let (frame, crc) = build_frame(event_map)?;
+    append_raw_frame(path, &frame)?;
+    Ok(crc)
+}
+
+/// Appends an already-built deterministic CBOR frame and flushes file data to storage.
+/// Used by the post-commit transactional outbox flusher (P0-3).
+pub fn append_raw_frame(path: &Path, frame: &[u8]) -> Result<(), String> {
+    if let Some(parent) = path.parent() {
+        if !parent.as_os_str().is_empty() {
+            std::fs::create_dir_all(parent)
+                .map_err(|e| format!("Failed to create cborlog parent dir: {}", e))?;
+        }
+    }
     let mut f = OpenOptions::new()
         .create(true)
         .append(true)
         .open(path)
         .map_err(|e| format!("Failed to open cborlog {}: {}", path.display(), e))?;
-    f.write_all(&frame)
+    f.write_all(frame)
         .map_err(|e| format!("Failed to write cborlog frame: {}", e))?;
-    Ok(crc)
+    f.sync_data()
+        .map_err(|e| format!("Failed to sync cborlog frame: {}", e))?;
+    Ok(())
 }
 
 #[derive(Debug, Clone, serde::Serialize)]
@@ -135,55 +150,73 @@ pub struct CborLogVerification {
     pub error: Option<String>,
 }
 
-pub fn verify_cborlog(path: &Path) -> CborLogVerification {
+/// Reads and verifies every frame in `.cborlog`, returning both the summary and the
+/// ordered list of verified Castagnoli CRC-32C checksums for cross-store reconciliation (P0-4).
+pub fn verify_cborlog_with_crcs(path: &Path) -> (CborLogVerification, Vec<u32>) {
     if !path.exists() {
-        return CborLogVerification {
-            frames_verified: 0,
-            total_bytes: 0,
-            valid: true,
-            error: None,
-        };
+        return (
+            CborLogVerification {
+                frames_verified: 0,
+                total_bytes: 0,
+                valid: true,
+                error: None,
+            },
+            Vec::new(),
+        );
     }
     let mut f = match std::fs::File::open(path) {
         Ok(f) => f,
         Err(e) => {
-            return CborLogVerification {
-                frames_verified: 0,
-                total_bytes: 0,
-                valid: false,
-                error: Some(format!("Cannot open cborlog: {}", e)),
-            };
+            return (
+                CborLogVerification {
+                    frames_verified: 0,
+                    total_bytes: 0,
+                    valid: false,
+                    error: Some(format!("Cannot open cborlog: {}", e)),
+                },
+                Vec::new(),
+            );
         }
     };
     let mut data = Vec::new();
     if let Err(e) = f.read_to_end(&mut data) {
-        return CborLogVerification {
-            frames_verified: 0,
-            total_bytes: 0,
-            valid: false,
-            error: Some(format!("Cannot read cborlog: {}", e)),
-        };
+        return (
+            CborLogVerification {
+                frames_verified: 0,
+                total_bytes: 0,
+                valid: false,
+                error: Some(format!("Cannot read cborlog: {}", e)),
+            },
+            Vec::new(),
+        );
     }
     let mut pos = 0usize;
     let mut count = 0usize;
+    let mut crcs = Vec::new();
     while pos < data.len() {
         if pos + 8 > data.len() {
-            return CborLogVerification {
-                frames_verified: count,
-                total_bytes: data.len() as u64,
-                valid: false,
-                error: Some(format!("Truncated frame header at offset {}", pos)),
-            };
+            return (
+                CborLogVerification {
+                    frames_verified: count,
+                    total_bytes: data.len() as u64,
+                    valid: false,
+                    error: Some(format!("Truncated frame header at offset {}", pos)),
+                },
+                crcs,
+            );
         }
         let len = u32::from_be_bytes([data[pos], data[pos + 1], data[pos + 2], data[pos + 3]]) as usize;
         pos += 4;
         if pos + len + 4 > data.len() {
-            return CborLogVerification {
-                frames_verified: count,
-                total_bytes: data.len() as u64,
-                valid: false,
-                error: Some(format!("Truncated frame payload at frame {}", count)),
-            };
+            return (
+                CborLogVerification {
+                    frames_verified: count,
+                    total_bytes: data.len() as u64,
+                    valid: false,
+                    error: Some(format!("Truncated frame payload at frame {}", count)),
+                },
+                crcs,
+            );
         }
         let payload = &data[pos..pos + len];
         pos += len;
@@ -191,24 +224,35 @@ pub fn verify_cborlog(path: &Path) -> CborLogVerification {
         pos += 4;
         let actual_crc = crc32c(payload);
         if actual_crc != expected_crc {
-            return CborLogVerification {
-                frames_verified: count,
-                total_bytes: data.len() as u64,
-                valid: false,
-                error: Some(format!(
-                    "CRC-32C mismatch at frame {}: expected 0x{:08X}, got 0x{:08X}",
-                    count, expected_crc, actual_crc
-                )),
-            };
+            return (
+                CborLogVerification {
+                    frames_verified: count,
+                    total_bytes: data.len() as u64,
+                    valid: false,
+                    error: Some(format!(
+                        "CRC-32C mismatch at frame {}: expected 0x{:08X}, got 0x{:08X}",
+                        count, expected_crc, actual_crc
+                    )),
+                },
+                crcs,
+            );
         }
+        crcs.push(actual_crc);
         count += 1;
     }
-    CborLogVerification {
-        frames_verified: count,
-        total_bytes: data.len() as u64,
-        valid: true,
-        error: None,
-    }
+    (
+        CborLogVerification {
+            frames_verified: count,
+            total_bytes: data.len() as u64,
+            valid: true,
+            error: None,
+        },
+        crcs,
+    )
+}
+
+pub fn verify_cborlog(path: &Path) -> CborLogVerification {
+    verify_cborlog_with_crcs(path).0
 }
 
 #[cfg(test)]

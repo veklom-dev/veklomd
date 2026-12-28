@@ -86,6 +86,15 @@ pub struct LedgerVerificationReport {
     pub lineage_valid: bool,
     pub latest_state_root: String,
     pub cborlog: cborlog::CborLogVerification,
+    /// P0-4 cross-store reconciliation fields (SQLite `ledger_events` <-> `.cborlog`)
+    pub cross_store_consistent: bool,
+    pub cbor_expected_events: usize,
+    pub cbor_missing_count: usize,
+    pub cbor_extra_count: usize,
+    pub cbor_crc_mismatch_count: usize,
+    pub cbor_outbox_pending_count: usize,
+    /// P0-1 attestation truthfulness count (events not cryptographically verified)
+    pub attestation_unverified_count: usize,
     pub disk_checked: usize,
     pub verified_unchanged: usize,
     pub modified_concurrent: Vec<String>,
@@ -180,6 +189,9 @@ impl SovereignDb {
                     blake3_entry_hash TEXT NOT NULL,
                     cbor_crc32c       INTEGER NOT NULL,
                     tpm_attested      INTEGER NOT NULL DEFAULT 0,
+                    attestation_state TEXT NOT NULL DEFAULT 'UNAVAILABLE',
+                    cbor_export_state TEXT NOT NULL DEFAULT 'PENDING',
+                    cbor_frame_blob   BLOB,
                     created_at        TEXT NOT NULL
                 );
 
@@ -232,6 +244,32 @@ impl SovereignDb {
                 ",
             )
             .map_err(|e| format!("schema init: {}", e))?;
+
+        // Idempotent migration for pre-P0 databases that lack outbox / attestation_state columns
+        self.ensure_column("ledger_events", "attestation_state", "TEXT NOT NULL DEFAULT 'UNAVAILABLE'")?;
+        self.ensure_column("ledger_events", "cbor_export_state", "TEXT NOT NULL DEFAULT 'PENDING'")?;
+        self.ensure_column("ledger_events", "cbor_frame_blob", "BLOB")?;
+        Ok(())
+    }
+
+    fn ensure_column(&self, table: &str, column: &str, col_def: &str) -> Result<(), String> {
+        let mut stmt = self
+            .conn
+            .prepare(&format!("PRAGMA table_info({})", table))
+            .map_err(|e| e.to_string())?;
+        let exists = stmt
+            .query_map([], |r| r.get::<_, String>(1))
+            .map_err(|e| e.to_string())?
+            .filter_map(|r| r.ok())
+            .any(|name| name == column);
+        if !exists {
+            self.conn
+                .execute_batch(&format!(
+                    "ALTER TABLE {} ADD COLUMN {} {};",
+                    table, column, col_def
+                ))
+                .map_err(|e| format!("migrate {}.{}: {}", table, column, e))?;
+        }
         Ok(())
     }
 
@@ -250,12 +288,29 @@ impl SovereignDb {
 
     /// Upserts a batch of classified assets inside a single SQLite WAL transaction,
     /// updating assets, graph edges, FTS5 index, append-only GnomLedger (Invariant 5),
-    /// and appending RFC 8949 deterministic CBOR frames to `.cborlog`.
+    /// optional USN checkpoint (P0-2), and storing deterministic CBOR frames in the
+    /// transactional outbox (P0-3). `.cborlog` is NEVER appended before `tx.commit()`.
     pub fn upsert_batch(
         &mut self,
         items: &[AssetUpsertInput],
         cborlog_path: Option<&Path>,
-        tpm_available: bool,
+        tpm_provider_available: bool,
+    ) -> Result<(usize, usize), String> {
+        self.upsert_batch_atomic(items, cborlog_path, tpm_provider_available, None)
+    }
+
+    /// Atomic ingestion with optional transactional USN cursor advancement (P0-2) and
+    /// post-commit `.cborlog` outbox flush (P0-3).
+    ///
+    /// Strict P0-1 invariant: `tpm_attested` is ALWAYS `0` here because provider availability
+    /// does NOT constitute cryptographic attestation. `attestation_state` records `'PENDING'`
+    /// when a TPM provider is available or `'UNAVAILABLE'` otherwise.
+    pub fn upsert_batch_atomic(
+        &mut self,
+        items: &[AssetUpsertInput],
+        cborlog_path: Option<&Path>,
+        tpm_provider_available: bool,
+        usn_checkpoint: Option<(u64, u64, i64)>,
     ) -> Result<(usize, usize), String> {
         let mut prev_root = self.latest_state_root()?;
         let mut inserted_or_updated = 0usize;
@@ -420,18 +475,22 @@ impl SovereignDb {
                     "ts": now
                 });
 
-                let crc = if let Some(cpath) = cborlog_path {
-                    cborlog::append_frame(cpath, &cbor_event)?
+                // P0-3: Build deterministic CBOR frame in memory; NEVER append to .cborlog before tx.commit()!
+                let (frame_bytes, crc) = cborlog::build_frame(&cbor_event)?;
+                // P0-1: Provider availability != attestation. Never set tpm_attested=1 without verified signature.
+                let attestation_state = if tpm_provider_available {
+                    "PENDING"
                 } else {
-                    cborlog::build_frame(&cbor_event)?.1
+                    "UNAVAILABLE"
                 };
 
                 tx.execute(
                     "
                     INSERT INTO ledger_events (
                         asset_id, event_type, prev_state_root, receipt_jcs,
-                        state_root, blake3_entry_hash, cbor_crc32c, tpm_attested, created_at
-                    ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+                        state_root, blake3_entry_hash, cbor_crc32c, tpm_attested,
+                        attestation_state, cbor_export_state, cbor_frame_blob, created_at
+                    ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
                     ",
                     params![
                         asset_id,
@@ -441,7 +500,10 @@ impl SovereignDb {
                         next_root,
                         b3_entry,
                         crc as i64,
-                        if tpm_available { 1 } else { 0 },
+                        0i64,
+                        attestation_state,
+                        "PENDING",
+                        frame_bytes,
                         now
                     ],
                 )
@@ -452,8 +514,73 @@ impl SovereignDb {
             }
         }
 
+        // P0-2: Advance USN checkpoint atomically INSIDE the same SQLite transaction as committed ingestion.
+        if let Some((vol_serial, journal_id, next_usn)) = usn_checkpoint {
+            tx.execute(
+                "
+                INSERT INTO usn_checkpoints (volume_serial, usn_journal_id, next_usn, updated_at)
+                VALUES (?1, ?2, ?3, ?4)
+                ON CONFLICT(volume_serial) DO UPDATE SET
+                    usn_journal_id = excluded.usn_journal_id,
+                    next_usn = excluded.next_usn,
+                    updated_at = excluded.updated_at
+                ",
+                params![vol_serial as i64, journal_id as i64, next_usn, now],
+            )
+            .map_err(|e| format!("usn checkpoint tx write: {}", e))?;
+        }
+
         tx.commit().map_err(|e| e.to_string())?;
+
+        // P0-3: Only AFTER SQLite commit succeeds, flush pending outbox frames to `.cborlog`.
+        if let Some(cpath) = cborlog_path {
+            self.flush_cbor_outbox(cpath)?;
+        }
+
         Ok((inserted_or_updated, ledger_appended))
+    }
+
+    /// Flushes all durably committed `cbor_export_state = 'PENDING'` ledger rows to `.cborlog`
+    /// in strict `seq ASC` order, calling `sync_data()` before marking each row `'EXPORTED'`.
+    /// Safe to re-run after crashes/restarts with zero lost events.
+    pub fn flush_cbor_outbox(&mut self, cborlog_path: &Path) -> Result<usize, String> {
+        let pending: Vec<(i64, Vec<u8>)> = {
+            let mut stmt = self
+                .conn
+                .prepare(
+                    "SELECT seq, cbor_frame_blob FROM ledger_events
+                     WHERE cbor_export_state = 'PENDING' AND cbor_frame_blob IS NOT NULL
+                     ORDER BY seq ASC",
+                )
+                .map_err(|e| e.to_string())?;
+            let rows = stmt
+                .query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, Vec<u8>>(1)?)))
+                .map_err(|e| e.to_string())?;
+            let mut out = Vec::new();
+            for row in rows {
+                out.push(row.map_err(|e| e.to_string())?);
+            }
+            out
+        };
+
+        let mut flushed = 0usize;
+        for (seq, frame) in pending {
+            if let Err(e) = cborlog::append_raw_frame(cborlog_path, &frame) {
+                let _ = self.conn.execute(
+                    "UPDATE ledger_events SET cbor_export_state = 'FAILED' WHERE seq = ?1",
+                    params![seq],
+                );
+                return Err(format!("cbor outbox flush failed at seq {}: {}", seq, e));
+            }
+            self.conn
+                .execute(
+                    "UPDATE ledger_events SET cbor_export_state = 'EXPORTED', cbor_frame_blob = NULL WHERE seq = ?1",
+                    params![seq],
+                )
+                .map_err(|e| format!("mark exported failed at seq {}: {}", seq, e))?;
+            flushed += 1;
+        }
+        Ok(flushed)
     }
 
     pub fn save_usn_checkpoint(
@@ -763,7 +890,8 @@ impl SovereignDb {
         let mut stmt = self
             .conn
             .prepare(
-                "SELECT seq, prev_state_root, receipt_jcs, state_root FROM ledger_events ORDER BY seq ASC",
+                "SELECT seq, prev_state_root, receipt_jcs, state_root, cbor_crc32c, cbor_export_state, attestation_state
+                 FROM ledger_events ORDER BY seq ASC",
             )
             .map_err(|e| e.to_string())?;
 
@@ -771,6 +899,9 @@ impl SovereignDb {
         let mut total_events = 0usize;
         let mut lineage_valid = true;
         let mut error = None;
+        let mut expected_crcs: Vec<u32> = Vec::new();
+        let mut cbor_outbox_pending_count = 0usize;
+        let mut attestation_unverified_count = 0usize;
 
         let rows = stmt
             .query_map([], |row| {
@@ -779,12 +910,16 @@ impl SovereignDb {
                     row.get::<_, String>(1)?,
                     row.get::<_, String>(2)?,
                     row.get::<_, String>(3)?,
+                    row.get::<_, i64>(4)?,
+                    row.get::<_, String>(5)?,
+                    row.get::<_, String>(6)?,
                 ))
             })
             .map_err(|e| e.to_string())?;
 
         for r in rows {
-            let (seq, prev_root, receipt_jcs, state_root) = r.map_err(|e| e.to_string())?;
+            let (seq, prev_root, receipt_jcs, state_root, cbor_crc, export_state, att_state) =
+                r.map_err(|e| e.to_string())?;
             if prev_root != expected_prev {
                 lineage_valid = false;
                 error = Some(format!(
@@ -798,13 +933,59 @@ impl SovereignDb {
                 error = Some(format!("Invariant 5 SHA-256 mismatch at seq {}", seq));
                 break;
             }
+            if export_state == "EXPORTED" {
+                expected_crcs.push(cbor_crc as u32);
+            } else {
+                cbor_outbox_pending_count += 1;
+            }
+            if att_state != "VERIFIED" {
+                attestation_unverified_count += 1;
+            }
             expected_prev = state_root;
             total_events += 1;
         }
 
-        let cbor_res = cborlog::verify_cborlog(cborlog_path);
+        // P0-4: Cross-store reconciliation between committed SQLite ledger_events and `.cborlog` frames
+        let (mut cbor_res, actual_crcs) = cborlog::verify_cborlog_with_crcs(cborlog_path);
+        let cbor_expected_events = expected_crcs.len();
+        let mut cbor_missing_count = 0usize;
+        let mut cbor_extra_count = 0usize;
+        let mut cbor_crc_mismatch_count = 0usize;
+
+        if cbor_expected_events > 0 && !cborlog_path.exists() {
+            cbor_missing_count = cbor_expected_events;
+            cbor_res.valid = false;
+            cbor_res.error = Some(format!(
+                "Cross-store mismatch: {} exported event(s) expected, but .cborlog is missing",
+                cbor_expected_events
+            ));
+        } else {
+            let pair_len = expected_crcs.len().min(actual_crcs.len());
+            for idx in 0..pair_len {
+                if expected_crcs[idx] != actual_crcs[idx] {
+                    cbor_crc_mismatch_count += 1;
+                }
+            }
+            if actual_crcs.len() < expected_crcs.len() {
+                cbor_missing_count = expected_crcs.len() - actual_crcs.len();
+            } else if actual_crcs.len() > expected_crcs.len() {
+                cbor_extra_count = actual_crcs.len() - expected_crcs.len();
+            }
+        }
+
+        let cross_store_consistent = cbor_res.valid
+            && cbor_missing_count == 0
+            && cbor_extra_count == 0
+            && cbor_crc_mismatch_count == 0
+            && cbor_outbox_pending_count == 0;
+
         if !cbor_res.valid && error.is_none() {
             error = cbor_res.error.clone();
+        } else if !cross_store_consistent && error.is_none() {
+            error = Some(format!(
+                "Cross-store reconciliation failed: missing={}, extra={}, crc_mismatch={}, outbox_pending={}",
+                cbor_missing_count, cbor_extra_count, cbor_crc_mismatch_count, cbor_outbox_pending_count
+            ));
         }
 
         let mut disk_checked = 0usize;
@@ -860,9 +1041,16 @@ impl SovereignDb {
 
         Ok(LedgerVerificationReport {
             total_events,
-            lineage_valid: lineage_valid && cbor_res.valid,
+            lineage_valid: lineage_valid && cross_store_consistent,
             latest_state_root: expected_prev,
             cborlog: cbor_res,
+            cross_store_consistent,
+            cbor_expected_events,
+            cbor_missing_count,
+            cbor_extra_count,
+            cbor_crc_mismatch_count,
+            cbor_outbox_pending_count,
+            attestation_unverified_count,
             disk_checked,
             verified_unchanged,
             modified_concurrent,
@@ -1527,6 +1715,187 @@ mod tests {
             p50, p95, p99, cb_trips
         );
         assert!(p95 < 5.0, "p95 latency {:.4} ms exceeded 5.0 ms KEEP bar", p95);
+
+        let _ = std::fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn test_p0_1_tpm_available_never_marks_attested() {
+        let tmp = std::env::temp_dir().join(format!("veklomd_p0_1_{}", Uuid::new_v4()));
+        let db_path = tmp.join("veklom.db");
+        let cbor_path = tmp.join("veklom.cborlog");
+        let mut db = SovereignDb::open(&db_path).unwrap();
+
+        let item = AssetUpsertInput {
+            volume_serial: 42,
+            ntfs_file_id: "0001020304050610".to_string(),
+            path: "C:\\test\\p0_1.md".to_string(),
+            asset_type: "skill".to_string(),
+            blake3_hash: "11223344".to_string(),
+            owner_sid: "S-1-5-21-1000".to_string(),
+            size_bytes: 128,
+            mtime_unix: 1700000010,
+            law25_flags: vec![],
+            snippet: "p0-1 tpm availability test".to_string(),
+            metadata: json!({}),
+            edges: vec![],
+        };
+
+        // Even when TPM provider is reported available=true, no cryptographic signing occurred.
+        db.upsert_batch_atomic(&[item], Some(&cbor_path), true, None).unwrap();
+
+        let (tpm_attested, att_state): (i64, String) = db
+            .conn
+            .query_row(
+                "SELECT tpm_attested, attestation_state FROM ledger_events LIMIT 1",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!(tpm_attested, 0, "P0-1 violation: tpm_attested must stay 0 without verified signature");
+        assert_eq!(att_state, "PENDING");
+
+        let report = db.verify_ledger(&cbor_path, false).unwrap();
+        assert_eq!(report.attestation_unverified_count, 1);
+        assert!(report.cross_store_consistent);
+
+        let _ = std::fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn test_p0_2_failed_ingest_does_not_advance_usn_checkpoint() {
+        let tmp = std::env::temp_dir().join(format!("veklomd_p0_2_{}", Uuid::new_v4()));
+        let db_path = tmp.join("veklom.db");
+        let cbor_path = tmp.join("veklom.cborlog");
+        let mut db = SovereignDb::open(&db_path).unwrap();
+
+        // Seed initial committed checkpoint at next_usn = 100
+        db.save_usn_checkpoint(7, 555, 100).unwrap();
+
+        // Force a deterministic SQLite write failure via a BEFORE INSERT trigger on ledger_events
+        db.conn
+            .execute_batch(
+                "CREATE TRIGGER fail_ledger_insert BEFORE INSERT ON ledger_events
+                 BEGIN SELECT RAISE(ABORT, 'injected_tx_failure'); END;",
+            )
+            .unwrap();
+
+        let item = AssetUpsertInput {
+            volume_serial: 7,
+            ntfs_file_id: "0001020304050620".to_string(),
+            path: "C:\\test\\p0_2.md".to_string(),
+            asset_type: "skill".to_string(),
+            blake3_hash: "55667788".to_string(),
+            owner_sid: "S-1-5-21-1000".to_string(),
+            size_bytes: 128,
+            mtime_unix: 1700000020,
+            law25_flags: vec![],
+            snippet: "p0-2 rollback test".to_string(),
+            metadata: json!({}),
+            edges: vec![],
+        };
+
+        let res = db.upsert_batch_atomic(&[item], Some(&cbor_path), false, Some((7, 555, 250)));
+        assert!(res.is_err(), "Expected injected transaction failure");
+
+        // USN checkpoint MUST remain at 100 (NOT advanced to 250)
+        assert_eq!(db.load_usn_checkpoint(7).unwrap(), Some((555, 100)));
+        // P0-3 invariant: .cborlog MUST NOT have any orphan frame from the rolled-back tx!
+        assert!(!cbor_path.exists(), "P0-3 violation: .cborlog written before SQLite tx.commit()");
+
+        let _ = std::fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn test_p0_3_transactional_cbor_outbox_recovers_after_interrupted_export() {
+        let tmp = std::env::temp_dir().join(format!("veklomd_p0_3_{}", Uuid::new_v4()));
+        let db_path = tmp.join("veklom.db");
+        let cbor_path = tmp.join("veklom.cborlog");
+        let mut db = SovereignDb::open(&db_path).unwrap();
+
+        let item = AssetUpsertInput {
+            volume_serial: 9,
+            ntfs_file_id: "0001020304050630".to_string(),
+            path: "C:\\test\\p0_3.md".to_string(),
+            asset_type: "skill".to_string(),
+            blake3_hash: "99aabbcc".to_string(),
+            owner_sid: "S-1-5-21-1000".to_string(),
+            size_bytes: 128,
+            mtime_unix: 1700000030,
+            law25_flags: vec![],
+            snippet: "p0-3 outbox crash recovery test".to_string(),
+            metadata: json!({}),
+            edges: vec![],
+        };
+
+        // Commit SQLite WITHOUT flushing `.cborlog` (simulating crash between tx.commit() and flush)
+        db.upsert_batch_atomic(&[item], None, false, Some((9, 777, 500))).unwrap();
+        assert!(!cbor_path.exists());
+
+        let pre = db.verify_ledger(&cbor_path, false).unwrap();
+        assert!(!pre.cross_store_consistent, "Pending outbox must NOT report cross-store consistent");
+        assert_eq!(pre.cbor_outbox_pending_count, 1);
+
+        // Resume export from durable outbox
+        let flushed = db.flush_cbor_outbox(&cbor_path).unwrap();
+        assert_eq!(flushed, 1);
+        // Second flush must be idempotent (0 duplicates)
+        assert_eq!(db.flush_cbor_outbox(&cbor_path).unwrap(), 0);
+
+        let post = db.verify_ledger(&cbor_path, false).unwrap();
+        assert!(post.lineage_valid);
+        assert!(post.cross_store_consistent);
+        assert_eq!(post.cbor_outbox_pending_count, 0);
+        assert_eq!(post.cborlog.frames_verified, 1);
+
+        let _ = std::fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn test_p0_4_cross_store_verification_detects_missing_extra_and_mismatched_frames() {
+        let tmp = std::env::temp_dir().join(format!("veklomd_p0_4_{}", Uuid::new_v4()));
+        let db_path = tmp.join("veklom.db");
+        let cbor_path = tmp.join("veklom.cborlog");
+        let mut db = SovereignDb::open(&db_path).unwrap();
+
+        let item = AssetUpsertInput {
+            volume_serial: 11,
+            ntfs_file_id: "0001020304050640".to_string(),
+            path: "C:\\test\\p0_4.md".to_string(),
+            asset_type: "skill".to_string(),
+            blake3_hash: "ddeeff00".to_string(),
+            owner_sid: "S-1-5-21-1000".to_string(),
+            size_bytes: 128,
+            mtime_unix: 1700000040,
+            law25_flags: vec![],
+            snippet: "p0-4 cross-store reconciliation test".to_string(),
+            metadata: json!({}),
+            edges: vec![],
+        };
+        db.upsert_batch_atomic(&[item], Some(&cbor_path), false, None).unwrap();
+        let clean = db.verify_ledger(&cbor_path, false).unwrap();
+        assert!(clean.cross_store_consistent);
+        assert!(clean.lineage_valid);
+
+        // 1. Extra/duplicate frame appended to `.cborlog` -> MUST fail cross-store verification
+        let orig_bytes = std::fs::read(&cbor_path).unwrap();
+        cborlog::append_raw_frame(&cbor_path, &orig_bytes).unwrap();
+        let extra = db.verify_ledger(&cbor_path, false).unwrap();
+        assert!(!extra.cross_store_consistent);
+        assert_eq!(extra.cbor_extra_count, 1);
+
+        // 2. Deleted `.cborlog` when SQLite has committed exported event -> MUST fail
+        std::fs::remove_file(&cbor_path).unwrap();
+        let missing = db.verify_ledger(&cbor_path, false).unwrap();
+        assert!(!missing.cross_store_consistent);
+        assert_eq!(missing.cbor_missing_count, 1);
+
+        // 3. Valid CBOR frame with WRONG CRC relative to SQLite -> MUST fail mismatch check
+        let wrong_ev = json!({"event": "SPOOFED"});
+        cborlog::append_frame(&cbor_path, &wrong_ev).unwrap();
+        let mismatch = db.verify_ledger(&cbor_path, false).unwrap();
+        assert!(!mismatch.cross_store_consistent);
+        assert_eq!(mismatch.cbor_crc_mismatch_count, 1);
 
         let _ = std::fs::remove_dir_all(&tmp);
     }

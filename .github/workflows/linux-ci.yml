@@ -43,8 +43,8 @@ jobs:
       - name: Build optimized release binary (x86_64-unknown-linux-gnu)
         run: cargo build --release --locked
 
-      - name: Run hardware-independent Rust test suite (explicitly skipping 5 Windows-only tests)
-        run: cargo test --release --locked -- --test-threads=1 --nocapture --skip test_unified_daemon_lifecycle --skip live_candidate_d_verification --skip live_usn_delta_detects_new_skill --skip test_live_authz_effective_rights_on_temp_file --skip test_live_tpm_phase1b_qualification_and_ea_policy_digest
+      - name: Run hardware-independent Rust test suite (explicitly skipping 6 Windows-only/live-TPM tests)
+        run: cargo test --release --locked -- --test-threads=1 --nocapture --skip test_unified_daemon_lifecycle --skip live_candidate_d_verification --skip live_usn_delta_detects_new_skill --skip test_live_authz_effective_rights_on_temp_file --skip test_live_tpm_phase1b_qualification_and_ea_policy_digest --skip live_tpm_receipt_signing
 
       - name: Run zero-dependency SDK wire-protocol verification test
         run: node --test sdk/veklom-client.test.mjs

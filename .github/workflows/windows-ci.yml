@@ -32,10 +32,10 @@ jobs:
       - name: Build optimized release binary (zero warnings)
         env:
           RUSTFLAGS: "-D warnings"
-        run: cargo build --release
+        run: cargo build --release --locked
 
       - name: Run full hardware-independent Rust unit & integration test suite
-        run: cargo test --release -- --test-threads=1 --nocapture --skip test_live_tpm_phase1b_qualification_and_ea_policy_digest --skip live_windows_latent_apis_and_real_ntfs_motw_ads --skip live_candidate_d_verification --skip live_usn_delta_detects_new_skill --skip test_unified_daemon_lifecycle
+        run: cargo test --release --locked -- --test-threads=1 --nocapture --skip test_live_tpm_phase1b_qualification_and_ea_policy_digest --skip live_windows_latent_apis_and_real_ntfs_motw_ads --skip live_candidate_d_verification --skip live_usn_delta_detects_new_skill --skip test_unified_daemon_lifecycle --skip live_tpm_receipt_signing
 
       - name: Run zero-dependency SDK wire-protocol verification test
         run: node --test sdk/veklom-client.test.mjs

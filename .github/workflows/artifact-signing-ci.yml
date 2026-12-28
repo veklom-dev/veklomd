@@ -15,6 +15,11 @@ jobs:
     runs-on: windows-latest
     env:
       AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      ARTIFACT_SIGNING_ENDPOINT: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
+      ARTIFACT_SIGNING_ACCOUNT: ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
+      ARTIFACT_SIGNING_PROFILE: ${{ vars.ARTIFACT_SIGNING_PROFILE }}
     steps:
       - uses: actions/checkout@v4
 
@@ -22,7 +27,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Run hardware-independent Rust test suite
-        run: cargo test --locked -- --test-threads=1 --skip test_live_tpm_phase1b_qualification_and_ea_policy_digest --skip live_windows_latent_apis_and_real_ntfs_motw_ads --skip live_candidate_d_verification --skip live_usn_delta_detects_new_skill --skip test_unified_daemon_lifecycle
+        run: cargo test --locked -- --test-threads=1 --skip test_live_tpm_phase1b_qualification_and_ea_policy_digest --skip live_windows_latent_apis_and_real_ntfs_motw_ads --skip live_candidate_d_verification --skip live_usn_delta_detects_new_skill --skip test_unified_daemon_lifecycle --skip live_tpm_receipt_signing
 
       - name: Build optimized release binary
         env:
@@ -68,7 +73,7 @@ jobs:
           }
 
       - name: Azure OIDC login
-        if: ${{ env.AZURE_CLIENT_ID != '' }}
+        if: ${{ env.AZURE_CLIENT_ID != '' && env.AZURE_TENANT_ID != '' && env.AZURE_SUBSCRIPTION_ID != '' && env.ARTIFACT_SIGNING_ENDPOINT != '' && env.ARTIFACT_SIGNING_ACCOUNT != '' && env.ARTIFACT_SIGNING_PROFILE != '' }}
         uses: azure/login@v3
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
@@ -76,7 +81,7 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Sign binaries via Microsoft Artifact Signing (OIDC)
-        if: ${{ env.AZURE_CLIENT_ID != '' }}
+        if: ${{ env.AZURE_CLIENT_ID != '' && env.AZURE_TENANT_ID != '' && env.AZURE_SUBSCRIPTION_ID != '' && env.ARTIFACT_SIGNING_ENDPOINT != '' && env.ARTIFACT_SIGNING_ACCOUNT != '' && env.ARTIFACT_SIGNING_PROFILE != '' }}
         uses: azure/artifact-signing-action@v2
         with:
           endpoint: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
@@ -92,13 +97,39 @@ jobs:
       - name: Verify Authenticode signatures (Get-AuthenticodeSignature + signtool)
         shell: pwsh
         run: |
-          if ([string]::IsNullOrWhiteSpace($env:AZURE_CLIENT_ID)) {
-            Write-Host "SIGNING PENDING: AZURE_CLIENT_ID is not configured; artifact is UNSIGNED (build verified only)."
-            $sig = Get-AuthenticodeSignature "${{ github.workspace }}\target\release\veklomd.exe"
-            Write-Host "Observed Status: $($sig.Status)"
+          $requiredVars = @(
+            "AZURE_CLIENT_ID",
+            "AZURE_TENANT_ID",
+            "AZURE_SUBSCRIPTION_ID",
+            "ARTIFACT_SIGNING_ENDPOINT",
+            "ARTIFACT_SIGNING_ACCOUNT",
+            "ARTIFACT_SIGNING_PROFILE"
+          )
+          $missing = @($requiredVars | Where-Object { [string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($_)) })
+          $releaseDir = "${{ github.workspace }}\target\release"
+          $auditPath = Join-Path $releaseDir "signing-audit.json"
+          if ($missing.Count -gt 0) {
+            Write-Host "SIGNING_PENDING (CREDENTIALS_REQUIRED): Missing $($missing -join ', '); artifact is UNSIGNED (build verified only)."
+            $exePath = Join-Path $releaseDir "veklomd.exe"
+            $observedStatus = if (Test-Path $exePath) { (Get-AuthenticodeSignature $exePath).Status.ToString() } else { "NotFound" }
+            $audit = [ordered]@{
+              schema = "veklom.signing_audit.v1"
+              status = "SIGNING_PENDING"
+              assurance_label = "BARE-METAL/EXTERNALLY GATED"
+              gate_reason = "CREDENTIALS_REQUIRED"
+              missing_credentials = $missing
+              observed_veklomd_status = $observedStatus
+              timestamp_utc = (Get-Date).ToUniversalTime().ToString("o")
+            }
+            $audit | ConvertTo-Json -Depth 5 | Out-File -Encoding utf8 $auditPath
+            Write-Host "Observed Status: $observedStatus"
             exit 0
           }
-          $files = Get-ChildItem -Path "${{ github.workspace }}\target\release" -Include *.exe,*.dll,*.msix -Recurse
+          $files = @(Get-ChildItem -Path $releaseDir -Include *.exe,*.dll,*.msix,*.sys -Recurse)
+          if ($files.Count -eq 0) {
+            throw "FAIL-CLOSED: Zero matching signing artifacts (*.exe,*.dll,*.msix,*.sys) found under $releaseDir"
+          }
+          $verified = @()
           foreach ($file in $files) {
             $sig = Get-AuthenticodeSignature $file.FullName
             if ($sig.Status -ne "Valid") {
@@ -106,7 +137,23 @@ jobs:
             }
             & signtool.exe verify /pa /v $file.FullName
             if ($LASTEXITCODE -ne 0) { throw "signtool verification failed: $($file.FullName)" }
+            $verified += [ordered]@{
+              file = $file.Name
+              status = $sig.Status.ToString()
+              signer_subject = if ($sig.SignerCertificate) { $sig.SignerCertificate.Subject } else { $null }
+              timestamp_subject = if ($sig.TimeStamperCertificate) { $sig.TimeStamperCertificate.Subject } else { $null }
+            }
           }
+          $audit = [ordered]@{
+            schema = "veklom.signing_audit.v1"
+            status = "SIGNED_VALID"
+            assurance_label = "USERSPACE-VERIFIED"
+            gate_reason = $null
+            verified_count = $verified.Count
+            artifacts = $verified
+            timestamp_utc = (Get-Date).ToUniversalTime().ToString("o")
+          }
+          $audit | ConvertTo-Json -Depth 5 | Out-File -Encoding utf8 $auditPath
 
       - name: Record SHA-256 checksum
         shell: pwsh
@@ -122,3 +169,4 @@ jobs:
           path: |
             target/release/veklomd.exe
             target/release/SHA256SUMS.txt
+            target/release/signing-audit.json

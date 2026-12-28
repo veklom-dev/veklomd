@@ -163,14 +163,23 @@ pub fn scan_directory(
 
     if !dry_run && !batch.is_empty() {
         if let Some(ref mut database) = db_opt {
-            let (_, appended) =
-                database.upsert_batch(&batch, cborlog_path, tpm.provider_available)?;
-            ledger_events_appended += appended;
-            if usn.available {
+            // P0-2: Pass USN checkpoint into the atomic SQLite transaction (never outside, never swallowed).
+            let usn_ckpt = if usn.available {
                 if let (Some(jid), Some(next_usn)) = (usn.journal_id, usn.next_usn) {
-                    let _ = database.save_usn_checkpoint(0, jid, next_usn);
+                    Some((0u64, jid, next_usn))
+                } else {
+                    None
                 }
-            }
+            } else {
+                None
+            };
+            let (_, appended) = database.upsert_batch_atomic(
+                &batch,
+                cborlog_path,
+                tpm.provider_available,
+                usn_ckpt,
+            )?;
+            ledger_events_appended += appended;
         }
     }
 
