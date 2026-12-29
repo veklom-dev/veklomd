@@ -1,0 +1,91 @@
+schema:
+  id: "VGS-004"
+  version: "1.0.0-draft"
+  manifest_type: "corporate-product"
+  visibility: "public"
+  validation_status: "PENDING"
+  last_reviewed: "2026-12-29"
+
+organization:
+  legal_name: "Veklom Inc."
+  brand_name: "VEKLOM"
+  jurisdiction: "CA"
+  province: "ON"
+  governing_statute: "Canada Business Corporations Act"
+  incorporation:
+    status: "VERIFIED"
+    corporation_number: "CBCA #1846466-9"
+    verification_status: "VERIFIED"
+    evidence_reference: "http://ised-isde.canada.ca/cc/lgcy/fdrlCrpDtls.html?corpId=18464669&locale=en_CA"
+  website: "https://veklom.com"
+  tagline: "Where Cloud Meets Its Private Side."
+  government_affiliation:
+    claimed: false
+    endorsement_claimed: false
+
+product:
+  id: "VKLM-DAEMON-001"
+  name: "veklomd"
+  slug: "veklomd"
+  division: "Endpoint Trust & Provenance"
+  category: "Windows-Native Asset Observer & Local MCP Server"
+  summary: "Windows-native Ring-3 asset observer daemon, CLI, and local MCP server generating verifiable AI-era provenance receipts."
+  version: "0.1.0"
+  development_status: "IMPLEMENTED"
+  commercial_status: "PREVIEW"
+  canonical_url: "https://github.com/veklom-dev/veklomd"
+  documentation_url: "https://github.com/veklom-dev/veklomd#readme"
+
+repository:
+  id: "VKLM-REPO-VEKLOMD-001"
+  name: "veklomd"
+  url: "https://github.com/veklom-dev/veklomd"
+  classification: "SOURCE"
+  visibility: "PUBLIC"
+  implementation_access: "PUBLIC"
+  source_code_included: true
+  binaries_included: false
+  default_branch: "main"
+
+verification:
+  overall_status: "PENDING_CI_AND_SIGNING"
+  reproducibility:
+    documented: true
+    independently_reproduced: false
+    instructions: "README.md"
+
+security:
+  policy: "SECURITY.md"
+  vulnerability_reporting:
+    method: "PRIVATE_DISCLOSURE"
+    contact_url: "mailto:security@veklom.com"
+  certifications:
+    claimed: []
+
+intellectual_property:
+  portfolio_classification: "VEKLOM_TECHNOLOGY_PORTFOLIO"
+  ownership_status: "PENDING_VERIFICATION"
+
+licensing:
+  license_status: "ACTIVE_OSI"
+  license_identifier: "Apache-2.0"
+  license_file: "LICENSE"
+  open_source: true
+  rights_granted_by_manifest: false
+
+contributions:
+  policy: "CONTRIBUTING.md"
+  accepting_contributions: false
+  contributor_ip_terms_reviewed: false
+
+legal:
+  government_endorsement_claimed: false
+  regulatory_certification_claimed: false
+  copyright:
+    year: 2026
+    verified_rights_holder: "Veklom Inc."
+
+manifest:
+  version: "1.0.0-draft"
+  source_of_truth: "CORPORATE_REGISTRY"
+  approved_for_publication: false

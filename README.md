@@ -90,3 +90,16 @@ Only CAPPO may issue a CapabilityLease. Do not turn an assessment ID, file diges
 For Windows setup use PowerShell 7.5+ and keep Deployment.ps1 beside both scripts. Supply -BinaryPath pointing at an approved, access-controlled signed build, -ApprovedSha256 and -PublisherThumbprint from independent release records. Both scripts accept -DryRun to preview paths without validating or installing the binary. Use -WatchRoot with a specific directory for register-task.ps1. Never point it at a volume root. Test scripts/Test-Deployment.ps1 before installation.
 
 Close clients before editing their settings. install-mcp.ps1 expects ordinary JSON and may reformat it. It updates each client separately and keeps a sibling .tmp.bak copy of existing configurations. Treat backups as sensitive. On partial failure check each client, restore the matching backup only if no intervening edits occurred, or remove just the newly added veklomd entry. For task removal follow docs/CLEAN_MACHINE_ACCEPTANCE_CHECKLIST.md.
+
+## Corporate Identity, License & Verification Status
+
+- **Legal Entity:** Veklom Inc. (Canada — federal CBCA `#1846466-9`, [https://veklom.com](https://veklom.com))
+- **License:** **Apache-2.0** (preserved in [`LICENSE`](./LICENSE); see also [`SECURITY.md`](./SECURITY.md), [`CONTRIBUTING.md`](./CONTRIBUTING.md), and [`veklom.yaml`](./veklom.yaml))
+- **Security Contact:** `security@veklom.com`
+
+| Surface | Status | Scope |
+|---|---|---|
+| Rust compile & unit tests | `VERIFIED_LOCAL` / `OPEN_SIGNING_GATE` | On Windows hosts with Smart App Control enabled, unsigned local test binaries may be blocked by OS policy |
+| Hosted CI workflows | `CI_CONFIGURED` | `.github/workflows/windows-ci.yml`, `linux-ci.yml`, `artifact-signing-ci.yml`, `vgs-004.yml` |
+| Authenticode EV code signing & TPM attestation | `OPEN_HARDWARE_GATE` | Production EV signing and independent clean-host TPM attestation remain open gates |
+| Corporate legal review | `OPEN_LEGAL_GATE` | `approved_for_publication: false` in `veklom.yaml` pending counsel sign-off |
