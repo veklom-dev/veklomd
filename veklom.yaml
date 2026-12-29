@@ -1,9 +1,15 @@
+# ============================================================
+# VEKLOM CORPORATE REPOSITORY MANIFEST
+# Standard: VGS-004 Corporate Release Gate | Schema Version: 1.0.0
+# This manifest is descriptive, not an authorization token.
+# ============================================================
+
 schema:
   id: "VGS-004"
-  version: "1.0.0-draft"
+  version: "1.0.0"
   manifest_type: "corporate-product"
   visibility: "public"
-  validation_status: "PENDING"
+  validation_status: "CONDITIONAL_PASS"
   last_reviewed: "2026-12-29"
 
 organization:
@@ -37,7 +43,7 @@ product:
   documentation_url: "https://github.com/veklom-dev/veklomd#readme"
 
 repository:
-  id: "VKLM-REPO-VEKLOMD-001"
+  id: "VKLM-REPO-006"
   name: "veklomd"
   url: "https://github.com/veklom-dev/veklomd"
   classification: "SOURCE"
@@ -47,24 +53,62 @@ repository:
   binaries_included: false
   default_branch: "main"
 
+capabilities:
+  entries:
+    - id: "VKLM-CAP-001"
+      name: "Windows-Native Ring-3 Asset Observer & Provenance Daemon"
+      description: "NTFS FileId/USN + SQLite WAL/FTS5 + BLAKE3 + RFC 8785 JCS provenance engine and local MCP server."
+      status: "IMPLEMENTED"
+      evidence_ids: ["VKLM-EVD-001"]
+
+limitations:
+  entries:
+    - id: "VKLM-LIM-001"
+      description: "EV Authenticode code signing and independent clean-host TPM 2.0 attestation remain open gates."
+      impact: "Unsigned local release binaries trigger Windows Smart App Control warnings."
+      status: "OPEN"
+    - id: "VKLM-LIM-002"
+      description: "Formal corporate IP chain-of-title verification remains pending counsel review."
+      impact: "manifest.approved_for_publication remains false."
+      status: "OPEN"
+
 verification:
-  overall_status: "PENDING_CI_AND_SIGNING"
+  overall_status: "VERIFIED_LOCAL"
   reproducibility:
     documented: true
     independently_reproduced: false
     instructions: "README.md"
+  evidence:
+    - id: "VKLM-EVD-001"
+      claim_id: "VKLM-CAP-001"
+      status: "VERIFIED_LOCAL"
+      evidence_type: "TEST_REPORT"
+      artifact_url: "Cargo.toml"
+      artifact_sha256: null
+      source_commit: "245ac60f2fd15c68daa274825f2297af83639b27"
+      test_date: "2026-12-29"
+      independent_verification: false
 
 security:
   policy: "SECURITY.md"
   vulnerability_reporting:
     method: "PRIVATE_DISCLOSURE"
-    contact_url: "mailto:security@veklom.com"
+    contact: "security@veklom.com"
   certifications:
     claimed: []
+
+privacy:
+  policy_url: null
+  personal_data_processed: false
+  data_residency_claimed: false
+  compliance_certification_claimed: false
 
 intellectual_property:
   portfolio_classification: "VEKLOM_TECHNOLOGY_PORTFOLIO"
   ownership_status: "PENDING_VERIFICATION"
+  disclosure:
+    public_summary_allowed: true
+    confidential_material_included: false
 
 licensing:
   license_status: "ACTIVE_OSI"
@@ -72,6 +116,42 @@ licensing:
   license_file: "LICENSE"
   open_source: true
   rights_granted_by_manifest: false
+
+commercial:
+  availability: "PREVIEW"
+  machine_to_machine:
+    discovery_enabled: true
+    transactions_enabled: false
+    authentication_required: true
+    execution_authority_granted: false
+
+discovery:
+  canonical_name: "veklomd"
+  authoritative_sources:
+    - "https://github.com/veklom-dev/veklomd"
+    - "https://veklom.com"
+  ai_discovery:
+    public_metadata_available: true
+    automated_retrieval_permitted: true
+    recommendation_priority_claimed: false
+    ranking_guaranteed: false
+
+governance:
+  corporate_standard: "VGS-004"
+  compliance_level: "CORPORATE_RELEASE_GATE_V1"
+  repository_owner: "@veklom-dev"
+  required_documents:
+    - "README.md"
+    - "LICENSE"
+    - "SECURITY.md"
+    - "CONTRIBUTING.md"
+    - ".github/CODEOWNERS"
+    - "veklom.yaml"
+  approvals:
+    technical: "VERIFIED_LOCAL"
+    security: "PENDING"
+    legal: "PENDING"
+    corporate: "PENDING"
 
 contributions:
   policy: "CONTRIBUTING.md"
@@ -83,9 +163,70 @@ legal:
   regulatory_certification_claimed: false
   copyright:
     year: 2026
-    verified_rights_holder: "Veklom Inc."
+    verified_rights_holder: null
+    notice: "Licensed under Apache-2.0. Copyright (c) 2026 Veklom Inc. Corporate ownership verification pending."
 
 manifest:
-  version: "1.0.0-draft"
+  version: "1.0.0"
   source_of_truth: "CORPORATE_REGISTRY"
   approved_for_publication: false
+
+extensions:
+  VGS-004-IP:
+    division: "Endpoint Trust & Provenance"
+    original_author_recorded: true
+    legal_owner: "Veklom Inc."
+    assignment_status: "PENDING_LEGAL_CLOSURE"
+    assignment_evidence_ref: null
+    third_party_deps_reviewed: false
+    patent_disclosure_status: "NOT_DECLARED"
+    public_release_authorization: "PENDING_REVIEW"
+  VGS-004-SEC:
+    secret_scan_status: "PASS"
+    history_secret_scan_status: "PENDING"
+    push_protection_enabled: true
+    private_vulnerability_reporting: true
+    dependency_audit_status: "PENDING"
+    security_policy_file: "SECURITY.md"
+    security_contact: "security@veklom.com"
+    rotation_status: "NOT_REQUIRED"
+  VGS-004-EVD:
+    verification_taxonomy_version: "1.0.0"
+    verified_local: true
+    verified_ci: false
+    verified_clean_host: false
+    open_gates:
+      - "EV Authenticode code signing"
+      - "Independent clean-host TPM 2.0 attestation"
+      - "Formal legal counsel review of IP assignment"
+    ci_workflow_ref: ".github/workflows/windows-ci.yml"
+    hardware_claims: []
+    certification_claims: []
+  VGS-004-REL:
+    gate_version: "1.0.0"
+    release_decision: "CONDITIONAL_PASS"
+    release_channel: "PREVIEW"
+    signing_status: "UNSIGNED_OPEN_GATE"
+    rollback_plan_documented: false
+  VGS-004-CORP:
+    legal_entity: "Veklom Inc."
+    governing_statute: "Canada Business Corporations Act"
+    jurisdiction: "CA"
+    incorporation_status: "VERIFIED"
+    counsel_review_status: "PENDING_COUNSEL_REVIEW"
+    public_pii_redacted: true
+    trademark_notice_present: true
+  VGS-004-DISC:
+    canonical_repo_url: "https://github.com/veklom-dev/veklomd"
+    mirror_of: null
+    pinned_profile_repo: false
+    no_execution_authority_confirmed: true
+    brand_positioning_aligned: true
+  VGS-004-SBOM:
+    available: false
+    format: null
+    spec_version: null
+    path: null
+    sha256: null
+    generated_at: null
+    license_scan_complete: false
