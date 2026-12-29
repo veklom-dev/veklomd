@@ -5,11 +5,11 @@
 <title>VEKLOM CapabilityOS — Microsoft Executive Presentation</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #070C12; color: #F8FAFC; font-family: 'Segoe UI', system-ui, sans-serif; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
-  .stage { position: relative; width: min(94vw, 1340px); aspect-ratio: 16 / 9; background: #0B1219; border: 1px solid #26384A; border-radius: 12px; overflow: hidden; box-shadow: 0 24px 80px rgba(0,0,0,0.65); }
-  .stage img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .captions { width: min(94vw, 1340px); margin-top: 12px; background: rgba(18, 28, 39, 0.96); border: 1px solid rgba(34, 211, 238, 0.35); border-radius: 10px; padding: 12px 20px; font-size: clamp(13px, 1.05vw, 16px); line-height: 1.42; text-align: center; color: #E2E8F0; }
-  .bar { margin-top: 10px; display: flex; gap: 10px; align-items: center; width: min(94vw, 1340px); }
+  body { background: #070C12; color: #F8FAFC; font-family: 'Segoe UI', system-ui, sans-serif; height: 100vh; height: 100dvh; padding: 12px 20px; gap: 10px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; overflow: hidden; }
+  .stage { position: relative; flex: 1 1 auto; min-height: 0; width: min(96vw, 1380px); display: flex; align-items: center; justify-content: center; background: #0B1219; border: 1px solid #26384A; border-radius: 12px; overflow: hidden; box-shadow: 0 24px 80px rgba(0,0,0,0.65); }
+  .stage img { width: 100%; height: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .captions { flex: 0 0 auto; width: min(96vw, 1380px); background: rgba(18, 28, 39, 0.96); border: 1px solid rgba(34, 211, 238, 0.35); border-radius: 10px; padding: 10px 18px; font-size: clamp(12px, 0.95vw, 15px); line-height: 1.38; text-align: center; color: #E2E8F0; }
+  .bar { flex: 0 0 auto; display: flex; gap: 10px; align-items: center; width: min(96vw, 1380px); }
   button { background: #121C27; color: #F8FAFC; border: 1px solid #26384A; padding: 9px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; }
   button:hover { border-color: #22D3EE; color: #22D3EE; }
   button.primary { background: #0B4F6C; border-color: #22D3EE; }

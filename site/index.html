@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>veklomd — Open-Core Rust Capability Enforcement Daemon (daemon.veklom.com)</title>
+  <meta name="description" content="veklomd (Apache-2.0) by Veklom Inc. (CBCA #1846466-9). Local Rust daemon for CAPPO capability leases, shadow RCU policy cache, and CBOR/JCS tamper-evident receipts." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,4 56,18 56,46 32,60 8,46 8,18' fill='%230B1219' stroke='%2322D3EE' stroke-width='5'/%3E%3Cpolygon points='19,21 27,21 32,35 37,21 45,21 32,48' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./kit/veklom-ecosystem-kit.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body class="vk-page-body">
+  <div id="vk-header"></div>
+
+  <main>
+    <section class="vk-hero-band">
+      <div class="vk-container vk-hero-grid">
+        <div>
+          <div class="vk-eyebrow vk-mono" id="p-eyebrow">
+            VEKLOM INC. · CBCA #1846466-9 · APACHE-2.0 RUST DAEMON
+          </div>
+          <h1 id="p-title">
+            Local capability enforcement in Rust — <span class="vk-accent">CAPPO leases &amp; shadow-RCU policy cache.</span>
+          </h1>
+          <p class="vk-lead" id="p-lead">
+            veklomd is Veklom Inc.’s open-source Rust capability daemon enforcing fail-closed admission control, Win32/TPM qualification, CBOR/RFC 8785 JCS Merkle logs, and zero-copy SHM ring telemetry before agents touch local OS resources.
+          </p>
+          <div class="vk-cta-row">
+            <a class="vk-btn vk-btn-primary" href="#demo" id="p-cta-demo">Test CAPPO Lease Gate ↓</a>
+            <a class="vk-btn" href="#downloads" id="p-cta-dl">Cargo Build &amp; Download</a>
+            <a class="vk-btn" href="#monetization" id="p-cta-join">Sign Up &amp; Join</a>
+          </div>
+          <div class="vk-proof-bar vk-mono">
+            <span><strong>Apache-2.0</strong> Open Core</span>
+            <span><strong>10,000</strong> Free Leases / mo</span>
+            <span><strong>$0.00</strong> Denied Calls (HTTP 423)</span>
+            <span><strong>$49/mo</strong> Auto-Cap</span>
+          </div>
+        </div>
+
+        <div class="vk-card vk-demo-box" id="demo">
+          <div class="vk-demo-head">
+            <div>
+              <div class="vk-kicker" id="p-demo-kicker">CAPPO LEASE &amp; ADMISSION SIMULATOR</div>
+              <div class="vk-demo-sub" id="p-demo-sub">Simulate Rust shadow-RCU admission, JCS receipt hashing &amp; Edge verification</div>
+            </div>
+            <div id="p-demo-cue"></div>
+          </div>
+
+          <div class="vk-form-row">
+            <div>
+              <label class="vk-stat-label" for="dm-cap" id="lbl-cap">Requested Capability</label>
+              <select id="dm-cap" class="vk-input">
+                <option value="fs.read.workspace">fs.read.workspace (Tier 1 Read)</option>
+                <option value="net.egress.vgpu">net.egress.vgpu (Allowlisted Edge)</option>
+                <option value="win32.raw_memory">win32.raw_memory (Restricted Kernel)</option>
+              </select>
+            </div>
+            <div>
+              <label class="vk-stat-label" for="dm-ttl" id="lbl-ttl">Jittered Lease TTL (sec)</label>
+              <input id="dm-ttl" type="number" class="vk-input" value="60" min="5" max="300" />
+            </div>
+          </div>
+
+          <div class="vk-demo-btns">
+            <button type="button" class="vk-btn vk-btn-primary" id="btn-admit">Evaluate Admission + Seal Edge</button>
+            <button type="button" class="vk-btn vk-btn-danger" id="btn-deny">Test Restricted Escalation (423)</button>
+          </div>
+
+          <div class="vk-stat-label" style="margin:12px 0 6px;" id="p-out-label">Daemon Admission &amp; CBOR/JCS Digest</div>
+          <pre id="p-demo-out" class="vk-console">Ready. Select a capability lease and run veklomd admission + Cloudflare Edge seal.</pre>
+        </div>
+      </div>
+    </section>
+
+    <div id="vk-telemetry"></div>
+    <div id="vk-downloads"></div>
+    <div id="vk-metering"></div>
+    <div id="vk-monetization"></div>
+  </main>
+
+  <div id="vk-footer"></div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
